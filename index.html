@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>YUMNAN: Money managed. Life made calmer.</title>
   <meta name="description" content="YUMNAN helps you bring your home's everyday money decisions together. Several capabilities are planned and not yet available.">
-  <meta name="theme-color" content="#252C43">
+  <meta name="theme-color" content="#414735">
+  <link rel="preload" href="fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles/main.css">
-  <link rel="preload" href="Asset/background-optimised.jpg" as="image">
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -16,9 +17,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="YUMNAN home">
-        <span class="logo-plate">
-          <img src="Asset/YUMNAN-logo-transparent.png" alt="YUMNAN" width="1140" height="640">
-        </span>
+        <img src="Asset/YUMNAN-logo-2.0.png" alt="YUMNAN" width="1140" height="640">
       </a>
 
       <nav class="primary-nav" aria-label="Primary">
@@ -32,7 +31,7 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-outline-dark btn-signin" aria-describedby="presentation-note">Sign In</button>
+        <button type="button" class="btn btn-secondary btn-signin" aria-describedby="presentation-note">Sign In</button>
         <a class="btn btn-primary btn-header-get" href="#get-started">Get Started</a>
 
         <details class="mobile-menu">
@@ -48,7 +47,7 @@
               </ul>
             </nav>
             <a class="btn btn-primary" href="#get-started">Get Started</a>
-            <button type="button" class="btn btn-outline-dark" aria-describedby="presentation-note">Sign In</button>
+            <button type="button" class="btn btn-secondary" aria-describedby="presentation-note">Sign In</button>
           </div>
         </details>
       </div>
@@ -58,15 +57,15 @@
   <main id="main">
 
     <!-- 2 and 3. Hero with dashboard preview -->
-    <section class="section-dark hero" aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">For the people who keep a home running</p>
-          <h1 id="hero-title">Money managed. Life made calmer.</h1>
+          <h1 class="display" id="hero-title">Money managed. <em>Life made calmer.</em></h1>
           <p class="lede">Every home has a thousand small things to take care of. YUMNAN helps you bring them together, so everyday money decisions feel simpler and clearer.</p>
           <div class="btn-group">
             <a class="btn btn-primary btn-lg" href="#get-started">Get Started</a>
-            <button type="button" class="btn btn-outline-dark btn-lg" aria-describedby="presentation-note">Sign In</button>
+            <button type="button" class="btn btn-secondary btn-lg" aria-describedby="presentation-note">Sign In</button>
           </div>
           <p id="presentation-note" class="note">Presentation only. Sign-in and registration are not yet available.</p>
         </div>
@@ -95,58 +94,30 @@
           <div class="dash-grid">
             <div class="dash-block">
               <h4>Money in and out</h4>
-              <div class="bar-row">
-                <span><span>Money in</span><span>100%</span></span>
-                <progress value="100" max="100" aria-label="Money in, illustrative">100%</progress>
-              </div>
-              <div class="bar-row">
-                <span><span>Money out</span><span>67%</span></span>
-                <progress value="67" max="100" aria-label="Money out as share of money in, illustrative">67%</progress>
-              </div>
+              <div class="bar-row"><span><span>Money in</span><span>100%</span></span><progress value="100" max="100" aria-label="Money in, illustrative">100%</progress></div>
+              <div class="bar-row"><span><span>Money out</span><span>67%</span></span><progress value="67" max="100" aria-label="Money out as share of money in, illustrative">67%</progress></div>
             </div>
-
             <div class="dash-block">
               <h4>Where it goes</h4>
-              <div class="bar-row">
-                <span><span>Home</span><span>38%</span></span>
-                <progress value="38" max="100" aria-label="Home, illustrative">38%</progress>
-              </div>
-              <div class="bar-row">
-                <span><span>Groceries</span><span>22%</span></span>
-                <progress value="22" max="100" aria-label="Groceries, illustrative">22%</progress>
-              </div>
-              <div class="bar-row">
-                <span><span>Getting around</span><span>12%</span></span>
-                <progress value="12" max="100" aria-label="Getting around, illustrative">12%</progress>
-              </div>
+              <div class="bar-row"><span><span>Home</span><span>38%</span></span><progress value="38" max="100" aria-label="Home, illustrative">38%</progress></div>
+              <div class="bar-row"><span><span>Groceries</span><span>22%</span></span><progress value="22" max="100" aria-label="Groceries, illustrative">22%</progress></div>
+              <div class="bar-row"><span><span>Getting around</span><span>12%</span></span><progress value="12" max="100" aria-label="Getting around, illustrative">12%</progress></div>
             </div>
-
             <div class="dash-block">
               <h4>How your budgets are doing</h4>
-              <div class="bar-row">
-                <span><span>Groceries</span><span>72%</span></span>
-                <progress value="72" max="100" aria-label="Groceries budget used, illustrative">72%</progress>
-              </div>
-              <div class="bar-row">
-                <span><span>Leisure</span><span>45%</span></span>
-                <progress value="45" max="100" aria-label="Leisure budget used, illustrative">45%</progress>
-              </div>
+              <div class="bar-row"><span><span>Groceries</span><span>72%</span></span><progress value="72" max="100" aria-label="Groceries budget used, illustrative">72%</progress></div>
+              <div class="bar-row"><span><span>Leisure</span><span>45%</span></span><progress value="45" max="100" aria-label="Leisure budget used, illustrative">45%</progress></div>
             </div>
-
             <div class="dash-block">
               <h4>Something special</h4>
-              <div class="bar-row">
-                <span><span>Holiday fund</span><span>58%</span></span>
-                <progress class="progress-dark" value="58" max="100" aria-label="Holiday fund progress, illustrative">58%</progress>
-              </div>
+              <div class="bar-row"><span><span>Holiday fund</span><span>58%</span></span><progress class="progress-olive" value="58" max="100" aria-label="Holiday fund progress, illustrative">58%</progress></div>
             </div>
-
-            <div class="dash-block dash-block--wide">
+            <div class="dash-block">
               <h4>Recent activity</h4>
               <ul class="tx-list">
                 <li><span class="tx-name">Supermarket</span><span class="tx-meta">Groceries</span><span class="tx-amount">−86.40</span></li>
                 <li><span class="tx-name">Electricity provider</span><span class="tx-meta">Bills</span><span class="tx-amount">−64.10</span></li>
-                <li><span class="tx-name">Salary</span><span class="tx-meta">Money in</span><span class="tx-amount is-in">+3,100.00</span></li>
+                <li><span class="tx-name">Salary</span><span class="tx-meta">Money in</span><span class="tx-amount">+3,100.00</span></li>
               </ul>
             </div>
           </div>
@@ -171,68 +142,51 @@
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Features</p>
-          <h2 id="features-title">Everything your home needs, in one calm place.</h2>
-          <p>These features are planned. Each one is marked until it is available.</p>
+          <h2 class="display" id="features-title">Everything your home needs, <em>in one calm place.</em></h2>
+          <p class="lede-sm">These features are planned. Each one is marked until it is available.</p>
         </div>
 
         <div class="card-grid">
           <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>
-            </div>
+            <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></div>
             <p class="card-label">Accounts overview</p>
             <h3>See your whole home at once.</h3>
-            <p>Every account your household uses, in one clear view.</p>
+            <p class="desc">Every account your household uses, in one clear view.</p>
             <span class="badge">Planned</span>
           </article>
-
           <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
-            </div>
+            <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
             <p class="card-label">Transactions and categories</p>
             <h3>Know where everyday money goes.</h3>
-            <p>Record everyday spending and sort it into simple groups, such as groceries, bills and school.</p>
+            <p class="desc">Record everyday spending and sort it into simple groups, such as groceries, bills and school.</p>
             <span class="badge">Planned</span>
           </article>
-
           <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 12V4"/></svg>
-            </div>
+            <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 12V4"/></svg></div>
             <p class="card-label">Budgets</p>
             <h3>Plan for everything your home needs.</h3>
-            <p>Set a monthly amount for each part of home life, and see how it is going.</p>
+            <p class="desc">Set a monthly amount for each part of home life, and see how it is going.</p>
             <span class="badge">Planned</span>
           </article>
-
           <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>
-            </div>
+            <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg></div>
             <p class="card-label">Savings goals</p>
             <h3>Make room for the things you dream about.</h3>
-            <p>Name what you are saving for, and watch it come closer one step at a time.</p>
+            <p class="desc">Name what you are saving for, and watch it come closer one step at a time.</p>
             <span class="badge">Planned</span>
           </article>
-
           <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
-            </div>
+            <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></div>
             <p class="card-label">Recurring transactions</p>
             <h3>Stay ahead of the regular bills.</h3>
-            <p>Plan the bills, subscriptions and payments that come back each month, so none of them catch you out.</p>
+            <p class="desc">Plan the bills, subscriptions and payments that come back each month, so none of them catch you out.</p>
             <span class="badge">Planned</span>
           </article>
-
           <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M15 15.2c2.6-.2 4.6 1.3 5.2 4"/></svg>
-            </div>
+            <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M15 15.2c2.6-.2 4.6 1.3 5.2 4"/></svg></div>
             <p class="card-label">Household members and shared views</p>
             <h3>See the bigger picture, together.</h3>
-            <p>Bring household finances into one shared view, so the people involved in managing a home can stay informed.</p>
+            <p class="desc">Bring household finances into one shared view, so the people involved in managing a home can stay informed.</p>
             <span class="badge">Planned</span>
           </article>
         </div>
@@ -244,25 +198,25 @@
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">How it works</p>
-          <h2 id="how-title">Simple to begin, calm to keep up with.</h2>
-          <p>These steps describe the planned experience. Registration is not yet available.</p>
+          <h2 class="display" id="how-title">Simple to begin, <em>calm to keep up with.</em></h2>
+          <p class="lede-sm">These steps describe the planned experience. Registration is not yet available.</p>
         </div>
 
         <ol class="steps">
           <li class="step">
-            <span class="step-number">1</span>
+            <span class="step-number" aria-hidden="true">1</span>
             <h3>Start your home</h3>
             <p>Create your account. Registration is not yet available.</p>
             <span class="badge">Planned</span>
           </li>
           <li class="step">
-            <span class="step-number">2</span>
+            <span class="step-number" aria-hidden="true">2</span>
             <h3>Add what matters</h3>
             <p>Add your accounts, record your money and organise it around the things that matter to your home.</p>
             <span class="badge">Planned</span>
           </li>
           <li class="step">
-            <span class="step-number">3</span>
+            <span class="step-number" aria-hidden="true">3</span>
             <h3>Keep track, gently</h3>
             <p>Check in when it suits you. See what's coming up and what's on track.</p>
             <span class="badge">Planned</span>
@@ -271,14 +225,14 @@
       </div>
     </section>
 
-    <!-- 7. Household storytelling: central positioning -->
-    <section class="section-dark household-feature section" id="household" aria-labelledby="household-title">
+    <!-- 7. Household first: central positioning -->
+    <section class="household-feature section is-dark" id="household" aria-labelledby="household-title">
       <div class="container household-grid">
         <div class="household-copy">
           <p class="eyebrow">Household first</p>
-          <h2 id="household-title">Looking after a home is a team effort, even when one person does most of it.</h2>
-          <p>A lot of the work in a home goes unnoticed: planning meals, paying bills, remembering school dates, saving for the holidays. YUMNAN is designed to make that work visible, so everyone who shares a home can see where things stand.</p>
-          <p>Household sharing is planned and not yet available.</p>
+          <h2 class="display" id="household-title">Looking after a home is a team effort, <em>even when one person does most of it.</em></h2>
+          <p class="body-dark">A lot of the work in a home goes unnoticed: planning meals, paying bills, remembering school dates, saving for the holidays. YUMNAN is designed to make that work visible, so everyone who shares a home can see where things stand.</p>
+          <p class="body-dark">Household sharing is planned and not yet available.</p>
           <span class="badge">Planned</span>
         </div>
 
@@ -286,21 +240,9 @@
           <h3 id="members-title">Who's in the home</h3>
           <p>Example only.</p>
           <ul class="member-list">
-            <li>
-              <span class="avatar" aria-hidden="true">A</span>
-              <span><strong>Household member</strong></span>
-              <span class="badge">Organiser</span>
-            </li>
-            <li>
-              <span class="avatar" aria-hidden="true">B</span>
-              <span><strong>Household member</strong></span>
-              <span class="badge">Member</span>
-            </li>
-            <li>
-              <span class="avatar" aria-hidden="true">C</span>
-              <span><strong>Household member</strong></span>
-              <span class="badge">Member</span>
-            </li>
+            <li><span class="avatar" aria-hidden="true">A</span><span><strong>Household member</strong></span><span class="badge">Organiser</span></li>
+            <li><span class="avatar" aria-hidden="true">B</span><span><strong>Household member</strong></span><span class="badge">Member</span></li>
+            <li><span class="avatar" aria-hidden="true">C</span><span><strong>Household member</strong></span><span class="badge">Member</span></li>
           </ul>
         </div>
       </div>
@@ -311,8 +253,8 @@
       <div class="container security-grid">
         <div class="security-copy">
           <p class="eyebrow">Privacy and security</p>
-          <h2 id="security-title">Your privacy matters. We are building protections in stages.</h2>
-          <p>We don't claim certifications, audits or live security systems yet. Each protection below is marked as planned, and will be explained once it is in place.</p>
+          <h2 class="display" id="security-title">Your privacy matters. <em>We are building protections in stages.</em></h2>
+          <p class="body">We don't claim certifications, audits or live security systems yet. Each protection below is marked as planned, and will be explained once it is in place.</p>
         </div>
 
         <ul class="check-list">
@@ -336,15 +278,15 @@
       </div>
     </section>
 
-    <!-- 9. Get Started conversion band -->
-    <section class="section-dark cta-band section" id="get-started" aria-labelledby="cta-title">
+    <!-- 9. Get Started band -->
+    <section class="section cta-band" id="get-started" aria-labelledby="cta-title">
       <div class="container">
         <p class="eyebrow">Get started</p>
-        <h2 id="cta-title">Calmer money starts with one clear view.</h2>
-        <p>Registration isn't available yet. In the meantime, explore how YUMNAN is planned to work.</p>
+        <h2 class="display" id="cta-title">Calmer money starts with <em>one clear view.</em></h2>
+        <p class="body">Registration isn't available yet. In the meantime, explore how YUMNAN is planned to work.</p>
         <div class="btn-group">
           <button type="button" class="btn btn-primary btn-lg" aria-describedby="cta-note">Get Started</button>
-          <a class="btn btn-outline-dark btn-lg" href="#how-it-works">See how it works</a>
+          <a class="btn btn-secondary btn-lg" href="#how-it-works">See how it works</a>
         </div>
         <p id="cta-note" class="note">Presentation only. Registration is not yet available.</p>
       </div>
@@ -355,26 +297,14 @@
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Questions</p>
-          <h2 id="faq-title">Questions, answered simply.</h2>
+          <h2 class="display" id="faq-title">Questions, <em>answered simply.</em></h2>
         </div>
 
         <div class="faq-list">
-          <details>
-            <summary>Is YUMNAN a bank?</summary>
-            <p>No. YUMNAN is not a bank.</p>
-          </details>
-          <details>
-            <summary>Can I connect my bank accounts?</summary>
-            <p>Bank connections are not available yet.</p>
-          </details>
-          <details>
-            <summary>Can I share finances with my household?</summary>
-            <p>Household sharing is planned. It is not available yet.</p>
-          </details>
-          <details>
-            <summary>Can I create an account?</summary>
-            <p>Registration is not available yet.</p>
-          </details>
+          <details><summary>Is YUMNAN a bank?</summary><p>No. YUMNAN is not a bank.</p></details>
+          <details><summary>Can I connect my bank accounts?</summary><p>Bank connections are not available yet.</p></details>
+          <details><summary>Can I share finances with my household?</summary><p>Household sharing is planned. It is not available yet.</p></details>
+          <details><summary>Can I create an account?</summary><p>Registration is not available yet.</p></details>
         </div>
       </div>
     </section>
@@ -385,9 +315,7 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <span class="logo-plate">
-            <img src="Asset/YUMNAN-logo-transparent.png" alt="YUMNAN" width="1140" height="640">
-          </span>
+          <span class="footer-logo-plate"><img src="Asset/YUMNAN-logo-2.0.png" alt="YUMNAN" width="1140" height="640"></span>
           <p>Money managed. Life made calmer.</p>
         </div>
 
