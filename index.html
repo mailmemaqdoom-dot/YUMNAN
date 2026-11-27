@@ -72,7 +72,10 @@
 
     /* Cloud Mist plate keeps the approved logo (navy lettering) readable on the dark background.
        The logo file itself is not altered. */
+    .logo-heading { margin: 0; font: inherit; }
+
     .logo-plate {
+      display: block;
       background: var(--cloud-mist);
       border-radius: 20px;
       padding: clamp(14px, 3vw, 22px) clamp(18px, 4vw, 30px);
@@ -89,8 +92,9 @@
     .tagline {
       margin: clamp(22px, 4vh, 36px) 0 0;
       text-align: center;
-      font-size: clamp(0.9rem, 2.6vw, 1.1rem);
-      font-weight: 500;
+      /* Sized and weighted as WCAG "large text" so the terracotta line meets 3:1 contrast. */
+      font-size: clamp(1.2rem, 4.6vw, 1.4rem);
+      font-weight: 600;
       letter-spacing: 0.22em;
       line-height: 1.7;
       text-transform: uppercase;
@@ -213,9 +217,11 @@
 <body>
   <div class="scene">
     <header class="brand">
-      <div class="logo-plate">
-        <img src="Asset/YUMNAN-logo-transparent.png" alt="YUMNAN" width="1140" height="640">
-      </div>
+      <h1 class="logo-heading">
+        <span class="logo-plate">
+          <img src="Asset/YUMNAN-logo-transparent.png" alt="YUMNAN" width="1140" height="640">
+        </span>
+      </h1>
       <p class="tagline">
         <span>Money managed.</span>
         <span>Life made calmer.</span>
