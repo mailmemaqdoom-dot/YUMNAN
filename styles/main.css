@@ -867,6 +867,43 @@ progress::-moz-progress-bar { background: var(--burnt-terracotta); border-radius
   font-size: 0.85rem;
 }
 
+/* Feature cards: small category label above a headline. */
+.card .card-label {
+  margin-top: 0;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.card h3 {
+  margin-top: 8px;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+/* Household section: dark, with more visual weight, because it is central to positioning. */
+.household-feature .household-copy h2 {
+  color: var(--on-dark);
+  font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+  line-height: 1.12;
+}
+
+.section-dark .household-copy p { color: var(--on-dark-soft); }
+
+.section-dark .badge {
+  background: rgba(234, 240, 244, 0.14);
+  color: var(--on-dark);
+}
+
+/* The member panel is a light card inside the dark section, so it keeps dark text. */
+.section-dark .member-panel { color: var(--midnight-ink); }
+.section-dark .member-panel .badge {
+  background: rgba(37, 44, 67, 0.08);
+  color: var(--midnight-ink);
+}
+
 /* ---------- Reveal animation (CSS only, no scripts) ---------- */
 
 @keyframes fade-up {
