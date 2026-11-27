@@ -2,53 +2,235 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>YUMNAN</title>
-  <meta name="description" content="YUMNAN, household finance management.">
+  <meta name="description" content="YUMNAN: money managed. Life made calmer.">
+  <meta name="theme-color" content="#252C43">
+  <link rel="preload" href="Asset/background-optimised.jpg" as="image">
   <style>
     :root {
-      --bg: #f7f7f5;
-      --text: #1c1c1a;
-      --muted: #6b6b66;
-      --accent: #1f6f5c;
+      --midnight-ink: #252C43;
+      --burnt-terracotta: #C87558;
+      --cloud-mist: #EAF0F4;
+      --bg: var(--midnight-ink);
+      --text: var(--cloud-mist);
+      --muted: rgba(234, 240, 244, 0.72);
+      --focus: var(--burnt-terracotta);
     }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #161615;
-        --text: #f2f2ef;
-        --muted: #9a9a94;
-        --accent: #5fbfa6;
-      }
-    }
-    :root[data-theme="dark"] {
-      --bg: #161615;
-      --text: #f2f2ef;
-      --muted: #9a9a94;
-      --accent: #5fbfa6;
-    }
+
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; }
+
+    html, body { margin: 0; min-height: 100%; }
+
     body {
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .scene {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+      isolation: isolate;
+    }
+
+    /* Background artwork: the approved navy wave image, with a restrained terracotta glow. */
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background: url("Asset/background-optimised.jpg") center / cover no-repeat;
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(60% 40% at 85% 70%, rgba(200, 117, 88, 0.18), transparent 70%),
+        linear-gradient(180deg, rgba(37, 44, 67, 0.35) 0%, rgba(37, 44, 67, 0.15) 45%, rgba(37, 44, 67, 0.7) 100%);
+    }
+
+    .brand {
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: clamp(16px, 6vh, 64px);
+    }
+
+    /* Cloud Mist plate keeps the approved logo (navy lettering) readable on the dark background.
+       The logo file itself is not altered. */
+    .logo-plate {
+      background: var(--cloud-mist);
+      border-radius: 20px;
+      padding: clamp(14px, 3vw, 22px) clamp(18px, 4vw, 30px);
+      width: min(74vw, 340px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .logo-plate img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .tagline {
+      margin: clamp(22px, 4vh, 36px) 0 0;
+      text-align: center;
+      font-size: clamp(0.9rem, 2.6vw, 1.1rem);
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      line-height: 1.7;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .tagline span { display: block; }
+    .tagline span + span { color: var(--burnt-terracotta); }
+
+    .actions {
+      align-self: end;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      padding-top: 32px;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      min-height: 54px;
+      width: 100%;
+      padding: 0 24px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+                  transform 120ms ease, box-shadow 160ms ease;
     }
-    main { max-width: 560px; text-align: center; }
-    h1 { font-size: clamp(2.5rem, 8vw, 4rem); margin: 0 0 12px; letter-spacing: 0.04em; }
-    .accent { color: var(--accent); }
-    p { color: var(--muted); font-size: 1.05rem; line-height: 1.6; margin: 0; }
-    footer { margin-top: 32px; font-size: 0.85rem; color: var(--muted); }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .btn:active { transform: translateY(1px) scale(0.99); }
+
+    .btn-primary {
+      background: var(--cloud-mist);
+      color: var(--midnight-ink);
+      border: 1px solid var(--cloud-mist);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(234, 240, 244, 0.45);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--burnt-terracotta);
+      color: #ffffff;
+      background: rgba(200, 117, 88, 0.12);
+    }
+
+    .presentation-note {
+      margin: 6px 0 0;
+      text-align: center;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Desktop: balanced, centred composition. */
+    @media (min-width: 768px) {
+      .scene {
+        grid-template-rows: 1fr auto;
+        padding-top: 48px;
+        padding-bottom: 40px;
+      }
+
+      .brand {
+        justify-self: center;
+        padding-top: 6vh;
+      }
+
+      .logo-plate { width: 380px; }
+
+      .actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        max-width: 560px;
+        gap: 18px;
+        padding-top: 48px;
+      }
+
+      .btn { min-height: 56px; flex: 1 1 0; }
+
+      .presentation-note { flex: 0 0 100%; margin-top: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1><span class="accent">YUMNAN</span></h1>
-    <p>Household finance, managed in one place. The application is under development.</p>
+  <div class="scene">
+    <header class="brand">
+      <div class="logo-plate">
+        <img src="Asset/YUMNAN-logo-transparent.png" alt="YUMNAN" width="1140" height="640">
+      </div>
+      <p class="tagline">
+        <span>Money managed.</span>
+        <span>Life made calmer.</span>
+      </p>
+    </header>
+
+    <main class="actions-wrap">
+      <div class="actions">
+        <button type="button" class="btn btn-primary" aria-describedby="presentation-note">Sign in</button>
+        <button type="button" class="btn btn-secondary" aria-describedby="presentation-note">Get started</button>
+        <p id="presentation-note" class="presentation-note">Presentation only. Sign-in is not available yet.</p>
+      </div>
+    </main>
+
     <footer>&copy; 2026 YUMNAN</footer>
-  </main>
+  </div>
 </body>
 </html>
