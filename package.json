@@ -1,10 +1,10 @@
 {
   "name": "yumnan-frontend",
-  "version": "0.10.0",
+  "version": "0.12.0",
   "private": true,
   "description": "YUMNAN frontend (static site and demonstration application). No backend dependencies.",
   "scripts": {
-    "test": "node --test tests/reference.test.js tests/format.test.js tests/households.test.js tests/plans.test.js"
+    "test": "node --test tests/reference.test.js tests/format.test.js tests/households.test.js tests/plans.test.js tests/finance.test.js"
   },
   "engines": {
     "node": ">=18"

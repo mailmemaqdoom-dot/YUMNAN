@@ -170,6 +170,8 @@
     if (s.kind === 'theme') {
       var cur = document.documentElement.getAttribute('data-theme') || 'system';
       body = '<h2 class="sheet-title" id="sheet-title">Appearance</h2><p class="small muted">Choose how YUMNAN looks on this device.</p><div class="mt14">' + themeOptions(cur, 'sheet') + '</div>';
+    } else if (s.kind === 'reverse') {
+      body = Y.reverseSheet(s.id);
     } else if (s.kind === 'plan-reject') {
       body = Y.planRejectSheet(s.id);
     } else if (s.kind === 'households') {
@@ -609,7 +611,7 @@
       case 'bill-paid': {
         var cm = Y.find(d.commitments, id);
         if (!cm || !Y.can('add_expense')) return;
-        d.transactions.push({ id: Y.uid('t'), date: Y.isoToday(), time: new Date().toTimeString().slice(0, 5), accountId: cm.accountId, currency: cm.currency, direction: 'out', amount: cm.amount, categoryId: cm.categoryId, note: cm.name, description: cm.name, notes: '', memberId: Y.me().id, kind: 'expense', payment: 'Bank transfer', attachment: false, rec: { source: 'Commitment marked paid', manual: false } });
+        d.transactions.push({ id: Y.uid('t'), date: Y.isoToday(), time: new Date().toTimeString().slice(0, 5), accountId: cm.accountId, currency: cm.currency, direction: 'out', amount: cm.amount, categoryId: cm.categoryId, note: cm.name, description: cm.name, notes: '', memberId: Y.me().id, kind: 'expense', payment: 'Bank transfer', attachment: false, fx: Y.fxSnapshot(cm.amount, cm.currency, Y.cur(), Y.isoToday()), status: 'posted', history: [], reversedBy: null, reverses: null, rec: { source: 'Commitment marked paid', manual: false } });
         cm.paidMonth = Y.monthPrefix();
         showToast(cm.name + ' marked paid. Recorded as an expense on this device.');
         return route();
@@ -638,7 +640,8 @@
         if (!ack || !ack.checked) { showToast('Tick the box to confirm the change.', true); return; }
         var target = el.getAttribute('data-id');
         if (!Y.isOwner()) { showToast('Only the Owner can change the Master Currency.', true); return; }
-        Y.applyMaster(target);
+        var mr = Y.applyMaster(target);
+        if (mr && mr.error) { showToast(mr.error, true); return route(); }
         state.sheet = null;
         showToast('Household reporting is now in ' + target + '. Original amounts are unchanged.');
         return go('#/household/finance');
@@ -649,12 +652,19 @@
       case 'set-theme': Y.setTheme(el.getAttribute('data-value')); return route();
       case 'soon': return showToast('This arrives in a later phase. Nothing is created yet.');
       case 'ask-delete': state.confirm = 'tx:' + id; return route();
+      case 'reverse-open': { state.sheet = { kind: 'reverse', id: id }; return route(); }
+      case 'reverse-do': {
+        var rvDate = document.getElementById('rev-date'), rvReason = document.getElementById('rev-reason');
+        var rv = Y.reverseTransaction(id, { date: rvDate ? rvDate.value : Y.isoToday(), reason: rvReason ? rvReason.value : '' });
+        state.sheet = null;
+        if (rv.error) { setBanner('warning', rv.error); return route(); }
+        Y.flash('Reversed. Both entries stay in the history and cancel out in totals.');
+        return go('#/transaction/' + rv.reversal.id);
+      }
       case 'confirm-delete': {
-        var t = Y.find(d.transactions, id);
-        if (!t || !Y.canEditTx(t)) { setBanner('warning', 'Your role can’t change this entry.'); return; }
-        d.transactions = d.transactions.filter(function (x) { return x.id !== id; });
-        state.confirm = null; setBanner('info', 'Entry removed from the demo.');
-        return go('#/money');
+        // Posted entries are never deleted: a reversal keeps the record of what happened.
+        setBanner('warning', 'Posted entries can’t be deleted, so the record stays. You can reverse the entry instead.');
+        return route();
       }
       case 'goal-complete': { var g1 = Y.find(d.goals, id); if (g1) { g1.status = 'completed'; g1.completedAt = Y.isoToday(); } return route(); }
       case 'goal-reopen': { var g2 = Y.find(d.goals, id); if (g2) { g2.status = 'active'; g2.completedAt = null; } return route(); }

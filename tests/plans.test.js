@@ -280,16 +280,17 @@ test('a rejected or cancelled request records nothing, and its status is final',
 
 /* ---------- transaction usage: corrections and reversals ---------- */
 
-test('editing an expense changes the plan’s usage by exactly the difference', () => {
+test('correcting a covered expense’s details keeps its usage, and only a reversal changes it, once', () => {
   const { Y } = fresh();
   const riya = Y.state.data.plans.find((p) => p.id === 'pl-riya');
   const t = Y.state.data.transactions.find((x) => x.id === 't5');
   const before = Y.planLedger(riya).current.spent;
-  const old = t.amount;
-  t.amount = old + 5000;
-  assert.equal(Y.planLedger(riya).current.spent, before + 5000);
-  t.amount = old;
-  assert.equal(Y.planLedger(riya).current.spent, before);
+  assert.equal(Y.correctTransaction(t.id, { description: 'Corrected note' }, 'typo').ok, true);
+  assert.equal(Y.planLedger(riya).current.spent, before, 'a note correction never changes money');
+  assert.equal(Y.reverseTransaction(t.id, { reason: 'duplicate' }).ok, true);
+  assert.equal(Y.planLedger(riya).current.spent, before - Y.txMaster(t), 'the reversal removes the amount exactly once');
+  assert.ok(Y.reverseTransaction(t.id, {}).error, 'a second reversal is refused');
+  assert.equal(Y.planLedger(riya).current.spent, before - Y.txMaster(t));
 });
 
 test('deleting a covered expense removes it from usage once, and a refund reduces usage', () => {

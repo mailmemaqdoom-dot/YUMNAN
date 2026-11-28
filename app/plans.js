@@ -174,6 +174,7 @@
       id: Y.uid('t'), date: req.date, time: '12:00', accountId: req.accountId, currency: req.currency, direction: 'out',
       amount: req.amountMinor, categoryId: req.categoryId, note: req.reason || 'Approved spending', description: req.reason || 'Approved spending',
       notes: '', memberId: req.memberId, kind: 'expense', payment: 'Bank transfer', attachment: false, planId: req.planId, requestId: req.id,
+      fx: Y.fxSnapshot(req.amountMinor, req.currency, Y.cur(), req.date), status: 'posted', history: [], reversedBy: null, reverses: null,
       rec: { source: 'Approved spending request', manual: true }
     };
     if (acc && acc.currency !== req.currency) return null;

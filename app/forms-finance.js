@@ -60,6 +60,7 @@
       id: Y.uid('t'), date: date, time: time, accountId: acc.id, currency: acc.currency, direction: dir, amount: amount,
       categoryId: categoryId, note: desc, description: desc, notes: notes, memberId: Y.me().id, kind: KIND[type], planId: gate.planId || null,
       payment: form.payment ? form.payment.value : 'Bank transfer', attachment: !!(form.attach && form.attach.checked),
+      fx: Y.fxSnapshot(amount, acc.currency, Y.cur(), date), status: 'posted', history: [], reversedBy: null, reverses: null,
       rec: { source: acc.currency === Y.cur() ? 'Master currency, no conversion' : Y.RATE_PROVIDER, manual: false }
     });
     Y.flash(type === 'refund' ? 'Refund recorded on this device. It reduces spending for its period.' : 'Saved on this device for the demonstration.');
@@ -103,7 +104,10 @@
     if (amount === null) { setError(form, 'bd-amount', 'Enter an amount greater than zero.'); return message(form, 'error', Y.COPY.invalid); }
     var member = form.member.value || null, recurring = !!form.recurring.checked;
     if (b) {
-      Object.assign(b, { amount: amount, memberId: member, recurring: recurring });
+      var rb = form.querySelector('#bd-rollover');
+      var nowRoll = !!(rb && rb.checked && recurring);
+      if (nowRoll && !b.rollover) b.rolloverFrom = Y.monthPrefix();
+      Object.assign(b, { amount: amount, memberId: member, recurring: recurring, rollover: nowRoll });
       Y.flash('Plan updated on this device.');
       return Y.go('#/budgets/' + b.id);
     }
@@ -111,7 +115,8 @@
     var clash = d.budgets.some(function (x) { return x.status === 'active' && x.categoryId === cat && (x.memberId || null) === member; });
     if (clash) return message(form, 'error', 'You already have an active plan for this category and person. Edit that one instead.');
     var nid = Y.uid('bud-');
-    d.budgets.push({ id: nid, categoryId: cat, amount: amount, memberId: member, recurring: recurring, status: 'active', createdAt: Y.isoToday() });
+    var rbn = form.querySelector('#bd-rollover');
+    d.budgets.push({ id: nid, categoryId: cat, amount: amount, memberId: member, recurring: recurring, rollover: !!(rbn && rbn.checked && recurring), rolloverFrom: Y.monthPrefix(), masterHistory: [], status: 'active', createdAt: Y.isoToday() });
     Y.flash('Plan created on this device.');
     return Y.go('#/budgets/' + nid);
   };

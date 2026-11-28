@@ -208,12 +208,12 @@
     }).join('');
     var sum = Y.budgetSummary();
     var rows = list.map(function (b) {
-      var s = Y.categorySpent(b.categoryId, null, b.memberId), pct = b.amount ? s * 100 / b.amount : 0, h = Y.budgetHealth(pct);
+      var s = Y.categorySpent(b.categoryId, null, b.memberId), pct = Y.budgetAllowance(b) ? s * 100 / Y.budgetAllowance(b) : 0, h = Y.budgetHealth(pct);
       return '<a class="list-item" href="#/budgets/' + E(b.id) + '"><div class="list-main"><div class="list-title">' + E(Y.categoryName(b.categoryId)) + (b.memberId ? ' · ' + E(Y.memberName(b.memberId)) : '') + '</div>' +
         Y.progress(pct, h.key === 'over' ? 'over' : '') + '<div class="list-sub">' + E(h.label) + ' · ' + (fin ? E(Y.money(Math.max(0, b.amount - s))) + ' left' : Math.round(pct) + '% used') + (b.recurring ? ' · repeats monthly' : ' · this month only') + '</div></div></a>';
     }).join('');
     var compare = fin && tab === 'active' && list.length ? Y.card('Plan against spending', list.map(function (b) {
-      var s = Y.categorySpent(b.categoryId, null, b.memberId), pct = b.amount ? s * 100 / b.amount : 0;
+      var s = Y.categorySpent(b.categoryId, null, b.memberId), pct = Y.budgetAllowance(b) ? s * 100 / Y.budgetAllowance(b) : 0;
       return '<div class="compare-row"><span class="compare-name">' + E(Y.categoryName(b.categoryId)) + '</span><span class="compare-bars"><span class="bar-plan" aria-hidden="true"></span><span class="bar-spent" data-pct="' + Math.min(100, Math.round(pct)) + '" aria-hidden="true"></span></span><span class="small muted">' + Math.round(pct) + '%</span></div>';
     }).join('') + '<p class="small muted mt10">Grey is the plan. Coloured is what has been used so far this month.</p>') : '';
     return '<div class="screen-head row"><div><h1 class="display">Budgets</h1><p>Plans in ' + E(Y.cur()) + '. Going over a plan is information, not a failure.</p></div>' + (Y.can('manage_budgets') ? '<a class="btn btn-primary btn-small" href="#/budgets/new">New budget</a>' : '') + '</div>' +
@@ -226,7 +226,7 @@
     var b = Y.find(Y.state.data.budgets, id);
     if (!b) return Y.unavailable('Not found', 'That budget isn’t in the demo.');
     var fin = Y.can('fin_household') || Y.can('manage_budgets');
-    var s = Y.categorySpent(b.categoryId, null, b.memberId), pct = b.amount ? s * 100 / b.amount : 0, h = Y.budgetHealth(pct);
+    var s = Y.categorySpent(b.categoryId, null, b.memberId), pct = Y.budgetAllowance(b) ? s * 100 / Y.budgetAllowance(b) : 0, h = Y.budgetHealth(pct);
     var rows = Y.sortedTx(Y.visibleTx().filter(function (t) { return t.categoryId === b.categoryId && t.kind === 'expense' && (!b.memberId || t.memberId === b.memberId); })).slice(0, 10).map(Y.txRow).join('');
     var acts = Y.can('manage_budgets') ? '<div class="row-wrap mt14">' + (b.status === 'active' ? '<button class="btn btn-secondary btn-small" type="button" data-action="budget-pause" data-id="' + E(id) + '">Pause</button>' : b.status === 'paused' ? '<button class="btn btn-secondary btn-small" type="button" data-action="budget-resume" data-id="' + E(id) + '">Resume</button>' : '') +
       (b.status !== 'archived' ? '<button class="btn btn-secondary btn-small" type="button" data-action="budget-archive" data-id="' + E(id) + '">Archive</button>' : '<button class="btn btn-secondary btn-small" type="button" data-action="budget-restore" data-id="' + E(id) + '">Restore</button>') + '<a class="btn btn-secondary btn-small" href="#/budgets/' + E(id) + '/edit">Edit</a></div>' : '';
@@ -247,6 +247,8 @@
       '<div class="sheet"><form id="form-budget" data-id="' + E(id || '') + '" novalidate>' +
       '<div class="field"><label for="bd-cat">Category</label><select class="input" id="bd-cat" name="category"' + (b ? ' disabled' : '') + '>' + cats + '</select></div>' +
       '<div class="field"><label for="bd-amount">Monthly amount (' + E(Y.cur()) + ')</label><input class="input" id="bd-amount" name="amount" type="text" inputmode="decimal" required value="' + E(b ? (b.amount / Math.pow(10, Y.digits())).toFixed(Y.digits()) : '') + '" placeholder="0.00"></div>' +
+      '<div class="checkbox"><input id="bd-rollover" name="rollover" type="checkbox"' + (b && b.rollover ? ' checked' : '') + '><div><label for="bd-rollover">Carry unused money into next month</label><div class="small muted">Off by default. Unused money from a finished month adds to the next. Overspending is never carried, and it is not income.</div></div></div>' +
+      '<div class="checkbox"><input id="bd-rollover" name="rollover" type="checkbox"' + (b && b.rollover ? ' checked' : '') + '><div><label for="bd-rollover">Carry unused money into next month</label><div class="small muted">Off by default. Unused money from a finished month adds to the next. Overspending is never carried, and it is not income.</div></div></div>' +
       '<div class="field"><label for="bd-member">Assign to</label><select class="input" id="bd-member" name="member">' + members + '</select><span class="hint">Track one person’s spending in this plan, or the whole household.</span></div>' +
       '<div class="checkbox"><input id="bd-recur" name="recurring" type="checkbox"' + (!b || b.recurring ? ' checked' : '') + '><div><label for="bd-recur">Repeat every month</label><div class="small muted">Turn off for a one-off plan for this month.</div></div></div>' +
       '<div id="form-message" aria-live="polite"></div><div class="row-wrap mt12"><button class="btn btn-primary" type="submit">' + (b ? 'Save changes' : 'Create plan') + '</button><a class="btn btn-secondary" href="#/budgets">Cancel</a></div></form></div>';

@@ -32,7 +32,7 @@
       var pct = Math.round((Y.monthTotals(Y.state.data.transactions).expense - prev.expense) * 100 / prev.expense);
       out.push(Math.abs(pct) < 3 ? 'Spending is about the same as last month.' : (pct < 0 ? 'Spending is ' + Math.abs(pct) + '% lower than last month. Nicely steady.' : 'Spending is ' + pct + '% higher than last month, mostly planned costs.'));
     }
-    var near = Y.activeBudgets().map(function (b) { return { b: b, pct: b.amount ? Y.categorySpent(b.categoryId) * 100 / b.amount : 0 }; }).filter(function (x) { return x.pct >= 80; })[0];
+    var near = Y.activeBudgets().map(function (b) { return { b: b, pct: Y.budgetAllowance(b) ? Y.categorySpent(b.categoryId) * 100 / Y.budgetAllowance(b) : 0 }; }).filter(function (x) { return x.pct >= 80; })[0];
     if (near) out.push(Y.categoryName(near.b.categoryId) + ' has used ' + Math.round(near.pct) + '% of its plan. The rest of the month can stay comfortable.');
     var g = Y.state.data.goals.filter(function (x) { return x.status === 'active' && x.target; }).map(function (x) { return { g: x, pct: Y.goalProgress(x.id) * 100 / Y.goalTargetMaster(x) }; }).sort(function (a, b) { return b.pct - a.pct; })[0];
     if (g && g.pct > 0) out.push(g.g.name + ' is ' + Math.round(g.pct) + '% of the way there.');
@@ -82,7 +82,7 @@
     var cards1 = '<div class="dash-two">' + flowCard + trend + '</div>' +
       '<div class="dash-two">' + Y.card('Where the money goes', catHtml) + Y.card('Savings progress', S.savingsList()) + '</div>';
     var budgetRows = Y.activeBudgets().map(function (b) {
-      var s = Y.categorySpent(b.categoryId, null, b.memberId), pct = b.amount ? s * 100 / b.amount : 0, h = Y.budgetHealth(pct);
+      var s = Y.categorySpent(b.categoryId, null, b.memberId), pct = Y.budgetAllowance(b) ? s * 100 / Y.budgetAllowance(b) : 0, h = Y.budgetHealth(pct);
       return '<a class="split-row budget-row" href="#/budgets/' + E(b.id) + '"><div class="split-label"><span>' + E(Y.categoryName(b.categoryId)) + '</span><span class="muted small">' + E(h.label) + '</span></div>' +
         Y.progress(pct, h.key === 'over' ? 'over' : '') + '<div class="small muted">' + E(Y.money(Math.max(0, b.amount - s))) + ' left of ' + E(Y.money(b.amount)) + '</div></a>';
     }).join('');
@@ -120,7 +120,7 @@
 
   S.homeViewerV4 = function () {
     var bud = Y.activeBudgets().map(function (b) {
-      var pct = b.amount ? Y.categorySpent(b.categoryId, null, b.memberId) * 100 / b.amount : 0, h = Y.budgetHealth(pct);
+      var pct = Y.budgetAllowance(b) ? Y.categorySpent(b.categoryId, null, b.memberId) * 100 / Y.budgetAllowance(b) : 0, h = Y.budgetHealth(pct);
       return '<div class="split-row"><div class="split-label"><span>' + E(Y.categoryName(b.categoryId)) + '</span><span class="muted small">' + E(h.label) + '</span></div>' + Y.progress(pct, h.key === 'over' ? 'over' : '') + '</div>';
     }).join('');
     return periodControl() + Y.notice('Amounts and balances aren’t part of your view. You can see how the household’s plans are progressing.') +
