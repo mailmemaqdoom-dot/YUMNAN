@@ -30,7 +30,7 @@
       headline: headline, message: message, support: support, tip: tip || null, cta: cta || null
     };
   }
-  Y.DAILY_LIBRARY = [
+  Y.DAILY_BASE = [
     item('dh-001', 'morning', 'A new day, a fresh beginning.', 'Not every good day starts with a plan. Some start with a window opened, a glass of water, and a little quiet before the house wakes.', 'There is no ideal morning to measure yourself against. Yours only needs to be yours.'),
     item('dh-002', 'morning', 'Take one breath before the day gets busy.', 'Before the messages, reminders and errands arrive, pause for a moment and notice what is already going well.', 'Calm is something you can practise in small doses, several times a day.'),
     item('dh-003', 'morning', 'Every home has its own rhythm.', 'Some households run like clockwork and others hum along in their own time. Let today unfold at the pace it needs.', 'Comparing your rhythm with someone else’s rarely helps. Your own is enough to work with.'),
@@ -73,6 +73,69 @@
     item('dh-034', 'steps', 'Talk through one upcoming expense.', 'Discussing an expense before it arrives can take the pressure off everyone. A short conversation is often all it needs.', 'Agree on what matters for now, and leave the rest for later.', 'Name one expense in the next month that the household should talk about.'),
     item('dh-035', 'steps', 'Review one recurring commitment.', 'Memberships, subscriptions and regular payments are easy to forget. Looking at one of them each season keeps them honest.', 'A commitment is a choice, and it is allowed to change.', null, { label: 'Open Budgets', href: '#/budgets', perms: ['dash_household', 'manage_budgets'] })
   ];
+
+  /* ---------- editorial workflow: draft, pending review, approved, scheduled, published, archived ---------- */
+  var EDIT_ALLOWED = { draft: ['pending'], pending: ['approved', 'draft'], approved: ['scheduled', 'published', 'draft'], scheduled: ['published', 'archived'], published: ['archived'], archived: ['published'] };
+  Y.dailyEditCheck = function (c) {
+    var errs = [];
+    if (!c.headline || c.headline.trim().length < 4) errs.push('Give it a headline of at least four characters.');
+    if (!c.message || c.message.trim().length < 20) errs.push('Write a main message of at least twenty characters.');
+    if (!Y.DAILY_CATEGORIES.some(function (k) { return k.key === c.cat; })) errs.push('Choose a category.');
+    var all = [c.headline, c.message, c.support, c.tip].filter(Boolean).join(' ');
+    if (Y.FINANCIAL_PATTERN && Y.FINANCIAL_PATTERN.test(all)) errs.push('Keep amounts and account details out of Daily Hello.');
+    return errs;
+  };
+  // Moves one entry to a new state. Returns { ok } or { error }. Nothing is published globally: the device rotation changes.
+  Y.dailyEditTransition = function (id, to, opts) {
+    opts = opts || {};
+    var it = Y.dailyItem(id);
+    if (!it) return { error: 'That entry isn’t in the library.' };
+    var from = it.status;
+    if ((EDIT_ALLOWED[from] || []).indexOf(to) < 0) return { error: 'An entry can’t move from ' + from + ' to ' + to + ' directly.' };
+    var today = Y.isoToday(), next = { status: to, from: it.from || null, until: it.until === undefined ? null : it.until };
+    if (to === 'pending') { var e = Y.dailyEditCheck(it); if (e.length) return { error: e[0] }; }
+    if (to === 'scheduled') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(opts.from || '') || opts.from < today) return { error: 'Choose a start day today or later.' };
+      next.from = opts.from;
+    }
+    // Publishing starts today for a new entry, and keeps the original start for a returning one, so past days never change.
+    if (to === 'published') { next.from = next.from && next.from <= today ? next.from : today; next.until = null; }
+    if (to === 'archived') next.until = Y.addDays(today, -1);
+    if (to === 'draft' || to === 'pending' || to === 'approved') { next.until = null; }
+    if (it.from === undefined) next.from = today;
+    if (Y.DAILY_BASE.indexOf(it) >= 0) {
+      Y.editorialStore.overrides[id] = next;
+    } else {
+      Object.assign(it, { status: to, from: next.from, until: next.until });
+      Y.editorialStore.candidates = Y.editorialStore.candidates.map(function (c) { return c.id === id ? Object.assign({}, c, { status: to, from: next.from, until: next.until }) : c; });
+    }
+    saveEditorial();
+    Y.dailyRebuild();
+    return { ok: true, status: to };
+  };
+  Y.dailyAddCandidate = function (input) {
+    var c = { id: Y.uid('dh-c-'), cat: input.cat, lang: 'en', status: 'draft', headline: (input.headline || '').trim().slice(0, 90), message: (input.message || '').trim().slice(0, 300),
+      support: (input.support || '').trim().slice(0, 200), tip: (input.tip || '').trim().slice(0, 200) || null, cta: null, from: null, until: null, scheduledFor: null, visual: input.cat, author: 'Editorial' };
+    var e = Y.dailyEditCheck(c);
+    if (e.length) return { error: e[0] };
+    Y.editorialStore.candidates.push(c);
+    saveEditorial();
+    Y.dailyRebuild();
+    return { ok: true, item: c };
+  };
+  // Demonstration editorial states: a draft, a pending review, an approved entry, and one scheduled for later in the year.
+  Y.dailySeedEditorial = function () {
+    if (Y.editorialStore.candidates.length) return;
+    var seeds = [
+      { id: 'dh-c-d1', cat: 'thought', status: 'draft', headline: 'Small kindnesses add up slowly.', message: 'A short note to someone, a thank-you said plainly, a door held open. None of it is grand, and all of it adds to a home people like to live in.', support: 'Nothing here needs to be planned.', tip: null },
+      { id: 'dh-c-p1', cat: 'steps', status: 'pending', headline: 'Look at one day this week.', message: 'Pick a single day from the last week and see what it held. Notice one thing that went well and one thing that could be easier next time.', support: 'It is enough to look once.', tip: 'Choose the day that feels most ordinary.' },
+      { id: 'dh-c-a1', cat: 'moments', status: 'approved', headline: 'Ask about someone’s good day.', message: 'Invite the people you live with to share one good thing from their day. Listen without rushing to advise or fix.', support: 'Being asked is its own small gift.', tip: null },
+      { id: 'dh-c-s1', cat: 'morning', status: 'scheduled', from: '2026-12-14', headline: 'Winter mornings can be gentle.', message: 'Shorter days ask for slower starts. Give the morning a little more room than it needs, and let the first hour be your own.', support: 'The rhythm can change with the season.', tip: null }
+    ].map(function (c) { return Object.assign({ lang: 'en', until: null, cta: null, author: 'Editorial', scheduledFor: null, visual: c.cat }, c, { from: c.from || null }); });
+    Y.editorialStore.candidates = seeds;
+    saveEditorial();
+    Y.dailyRebuild();
+  };
 
   /* ---------- preferences and this device’s choices (stored with the household demo) ---------- */
   function defaults() {
@@ -131,51 +194,93 @@
     return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
   };
 
-  /* ---------- selection ----------
-     One fixed sequence, built day by day from a set anchor. Each day's choice is seeded, so the same
-     calendar day always gives the same message, and history never changes. Rules:
-     - an item is not repeated within the previous WINDOW days;
-     - the same category is avoided on consecutive days where possible.
-     Category choices in Preferences only skip forward to the next matching day; history stays stable. */
+  /* ---------- editorial state and the rotation ----------
+     Each entry has a status and an active window. A day’s pool holds the published or scheduled entries that were
+     active on that day, so adding, scheduling or archiving changes only the days it touches, never the past. */
   var SEED = 'yumnan-daily-v1', WINDOW = 20, ANCHOR = Y.dayNumber('2000-01-01');
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) {
     var x = hash(seed) || 1;
     return function () { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
   }
+  Y.DAILY_STATES = ['draft', 'pending', 'approved', 'scheduled', 'published', 'archived'];
+  var EDIT_KEY = 'yumnan.editorial.v1';
+  Y.DAILY_VERSION = 0;
+  function loadEditorial() {
+    try {
+      var raw = localStorage.getItem(EDIT_KEY), o = raw ? JSON.parse(raw) : null;
+      return { overrides: (o && o.overrides) || {}, candidates: (o && Array.isArray(o.candidates)) ? o.candidates : [] };
+    } catch (e) { return { overrides: {}, candidates: [] }; }
+  }
+  Y.editorialStore = loadEditorial();
+  function saveEditorial() {
+    try { localStorage.setItem(EDIT_KEY, JSON.stringify(Y.editorialStore)); } catch (e) { /* storage unavailable: edits last for this visit */ }
+  }
   var sequences = {};
+  // Rebuilds the library from the base set, the candidates and the editorial overrides.
+  Y.dailyRebuild = function () {
+    Y.DAILY_BASE.forEach(function (it) {
+      var o = Y.editorialStore.overrides[it.id];
+      if (!it.from) it.from = '2000-01-01';
+      if (it.until === undefined) it.until = null;
+      if (o) { it.status = o.status; it.from = o.from || it.from; it.until = o.until === undefined ? it.until : o.until; }
+    });
+    Y.DAILY_CANDIDATES = Y.editorialStore.candidates.map(function (c) {
+      return Object.assign({ from: null, until: null, lang: 'en', scheduledFor: null, visual: c.cat }, c);
+    });
+    Y.DAILY_LIBRARY = Y.DAILY_BASE.concat(Y.DAILY_CANDIDATES);
+    Y.DAILY_VERSION++;
+    sequences = {};
+  };
+  Y.dailyRebuild();
+  Y.dailySeedEditorial();
+  function activeOn(it, day) {
+    return (it.status === 'published' || it.status === 'scheduled') && (it.from || '2000-01-01') <= day && (!it.until || day <= it.until);
+  }
+  Y.dailyActiveOn = function (day) { return Y.DAILY_LIBRARY.filter(function (it) { return activeOn(it, day); }); };
+
   Y.dailyItem = function (id) { return Y.find(Y.DAILY_LIBRARY, id); };
   function allowedCats() {
     var cats = daily().prefs.categories || [];
     return cats.length ? cats : Y.DAILY_CATEGORIES.map(function (c) { return c.key; });
   }
-  /* One sequence per set of allowed categories. The same set always gives the same sequence. */
   function sequenceFor(cats, lang) {
     var tag = cats.slice().sort().join(',') + '|' + lang;
-    if (sequences[tag]) return sequences[tag];
-    var pool = Y.DAILY_LIBRARY.filter(function (p) { return p.status === 'published' && p.lang === lang && cats.indexOf(p.cat) >= 0; });
-    return (sequences[tag] = { pool: pool, list: [], draw: rng(SEED + ':' + tag), window: Math.min(WINDOW, Math.max(0, pool.length - 1)) });
+    if (!sequences[tag]) sequences[tag] = { cats: cats, lang: lang, list: [], draw: rng(SEED + ':' + tag) };
+    return sequences[tag];
   }
+  function dayFromIndex(i) {
+    var u = new Date((ANCHOR + i) * 86400000);
+    return Y.dayKey(new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()));
+  }
+  // One pick per day, from that day’s pool, avoiding recent repeats and the same category on consecutive days.
   function extendTo(s, index) {
     while (s.list.length <= index) {
-      var recent = s.list.slice(Math.max(0, s.list.length - s.window));
-      var last = s.list.slice(-2).map(function (id) { return Y.dailyItem(id).cat; });
-      var fresh = s.pool.filter(function (p) { return recent.indexOf(p.id) < 0; });
+      var day = dayFromIndex(s.list.length);
+      var pool = Y.DAILY_LIBRARY.filter(function (it) { return it.lang === s.lang && s.cats.indexOf(it.cat) >= 0 && activeOn(it, day); });
+      if (!pool.length) { s.list.push(null); continue; }
+      var n = s.list.length;
+      var recent = s.list.slice(Math.max(0, n - WINDOW)).filter(Boolean);
+      var last = s.list.slice(-2).filter(Boolean).map(function (id) { var x = Y.dailyItem(id); return x ? x.cat : null; });
+      var fresh = pool.filter(function (p) { return recent.indexOf(p.id) < 0; });
       var varied = fresh.filter(function (p) { return last.indexOf(p.cat) < 0; });
-      var choices = varied.length ? varied : fresh;
+      var choices = varied.length ? varied : (fresh.length ? fresh : pool);
       s.list.push(choices[Math.floor(s.draw() * choices.length)].id);
     }
   }
-  /* The Daily Hello for a calendar day. Stable for the same day, and it respects category choices. */
+  // The Daily Hello for a calendar day. Null when nothing is active that day: the screens show a gentle fallback.
   Y.dailyAt = function (key) {
     var lang = daily().prefs.language || 'en', s = sequenceFor(allowedCats(), lang);
-    if (!s.pool.length) return null;
     var index = Y.dayNumber(key) - ANCHOR;
-    if (index < 0) return s.pool[((index % s.pool.length) + s.pool.length) % s.pool.length];
+    if (index < 0) return null;
     extendTo(s, index);
-    return Y.dailyItem(s.list[index]);
+    var id = s.list[index];
+    return id ? Y.dailyItem(id) : null;
   };
-  Y.dailyCategory = function (key) { return Y.find(Y.DAILY_CATEGORIES, key) || Y.DAILY_CATEGORIES[0]; };
+  Y.dailyCategory = function (key) {
+    for (var i = 0; i < Y.DAILY_CATEGORIES.length; i++) if (Y.DAILY_CATEGORIES[i].key === key) return Y.DAILY_CATEGORIES[i];
+    return Y.DAILY_CATEGORIES[0];
+  };
   Y.dailyPrompt = function (key) { return Y.DAILY_PROMPTS[Y.dayNumber(key) % Y.DAILY_PROMPTS.length]; };
 
   /* ---------- reactions, saving, notes (this device only; no counts are invented) ---------- */

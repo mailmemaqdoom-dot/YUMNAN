@@ -156,6 +156,11 @@
       if (g.status === 'completed') award('goal-' + g.id, 'household', 'goal', g.completedAt || today, 'Completed ' + g.name);
     });
 
+    // A reversed entry no longer counts: its point is withdrawn, and the award stays on record, marked as revoked.
+    var reversedKeys = {};
+    d.transactions.forEach(function (t) { if (t.reversedBy) reversedKeys['tx-' + t.id] = true; });
+    d.pointAwards.forEach(function (a) { if (reversedKeys[a.key] && !a.revoked) a.revoked = today; });
+
     // Badge unlocks, recorded once per person. The first sync of a demo is quiet; later unlocks are celebrated.
     var fresh = [];
     d.members.forEach(function (m) {
@@ -172,7 +177,7 @@
   };
 
   Y.pointsFor = function (mid) {
-    return Y.state.data.pointAwards.filter(function (a) { return a.memberId === mid; }).reduce(function (s, a) { return s + a.points; }, 0);
+    return Y.state.data.pointAwards.filter(function (a) { return a.memberId === mid && !a.revoked; }).reduce(function (s, a) { return s + a.points; }, 0);
   };
   Y.pointsInfo = function (mid) {
     mid = mid || Y.me().id;
@@ -188,7 +193,7 @@
   Y.achievements = function (mid) {
     mid = mid || Y.me().id;
     var d = Y.state.data;
-    var own = d.transactions.filter(function (t) { return t.memberId === mid && (t.kind === 'income' || t.kind === 'expense'); });
+    var own = d.transactions.filter(function (t) { return t.memberId === mid && (t.kind === 'income' || t.kind === 'expense') && !t.reversedBy; });
     var ownExpenses = own.filter(function (t) { return t.kind === 'expense'; }).length;
     var ownDays = {}; own.forEach(function (t) { ownDays[t.date] = 1; });
     var contribs = d.transfers.filter(function (x) { return x.to.type === 'goal' && (x.by || Y.state.data.members[0].id) === mid; });

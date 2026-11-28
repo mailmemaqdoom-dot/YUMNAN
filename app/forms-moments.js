@@ -35,9 +35,17 @@
     if (kind === 'video' && (!pm || pm.kind !== 'video')) { setError(form, 'po-media', 'Choose a video to share, or change the type.'); bad = true; }
     if (bad) return message(form, 'error', Y.COPY.invalid);
     var finalKind = pm ? pm.kind : kind;
+    var momentCategory = null;
+    if (kind === 'moment') {
+      var mcEl = form.querySelector('#po-moment');
+      momentCategory = mcEl ? mcEl.value : null;
+      var mErrs = Y.validateMoment({ category: momentCategory, text: text, hasMedia: !!pm });
+      if (mErrs.length) { setError(form, 'po-moment', mErrs[0]); return message(form, 'error', Y.COPY.invalid); }
+      finalKind = 'moment';
+    }
     var id = Y.uid('p');
     d.circle.posts.unshift({ id: id, authorId: 'self', kind: finalKind, text: text, media: pm ? pm.name : undefined, mediaKind: pm ? pm.kind : undefined,
-      when: 'Just now', createdAt: Y.isoToday(), visibility: vis, audience: vis === 'Selected people' ? aud : [], reactions: { love: 0, well: 0, inspired: 0 }, mine: {}, comments: [], commentsOff: false, reported: false });
+      when: 'Just now', createdAt: Y.isoToday(), momentCategory: momentCategory, visibility: vis, audience: vis === 'Selected people' ? aud : [], reactions: { love: 0, well: 0, inspired: 0 }, mine: {}, comments: [], commentsOff: false, reported: false });
     if (pm) { (Y.state.mediaUrls = Y.state.mediaUrls || {})[id] = pm.url; Y.state.pendingMedia = null; }
     Y.flash('Posted to Circle. Only the people you chose can see it.');
     return Y.go('#/circle');

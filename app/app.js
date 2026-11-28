@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'start', 'start-household', 'start-owner', 'start-ready', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings', 'household-new', 'household-governance', 'household-roles', 'household-privacy', 'household-transfer', 'household-depart', 'household-leave', 'household-close', 'privacy-data', 'privacy-export', 'privacy-backup', 'privacy-delete', 'privacy-retention', 'household-plans', 'household-plan-new', 'household-plan', 'household-plan-edit', 'my-plan'];
-  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'household-new': 'household', 'household-governance': 'household', 'household-roles': 'household', 'household-privacy': 'household', 'household-transfer': 'household', 'household-depart': 'household', 'household-leave': 'household', 'household-close': 'household', 'privacy-data': 'settings', 'privacy-export': 'settings', 'privacy-backup': 'settings', 'privacy-delete': 'settings', 'privacy-retention': 'settings', 'household-plans': 'household', 'household-plan-new': 'household', 'household-plan': 'household', 'household-plan-edit': 'household', 'my-plan': 'more', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings', 'daily-editor', 'notifications', 'household-new','household-governance', 'household-roles', 'household-privacy', 'household-transfer', 'household-depart', 'household-leave', 'household-close', 'privacy-data', 'privacy-export', 'privacy-backup', 'privacy-delete', 'privacy-retention', 'household-plans', 'household-plan-new', 'household-plan', 'household-plan-edit', 'my-plan'];
+  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'daily-editor': 'circle', notifications: 'settings', 'household-new': 'household', 'household-governance': 'household', 'household-roles': 'household', 'household-privacy': 'household', 'household-transfer': 'household', 'household-depart': 'household', 'household-leave': 'household', 'household-close': 'household', 'privacy-data': 'settings', 'privacy-export': 'settings', 'privacy-backup': 'settings', 'privacy-delete': 'settings', 'privacy-retention': 'settings', 'household-plans': 'household', 'household-plan-new': 'household', 'household-plan': 'household', 'household-plan-edit': 'household', 'my-plan': 'more', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -188,6 +188,8 @@
       body = Y.confirmSheet(s);
     } else if (s.kind === 'master') {
       body = Y.screens.masterConfirm(s.code);
+    } else if (s.kind === 'daily-share') {
+      body = Y.dailyShareSheet(s.id);
     } else if (s.kind === 'share') {
       var a = Y.achievements().filter(function (x) { return x.id === s.id; })[0];
       if (a) body = '<h2 class="sheet-title" id="sheet-title">Share ' + E(a.name) + ' to Circle?</h2>' +
@@ -232,6 +234,8 @@
     if (a === 'budgets' && b) return { name: 'budget', id: b, params: params };
     if (a === 'savings' && b === 'new') return { name: 'goal-new', params: params };
     if (a === 'savings' && b) return { name: 'goal', id: b, params: params };
+    if (a === 'daily-editor') return { name: 'daily-editor', params: params };
+    if (a === 'notifications') return { name: 'notifications', params: params };
     if (a === 'circle' && b === 'daily') {
       var dailyName = c === 'archive' ? 'circle-daily-archive' : c === 'saved' ? 'circle-daily-saved' : c === 'settings' ? 'circle-daily-settings' : 'circle-daily';
       return { name: dailyName, params: params };
@@ -432,6 +436,8 @@
       case 'circle-daily-archive': return S.dailyArchive();
       case 'circle-daily-saved': return S.dailySaved();
       case 'circle-daily-settings': return S.dailySettings();
+      case 'daily-editor': return S.dailyEditor();
+      case 'notifications': return S.notifications();
       case 'household': return S.household() + Y.plansHouseholdCard() + Y.governanceCard() + Y.closureCardHtml();
       case 'household-permissions': return S.householdPermissions(r.params);
       case 'household-new': return S.householdNew();
@@ -691,10 +697,15 @@
       case 'unmute': { d.circle.muted = d.circle.muted.filter(function (x) { return x !== id; }); return route(); }
       case 'cancel-request': { d.circle.outgoing = d.circle.outgoing.filter(function (x) { return x.id !== id; }); showToast('Request cancelled.'); return route(); }
       case 'post-restore': {
-        if (!Y.canModerate()) { setBanner('warning', 'Your role can’t moderate Circle.'); return; } var pr = post(id); if (pr) { pr.reported = false; pr.revealed = false; } showToast('Post restored after review.'); return route(); }
+        if (!Y.canModerate()) { setBanner('warning', 'Your role can’t moderate Circle.'); return; } var mrs = Y.moderatePost(id, 'restored', ''); if (mrs.error) setBanner('warning', mrs.error); else showToast('Post restored after review. Recorded in moderation history.'); return route(); }
       case 'post-remove': {
-        if (!Y.canModerate()) { setBanner('warning', 'Your role can’t moderate Circle.'); return; } d.circle.posts = d.circle.posts.filter(function (x) { return x.id !== id; }); showToast('Post removed after review.'); return route(); }
+        if (!Y.canModerate()) { setBanner('warning', 'Your role can’t moderate Circle.'); return; } var mrr = Y.moderatePost(id, 'removed', ''); if (mrr.error) setBanner('warning', mrr.error); else showToast('Post removed after review. Recorded in moderation history.'); return route(); }
       case 'comments-toggle': { var ct = post(id); if (ct) ct.commentsOff = !ct.commentsOff; return route(); }
+      case 'post-save': {
+        var sv = Y.circleToggleSave(id);
+        if (sv.error) setBanner('warning', sv.error); else Y.flash(sv.saved ? 'Saved for later. Only you can see your saved list.' : 'Removed from your saved list.');
+        return route();
+      }
       case 'copy-link': {
         var link = location.href.split('#')[0] + '#/circle/post/' + id;
         var done = function () { showToast('Link copied. Only people who can see this post can open it.'); };
@@ -793,8 +804,25 @@
         Y.flash(nowSaved ? 'Saved for later. Find it under Daily Hello, Saved.' : 'Removed from your saved messages.');
         return route();
       }
-      case 'daily-share': return Y.dailyShare(id, el.getAttribute('data-day'));
-      case 'reveal': { var pr = post(id); if (pr) pr.revealed = true; return route(); }
+      case 'daily-share': case 'daily-share-circle': state.sheet = { kind: 'daily-share', id: id }; return route();
+      case 'daily-share-do': {
+        state.sheet = null;
+        var dsr = Y.dailyShareToCircle(id);
+        if (dsr.error) { setBanner('warning', dsr.error); return route(); }
+        Y.flash('Shared to your Circle. Only your connections can see it.');
+        return go('#/circle');
+      }
+      case 'ed-move': {
+        if (!Y.isOwner()) { setBanner('warning', 'Only the Owner can change Daily Hello entries.'); return; }
+        var em = Y.dailyEditTransition(id, el.getAttribute('data-to'));
+        if (em.error) setBanner('warning', em.error); else Y.flash('Status updated on this device. Days already shown are unchanged.');
+        return route();
+      }
+      case 'reveal': {
+        var mrv = Y.moderatePost(id, 'shown', '');
+        if (mrv.error) setBanner('warning', mrv.error);
+        return route();
+      }
       case 'delete-post': c.posts = c.posts.filter(function (x) { return x.id !== id; }); return route();
       case 'block': {
         if (c.blocked.indexOf(id) < 0) c.blocked.push(id);
@@ -945,9 +973,9 @@
       return route();
     }
     if (id === 'form-report') {
-      var rp = post(form.getAttribute('data-id'));
-      if (rp) rp.reported = true;
-      setBanner('info', 'Thank you. This report was recorded in the demo only.');
+      var rpr = Y.reportPost(form.getAttribute('data-id'), form.reason ? form.reason.value : '');
+      if (rpr.error) { setBanner('warning', rpr.error); return route(); }
+      setBanner('info', 'Thank you. The report is held for the household Owner to review. Nothing was sent to a server.');
       return route();
     }
     if (id === 'form-post') return Y.submitPost(form, message, setError);
@@ -966,6 +994,9 @@
     if (id === 'form-plan') return Y.submitPlan(form, message, setError, state.lastSubmitter ? state.lastSubmitter.getAttribute('data-intent') : null);
     if (id === 'form-plan-request') return Y.submitPlanRequest(form, message);
     if (id === 'form-daily-note') return Y.submitDailyNote(form);
+    if (id === 'form-ed-new') return Y.submitEditorNew(form, message);
+    if (id === 'form-ed-schedule') return Y.submitEditorSchedule(form, message);
+    if (id === 'form-engage') return Y.submitEngage(form, message);
 
   }
   function parseTarget(v) { var p = v.split(':'); return { type: p[0] === 'goal' ? 'goal' : 'account', id: p[1] }; }

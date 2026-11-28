@@ -303,7 +303,8 @@
   };
   Y.REACTIONS = [{ key: 'love', label: 'Love' }, { key: 'well', label: 'Well done' }, { key: 'inspired', label: 'Inspired' }];
   Y.REPORT_REASONS = ['Spam', 'Harassment', 'Shares personal financial details', 'Something else'];
-  Y.FINANCIAL_PATTERN = /((₹|$|£|€|(KES|INR|USD|GBP|EUR|ZMW|AED|SAR))s?d|d[d,.]*s?(rupees?|shillings?|dollars?|pounds?|euros?)|(salary|payslip|bank balance|account balance|loan|debt|invoice))/i;
+  // Catches amounts (a currency sign or code next to a number, or a number before a currency word) and money-detail words.
+  Y.FINANCIAL_PATTERN = /((₹|\$|£|€|KES|INR|USD|GBP|EUR|ZMW|AED|SAR)\s?\d|\d[\d,.]*\s?(rupees?|shillings?|dollars?|pounds?|euros?)|salary|payslip|bank balance|account balance|\bloan\b|\bdebt\b|\binvoice\b)/i;
 
   /* ---------- achievements and points ---------- */
   Y.achievements = function () {

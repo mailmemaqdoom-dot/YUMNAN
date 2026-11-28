@@ -35,12 +35,13 @@
     }).join('');
     return '<div class="daily-tools"><div class="reactions" role="group" aria-label="React to this Daily Hello">' + reactions + '</div>' +
       '<div class="row-wrap"><button class="btn btn-secondary btn-small" type="button" data-action="daily-save" data-id="' + E(it.id) + '" aria-pressed="' + Y.dailySaved(it.id) + '">Save for later</button>' +
-      '<button class="btn btn-secondary btn-small" type="button" data-action="daily-share" data-id="' + E(it.id) + '"' + (key ? ' data-day="' + key + '"' : '') + '>Share</button></div></div>';
+      '<button class="btn btn-secondary btn-small" type="button" data-action="daily-share-circle" data-id="' + E(it.id) + '">Share to Circle</button></div></div>';
   }
 
   /* One Daily Hello. Compact in the Circle feed; full on its own page. */
   Y.dailyCard = function (it, key, opts) {
     opts = opts || {};
+    if (!it) return '<section class="card daily-card"><p class="small muted">No Daily Hello is scheduled for this day. Check back tomorrow.</p></section>';
     var cat = Y.dailyCategory(it.cat);
     return '<article class="card daily-card" data-cat="' + cat.key + '" aria-labelledby="dt-' + E(it.id) + '">' +
       '<header class="daily-head"><span class="official-mark" aria-hidden="true">Y</span>' +
@@ -67,6 +68,7 @@
     var today = Y.dayKey(), out = [];
     for (var k = 0; k < count; k++) {
       var key = Y.dayKeyAdd(today, -k), it = Y.dailyAt(key);
+      if (!it) continue;
       out.push('<li class="list-item"><div class="list-main"><div class="list-title"><a href="#/circle/daily?d=' + key + '">' + E(it.headline) + '</a></div>' +
         '<div class="list-sub">' + E(Y.dayLabel(key)) + ' · ' + E(Y.dailyCategory(it.cat).label) + '</div></div></li>');
     }
@@ -77,6 +79,7 @@
   Y.dailyTeaser = function () {
     if (!Y.dailyPrefs().show) return '';
     var key = Y.dayKey(), it = Y.dailyAt(key);
+    if (!it) return '';
     return '<section class="card daily-teaser mt14" aria-labelledby="dtz-title"><div class="daily-teaser-row"><span class="official-mark" aria-hidden="true">Y</span>' +
       '<div class="list-main"><p class="eyebrow">Your Daily Hello</p><h2 class="h-card-title" id="dtz-title">' + E(it.headline) + '</h2></div></div>' +
       '<p class="small muted">' + E(Y.dailyCategory(it.cat).label) + '</p>' +
@@ -113,6 +116,7 @@
     var today = Y.dayKey(), rows = [];
     for (var k = 0; k < 30; k++) {
       var key = Y.dayKeyAdd(today, -k), it = Y.dailyAt(key);
+      if (!it) continue;
       rows.push('<li class="list-item"><div class="list-main"><div class="list-title"><a href="#/circle/daily?d=' + key + '">' + E(it.headline) + '</a></div>' +
         '<div class="list-sub">' + E(Y.dayLabel(key)) + ' · ' + E(Y.dailyCategory(it.cat).label) + (Y.dailySaved(it.id) ? ' · saved' : '') + '</div></div></li>');
     }
@@ -147,7 +151,7 @@
       return '<div class="checkbox"><input id="dp-cat-' + c.key + '" type="checkbox" name="cat" value="' + c.key + '"' + (on ? ' checked' : '') + '><div><label for="dp-cat-' + c.key + '">' + E(c.label) + '</label></div></div>';
     }).join('');
     return '<div class="screen-head"><p class="eyebrow"><a href="#/circle">Circle</a> / Daily Hello</p><h1 class="display">Daily Hello settings</h1>' +
-      '<p>Choose how often YUMNAN’s Daily Hello appears, and what kinds of messages you would like. Nothing here is required.</p></div>' + sub('settings') +
+      '<p>Choose how often YUMNAN’s Daily Hello appears, and what kinds of messages you would like. Nothing here is required.</p></div>' + sub('settings') + '<p class="small mt10"><a href="#/notifications">Notification choices</a>' + (Y.isOwner() ? ' · <a href="#/daily-editor">Daily Hello editor (internal)</a>' : '') + '</p>' +
       '<section class="card mt14"><form id="form-daily-prefs" novalidate>' +
       '<h2 class="h-card-title">Showing Daily Hello</h2>' +
       '<div class="checkbox"><input id="dp-show" type="checkbox"' + (p.show ? ' checked' : '') + '><div><label for="dp-show">Show Daily Hello</label><div class="small muted">A calm card on Home and in Circle. You can always skip it.</div></div></div>' +

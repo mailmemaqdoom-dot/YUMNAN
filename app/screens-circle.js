@@ -80,6 +80,7 @@
         (opts.detail || Y.canPostCircle() ? reactionsHtml(p) : reactionsHtml(p)) + commentsHtml(p);
     }
     var menu = '<details class="post-menu"><summary aria-label="More options for this post">More</summary><div class="menu-body">' +
+      '<button class="btn btn-secondary btn-small" type="button" data-action="post-save" data-id="' + p.id + '" aria-pressed="' + Y.circleIsSaved(p.id) + '">' + (Y.circleIsSaved(p.id) ? 'Saved' : 'Save for later') + '</button>' +
       '<button class="btn btn-secondary btn-small" type="button" data-action="copy-link" data-id="' + p.id + '">Copy link</button>' +
       (mine ? '<a class="btn btn-secondary btn-small" href="#/circle/post/' + E(p.id) + '/edit">Edit post</a>' +
         (Y.canPostCircle() ? '<button class="btn btn-secondary btn-small" type="button" data-action="comments-toggle" data-id="' + p.id + '">' + (p.commentsOff ? 'Turn comments on' : 'Turn comments off') + '</button>' : '') +
@@ -97,11 +98,13 @@
     var posts = circle().posts.filter(visiblePost).filter(function (p) {
       var k = kindOf(p);
       if (f === 'yumnan') return false;
+      if (f === 'saved') return Y.circleIsSaved(p.id);
+      if (f === 'moments') return k === 'moment';
       if (f === 'stories') return k === 'achievement' || k === 'milestone';
       if (f === 'ideas') return k === 'tip' || k === 'question' || k === 'reflection';
       return true;
     });
-    var chips = [['all', 'All'], ['stories', 'Stories'], ['ideas', 'Tips and questions'], ['yumnan', 'From YUMNAN']].map(function (c) {
+    var chips = [['all', 'All'], ['moments', 'Moments'], ['stories', 'Stories'], ['ideas', 'Tips and questions'], ['saved', 'Saved'], ['yumnan', 'From YUMNAN']].map(function (c) {
       return '<a class="btn btn-small ' + (c[0] === f ? 'btn-primary' : 'btn-secondary') + '" href="#/circle?f=' + c[0] + '"' + (c[0] === f ? ' aria-current="page"' : '') + '>' + c[1] + '</a>';
     }).join('');
     var composer = Y.canPostCircle() ? '<a class="composer-teaser" href="#/circle/new"><span class="avatar av-clay" aria-hidden="true">' + E(Y.me().name.charAt(0)) + '</span><span>Share an update, a tip or a question…</span></a>'
@@ -141,7 +144,7 @@
 
   function composer(p, edit) {
     var kind = p ? kindOf(p) : 'text';
-    var kinds = [['text', 'Post'], ['tip', 'Helpful tip'], ['question', 'Question'], ['reflection', 'Reflection'], ['image', 'Photo'], ['video', 'Video']].map(function (k) {
+    var kinds = [['text', 'Post'], ['moment', 'A Moment'], ['tip', 'Helpful tip'], ['question', 'Question'], ['reflection', 'Reflection'], ['image', 'Photo'], ['video', 'Video']].map(function (k) {
       return '<option value="' + k[0] + '"' + (kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>';
     }).join('');
     var vis = ['Connections', 'Selected people', 'Only me'].map(function (v) { return '<option' + (p && p.visibility === v ? ' selected' : (!p && v === 'Connections' ? ' selected' : '')) + '>' + v + '</option>'; }).join('');
@@ -149,6 +152,7 @@
     return '<div class="screen-head"><p class="eyebrow"><a href="#/circle">Circle</a> / ' + (edit ? 'Edit post' : 'New post') + '</p><h1 class="display">' + (edit ? 'Edit your post' : 'Share with care') + '</h1><p>Kind, helpful and personal. Please keep money details out.</p></div>' +
       '<div class="composer-grid"><div class="sheet"><form id="' + (edit ? 'form-post-edit' : 'form-post') + '"' + (edit ? ' data-id="' + E(p.id) + '"' : '') + ' novalidate>' +
       '<div class="field"><label for="po-kind">Type</label><select class="input" id="po-kind" name="kind" data-post-kind>' + kinds + '</select></div>' +
+      '<div class="field"><label for="po-moment">Moment category</label><select class="input" id="po-moment" name="momentCategory">' + Y.MOMENT_CATEGORIES.map(function (m) { return '<option value="' + m.id + '"' + (p && p.momentCategory === m.id ? ' selected' : '') + '>' + E(m.label) + '</option>'; }).join('') + '</select><span class="hint">Only used for A Moment. Celebrate people and progress, never amounts.</span></div>' +
       '<div class="field"><label for="po-text">Your words</label><textarea class="input textarea" id="po-text" name="text" rows="4" maxlength="500" aria-describedby="po-text-hint">' + E(p ? p.text : '') + '</textarea><span class="hint" id="po-text-hint">Share what you’re proud of, learning, or planning.</span></div>' +
       (edit ? existing : '<div class="field"><label for="po-media">Photo or video (optional)</label><input class="input file-input" id="po-media" name="media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" data-media-input><span class="hint">Shown here as a preview only. Nothing is uploaded. Photos up to 10 MB, videos up to 25 MB.</span><p id="media-msg" class="small error-text" aria-live="polite"></p></div>') +
       '<div class="field"><label for="po-vis">Who can see it</label><select class="input" id="po-vis" name="visibility" data-audience-select>' + vis + '</select></div>' +
@@ -261,6 +265,7 @@
       toggle('privacy', 'discoverable', 'Let people find me by name', 'Off by default. People need your exact username.') + '</section>' +
       household +
       queue +
+      '<section class="mt14"><h2 class="h-card-title">Moderation history</h2>' + Y.moderationHistoryHtml() + '</section>' +
       '<section class="mt14"><h2 class="h-card-title">Hidden from your feed</h2><div class="list">' + (muted || Y.empty('Nothing hidden', 'Use “Hide posts” on a post to quiet someone without disconnecting.')) + '</div></section>' +
       '<section class="mt14"><h2 class="h-card-title">Blocked people</h2><div class="list">' + (blocked || Y.empty('Nobody is blocked', 'People you block can’t see or reply to your updates.')) + '</div></section>' +
       '<section class="card mt14"><h2 class="h-card-title">Never shared automatically</h2><ul class="stack small"><li>Bank balances, accounts and transactions</li><li>Salaries and income</li><li>Expenses and budgets</li><li>Savings amounts</li><li>Household financial reports</li></ul></section>';
