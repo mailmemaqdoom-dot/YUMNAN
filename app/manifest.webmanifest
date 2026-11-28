@@ -1,0 +1,19 @@
+{
+  "name": "YUMNAN",
+  "short_name": "YUMNAN",
+  "description": "Money managed. Life made calmer.",
+  "id": "/app/",
+  "start_url": "/app/?source=pwa",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4EFE5",
+  "theme_color": "#414735",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "icons": [
+    { "src": "/app/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

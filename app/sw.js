@@ -1,0 +1,97 @@
+/* YUMNAN service worker.
+   Scope: /app/ only. Caches the static application shell and nothing else.
+   Never caches: household or financial data, authentication responses, any cross-origin request,
+   or any request carrying an Authorization header. Financial data is not available offline. */
+
+const BUILD = 'v1';
+const SHELL_CACHE = 'yumnan-shell-' + BUILD;
+
+const SHELL_URLS = [
+  '/app/',
+  '/app/index.html',
+  '/app/app.css',
+  '/app/app.js',
+  '/app/offline.html',
+  '/app/manifest.webmanifest',
+  '/app/icons/icon-192.png',
+  '/app/icons/icon-512.png',
+  '/app/icons/icon-maskable-512.png',
+  '/Asset/YUMNAN-logo-2.0.png',
+  '/fonts/fraunces-latin-normal.woff2',
+  '/fonts/fraunces-latin-italic.woff2',
+  '/fonts/manrope-latin.woff2'
+];
+
+self.addEventListener('install', (event) => {
+  // Do not call skipWaiting here: the page asks the user before switching versions.
+  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_URLS)));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k.startsWith('yumnan-shell-') && k !== SHELL_CACHE).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+function isShellRequest(url) {
+  return url.pathname.startsWith('/app/') || SHELL_URLS.includes(url.pathname);
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+
+  // Only GET, same origin, and only shell paths. Everything else goes to the network untouched.
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.headers.has('Authorization')) return;
+  if (!isShellRequest(url)) return;
+
+  if (request.mode === 'navigate') {
+    // Network first for the app document so updates arrive; cached shell when offline.
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(SHELL_CACHE).then((cache) => cache.put('/app/index.html', copy));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match('/app/index.html').then((hit) => hit || caches.match('/app/offline.html'))
+        )
+    );
+    return;
+  }
+
+  // Application code (HTML shell, JavaScript, CSS): network first, so a new release is
+  // used as soon as the device is online. The cached copy is used only when offline.
+  var path = url.pathname;
+  var isCode = path === "/app/" || path === "/app/index.html" || path === "/app/app.js" ||
+               path === "/app/app.css" || path === "/app/offline.html" || path === "/app/manifest.webmanifest";
+  if (isCode) {
+    event.respondWith(
+      fetch(request).then(function (response) {
+        if (response.ok) {
+          var copy = response.clone();
+          caches.open(SHELL_CACHE).then(function (cache) { cache.put(request, copy); });
+        }
+        return response;
+      }).catch(function () { return caches.match(request); })
+    );
+    return;
+  }
+
+  // Fonts, logo and icons: cache first. Their file names change when they change.
+  event.respondWith(
+    caches.match(request).then(function (hit) { return hit || fetch(request); })
+  );
+});
