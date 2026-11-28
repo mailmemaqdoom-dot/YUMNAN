@@ -92,3 +92,38 @@
   .mh-glyph, .badge-tile.is-earned .badge-mark, .unlock-card, .unlock-mark, .reaction[aria-pressed="true"] { animation: none; }
   .meter > span { transition: none; }
 }
+
+/* ----- Daily Hello (Phase 9): official YUMNAN content. Tokens only, so Light, Dark and System all follow. ----- */
+.official-mark { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.official-tag { display: inline-block; padding: 1px 8px; border-radius: var(--r-pill); background: var(--warm-tint); color: var(--warm-text); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.02em; }
+.daily-card { display: grid; gap: var(--s-3); border-color: var(--line-strong); }
+.daily-head { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.daily-head .list-main { min-width: 0; flex: 1 1 auto; }
+.daily-art { border-radius: var(--r-md); overflow: hidden; background: var(--strip); aspect-ratio: 16 / 7; min-height: 88px; }
+.daily-art svg { display: block; width: 100%; height: 100%; }
+.da-bg { fill: var(--strip); }
+.da-sun { fill: var(--warm); }
+.da-hill { fill: var(--accent); opacity: 0.85; }
+.da-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; opacity: 0.35; }
+.daily-art[data-cat="thought"] .da-sun, .daily-art[data-cat="moments"] .da-sun { fill: var(--chart-b); }
+.daily-art[data-cat="money"] .da-sun, .daily-art[data-cat="savings"] .da-sun { fill: var(--warm); }
+.daily-art[data-cat="money"] .da-hill, .daily-art[data-cat="budget"] .da-hill { fill: var(--accent); }
+.daily-title { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.25rem, 4.2vw, 1.6rem); line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+.daily-msg { margin: 0; font-size: var(--fs-md, 1rem); line-height: 1.6; }
+.daily-support { margin: 0; color: var(--text-muted); line-height: 1.55; }
+.daily-tip { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--warm-tint); color: var(--warm-text); }
+.daily-tip p { margin: 0; }
+.daily-tip .eyebrow { margin-bottom: 4px; color: var(--warm-text); }
+.daily-tools { display: grid; gap: var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.daily-tools .reactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.daily-tools .row-wrap { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.daily-tools .btn { min-height: 40px; }
+.daily-teaser-row { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.daily-teaser .h-card-title { margin: 0; overflow-wrap: anywhere; }
+.daily-teaser .eyebrow { margin: 0 0 2px; }
+.daily-feed-note { margin: 0 0 var(--s-2); }
+.checkbox .official-tag { margin-left: 6px; }
+@media (min-width: 640px) { .daily-art { aspect-ratio: 16 / 5; } }
+@media (prefers-reduced-motion: reduce) { .daily-card, .daily-tools .reaction { transition: none !important; animation: none !important; } }
+.daily-sub { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+.daily-sub .btn { min-height: 40px; }

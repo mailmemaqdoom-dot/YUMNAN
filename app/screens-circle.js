@@ -28,7 +28,7 @@
   function when(iso) { return iso ? Y.dateLabel(iso) : ''; }
 
   function tabs(active) {
-    var t = [['feed', '#/circle', 'Feed'], ['connections', '#/circle/connections', 'Connections'], ['privacy', '#/circle/privacy', 'Privacy']];
+    var t = [['feed', '#/circle', 'Feed'], ['daily', '#/circle/daily', 'Daily Hello'], ['connections', '#/circle/connections', 'Connections'], ['privacy', '#/circle/privacy', 'Privacy']];
     return '<nav class="segmented seg-tabs" aria-label="Circle sections">' + t.map(function (x) {
       return '<a class="btn btn-small ' + (x[0] === active ? 'btn-primary' : 'btn-secondary') + '" href="' + x[1] + '"' + (x[0] === active ? ' aria-current="page"' : '') + '>' + x[2] + '</a>';
     }).join('') + '</nav>';
@@ -96,18 +96,22 @@
     var f = (params && params.f) || 'all';
     var posts = circle().posts.filter(visiblePost).filter(function (p) {
       var k = kindOf(p);
+      if (f === 'yumnan') return false;
       if (f === 'stories') return k === 'achievement' || k === 'milestone';
       if (f === 'ideas') return k === 'tip' || k === 'question' || k === 'reflection';
       return true;
     });
-    var chips = [['all', 'All'], ['stories', 'Stories'], ['ideas', 'Tips and questions']].map(function (c) {
+    var chips = [['all', 'All'], ['stories', 'Stories'], ['ideas', 'Tips and questions'], ['yumnan', 'From YUMNAN']].map(function (c) {
       return '<a class="btn btn-small ' + (c[0] === f ? 'btn-primary' : 'btn-secondary') + '" href="#/circle?f=' + c[0] + '"' + (c[0] === f ? ' aria-current="page"' : '') + '>' + c[1] + '</a>';
     }).join('');
     var composer = Y.canPostCircle() ? '<a class="composer-teaser" href="#/circle/new"><span class="avatar av-clay" aria-hidden="true">' + E(Y.me().name.charAt(0)) + '</span><span>Share an update, a tip or a question…</span></a>'
       : '<p class="small muted">Posting is turned off for your role or in household settings. You can still read and react where allowed.</p>';
     return '<div class="screen-head"><p class="eyebrow">Circle</p><h1 class="display">A kind corner of YUMNAN</h1><p>Private by default. You only see people you have connected with, and nothing financial is ever posted.</p></div>' +
       tabs('feed') + composer + '<div class="chip-scroll mt14">' + chips + '</div>' +
-      '<div class="stack mt14">' + (posts.map(function (p) { return Y.postCard(p); }).join('') || Y.empty('Nothing here yet', Y.COPY.noCircle)) + '</div>';
+      (f === 'yumnan'
+        ? '<section class="mt14" aria-label="From YUMNAN">' + (Y.dailyPrefs().show ? Y.dailyCard(Y.dailyAt(Y.dayKey()), Y.dayKey(), { compact: true }) : '<div class="notice"><p class="small">Daily Hello is turned off on this device.</p></div>') +
+          '<h2 class="h-card-title mt18">Recent Daily Hellos</h2>' + Y.dailyFeedArchive(5) + '<p class="small mt10"><a href="#/circle/daily/archive">See the last thirty days</a></p></section>'
+        : '<div class="stack mt14">' + ((f === 'all' ? Y.dailyFeedCard() : '') + posts.map(function (p) { return Y.postCard(p); }).join('') || Y.empty('Nothing here yet', Y.COPY.noCircle)) + '</div>');
   };
 
   S.circlePost = function (id) {
