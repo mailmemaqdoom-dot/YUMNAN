@@ -1134,7 +1134,9 @@
   }
   if ('serviceWorker' in navigator) {
     var reloading = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function () { if (!reloading) { reloading = true; window.location.reload(); } });
+    // Reload only when a page that was already controlled gets a new version. A first install must not reload the page.
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadController && !reloading) { reloading = true; window.location.reload(); } });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).then(function (reg) {
         if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg);
