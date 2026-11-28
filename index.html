@@ -6,6 +6,7 @@
   <title>YUMNAN: Money managed. Life made calmer.</title>
   <meta name="description" content="YUMNAN helps you bring your home's everyday money decisions together. Several capabilities are planned and not yet available.">
   <meta name="theme-color" content="#414735">
+  <link rel="manifest" href="/app/manifest.webmanifest">
   <link rel="preload" href="fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles/main.css">
@@ -31,8 +32,8 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary btn-signin" aria-describedby="presentation-note">Sign In</button>
-        <a class="btn btn-primary btn-header-get" href="#get-started">Get Started</a>
+        <a class="btn btn-secondary btn-signin" href="/app/#/login">Sign in</a>
+        <a class="btn btn-primary btn-header-get" href="/app/#/register">Get started</a>
 
         <details class="mobile-menu">
           <summary>Menu</summary>
@@ -46,8 +47,8 @@
                 <li><a href="#faq">Questions</a></li>
               </ul>
             </nav>
-            <a class="btn btn-primary" href="#get-started">Get Started</a>
-            <button type="button" class="btn btn-secondary" aria-describedby="presentation-note">Sign In</button>
+            <a class="btn btn-primary" href="/app/#/register">Get started</a>
+            <a class="btn btn-secondary" href="/app/#/login">Sign in</a>
           </div>
         </details>
       </div>
@@ -64,10 +65,10 @@
           <h1 class="display" id="hero-title">Money managed. <em>Life made calmer.</em></h1>
           <p class="lede">Every home has a thousand small things to take care of. YUMNAN helps you bring them together, so everyday money decisions feel simpler and clearer.</p>
           <div class="btn-group">
-            <a class="btn btn-primary btn-lg" href="#get-started">Get Started</a>
-            <button type="button" class="btn btn-secondary btn-lg" aria-describedby="presentation-note">Sign In</button>
+            <a class="btn btn-primary btn-lg" href="/app/#/register">Get started</a>
+            <a class="btn btn-secondary btn-lg" href="/app/#/login">Sign in</a>
           </div>
-          <p id="presentation-note" class="note">Presentation only. Sign-in and registration are not yet available.</p>
+          <p id="presentation-note" class="note">Accounts open in a later phase. <a href="/app/#/demo">Explore the YUMNAN demo</a> with a fictional household.</p>
         </div>
 
         <figure class="dashboard" aria-labelledby="dash-title">
@@ -285,7 +286,7 @@
         <h2 class="display" id="cta-title">Calmer money starts with <em>one clear view.</em></h2>
         <p class="body">Registration isn't available yet. In the meantime, explore how YUMNAN is planned to work.</p>
         <div class="btn-group">
-          <button type="button" class="btn btn-primary btn-lg" aria-describedby="cta-note">Get Started</button>
+          <a class="btn btn-primary btn-lg" href="/app/#/register">Get started</a>
           <a class="btn btn-secondary btn-lg" href="#how-it-works">See how it works</a>
         </div>
         <p id="cta-note" class="note">Presentation only. Registration is not yet available.</p>
@@ -333,7 +334,10 @@
           <h3>Help</h3>
           <ul>
             <li><a href="#faq">Questions</a></li>
-            <li><a href="#get-started">Get Started</a></li>
+            <li><a href="/app/#/register">Get started</a></li>
+            <li><a href="/app/#/demo">Explore the demo</a></li>
+            <li><a href="/app/#/privacy">Privacy</a></li>
+            <li><a href="/app/#/terms">Terms</a></li>
           </ul>
         </nav>
 
