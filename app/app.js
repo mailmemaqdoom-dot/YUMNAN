@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'register', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment'];
-  var NAV_OF = { moment: 'moments', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile'];
+  var NAV_OF = { moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-post': 'circle', 'circle-edit': 'circle', 'circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -88,7 +88,7 @@
       function frame(ts) {
         if (start === null) start = ts;
         var k = Math.min(1, (ts - start) / dur), eased = 1 - Math.pow(1 - k, 3), v = Math.round(target * eased);
-        el.textContent = signed ? (v < 0 ? '−' : v > 0 ? '+' : '') + Y.money(Math.abs(v)) : Y.money(v);
+        el.textContent = el.getAttribute('data-kind') === 'int' ? String(v) : signed ? (v < 0 ? '−' : v > 0 ? '+' : '') + Y.money(Math.abs(v)) : Y.money(v);
         if (k < 1) requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
@@ -204,7 +204,11 @@
     var a = path[0] || 'home', b = path[1] || null, c = path[2] || null, d = path[3] || null;
     if (a === 'demo' || a === 'demo-start') return { name: 'demo-start', params: params };
     if (a === 'money' && b === 'new') return { name: 'money-new', params: params };
-    if (a === 'moments' && b) return { name: 'moment', id: b, params: params };
+    if (a === 'moments' && b === 'badges') return { name: 'badges', params: params };
+    if (a === 'moments' && b === 'badge' && c) return { name: 'badge', id: c, params: params };
+    if (a === 'moments' && b === 'points') return { name: 'points', params: params };
+    if (a === 'moments' && b === 'recognition' && c === 'new') return { name: 'recognition-new', params: params };
+    if (a === 'moments' && b === 'recognition') return { name: 'recognition', params: params };
     if (a === 'budgets' && b === 'new') return { name: 'budget-new', params: params };
     if (a === 'budgets' && b && c === 'edit') return { name: 'budget-edit', id: b, params: params };
     if (a === 'savings' && b && c === 'edit') return { name: 'goal-edit', id: b, params: params };
@@ -213,6 +217,9 @@
     if (a === 'budgets' && b) return { name: 'budget', id: b, params: params };
     if (a === 'savings' && b === 'new') return { name: 'goal-new', params: params };
     if (a === 'savings' && b) return { name: 'goal', id: b, params: params };
+    if (a === 'circle' && b === 'post' && c && d === 'edit') return { name: 'circle-edit', id: c, params: params };
+    if (a === 'circle' && b === 'post' && c) return { name: 'circle-post', id: c, params: params };
+    if (a === 'circle' && b === 'profile') return { name: 'circle-profile', params: params };
     if (a === 'circle') {
       if (b === 'connections') return { name: 'circle-connections', params: params };
       if (b === 'privacy') return { name: 'circle-privacy', params: params };
@@ -266,7 +273,7 @@
       return;
     }
     if (r.name !== 'household-permissions') state.permDraft = null;
-    if (state.demo) Y.persist();
+    if (state.demo) { Y.syncMoments(); Y.persist(); }
     render(r);
   }
 
@@ -352,8 +359,15 @@
       case 'goal-new': return S.goalForm();
       case 'goal-edit': return S.goalForm(r.id);
       case 'moments': return S.moments();
-      case 'moment': return Y.momentDetail(r.id);
-      case 'circle-feed': return S.circleFeed();
+      case 'badges': return S.badges();
+      case 'badge': return S.badge(r.id);
+      case 'points': return S.points();
+      case 'recognition': return S.recognition();
+      case 'recognition-new': return S.recognitionNew();
+      case 'circle-post': return S.circlePost(r.id);
+      case 'circle-edit': return S.circleEdit(r.id);
+      case 'circle-profile': return S.circleProfile();
+      case 'circle-feed': return S.circleFeed(r.params);
       case 'circle-new': return S.circleNew();
       case 'circle-connections': return S.circleConnections();
       case 'circle-privacy': return S.circlePrivacy();
@@ -496,6 +510,21 @@
     var id = el.getAttribute('data-id'), d = state.data, c = d && d.circle;
     switch (name) {
       case 'dismiss': setBanner(null); return;
+      case 'unlock-dismiss': state.newUnlocks = []; return route();
+      case 'toggle-circle': { Y.toggleCircle(el.getAttribute('data-group'), el.getAttribute('data-key')); return route(); }
+      case 'mute': { var mc = d.circle; if (mc.muted.indexOf(id) < 0) mc.muted.push(id); showToast('Posts from them are hidden from your feed. You can change this in Circle privacy.'); return route(); }
+      case 'unmute': { d.circle.muted = d.circle.muted.filter(function (x) { return x !== id; }); return route(); }
+      case 'cancel-request': { d.circle.outgoing = d.circle.outgoing.filter(function (x) { return x.id !== id; }); showToast('Request cancelled.'); return route(); }
+      case 'post-restore': { var pr = post(id); if (pr) { pr.reported = false; pr.revealed = false; } showToast('Post restored after review.'); return route(); }
+      case 'post-remove': { d.circle.posts = d.circle.posts.filter(function (x) { return x.id !== id; }); showToast('Post removed after review.'); return route(); }
+      case 'comments-toggle': { var ct = post(id); if (ct) ct.commentsOff = !ct.commentsOff; return route(); }
+      case 'copy-link': {
+        var link = location.href.split('#')[0] + '#/circle/post/' + id;
+        var done = function () { showToast('Link copied. Only people who can see this post can open it.'); };
+        var fail = function () { showToast('Copying isn’t available here. The link is ' + link, true); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, fail); else fail();
+        return;
+      }
       case 'dash-mode': { var dp = Y.dash(); dp.mode = el.getAttribute('data-value'); if (dp.mode === 'custom' && !dp.from) { dp.from = Y.addDays(Y.isoToday(), -30); dp.to = Y.isoToday(); } return route(); }
       case 'dash-shift': { var sp = Y.dash(); sp.offset = Math.max(0, sp.offset + Number(el.getAttribute('data-value'))); return route(); }
       case 'bill-paid': {
@@ -733,33 +762,12 @@
       setBanner('info', 'Thank you. This report was recorded in the demo only.');
       return route();
     }
-    if (id === 'form-post') {
-      var kind = form.kind.value, text = form.text.value.trim();
-      var pb = false;
-      if (!text) { setError(form, 'po-text', 'Write something to share.'); pb = true; }
-      if (text && Y.FINANCIAL_PATTERN.test(text)) { setError(form, 'po-text', 'This looks like financial information. Circle doesn’t allow it.'); pb = true; }
-      if (!form.ack.checked) { setError(form, 'po-ack', 'Please confirm the post contains no financial information.'); pb = true; }
-      if (pb) return message(form, 'error', 'Please check the highlighted fields.');
-      var vis = form.visibility.value, aud = [].slice.call(form.querySelectorAll('input[name="people"]:checked')).map(function (x) { return x.value; });
-      if (vis === 'Selected people' && !aud.length) return message(form, 'error', 'Choose at least one person, or pick another option.');
-      state.data.circle.posts.unshift({ id: Y.uid('p'), authorId: 'self', kind: kind, text: text, media: kind === 'image' ? 'Illustrative photo placeholder' : kind === 'video' ? 'Video preview placeholder. Uploads aren’t part of this demonstration.' : undefined, when: 'Just now', visibility: vis, audience: vis === 'Selected people' ? aud : [], reactions: { love: 0, well: 0, inspired: 0 }, mine: {}, comments: [], reported: false });
-      setBanner('info', 'Posted to your Circle in the demo.');
-      return go('#/circle');
-    }
-    if (id === 'form-post-vis') {
-      var pv = Y.find(d.circle.posts, form.getAttribute('data-id'));
-      var pvis = form.visibility.value, paud = [].slice.call(form.querySelectorAll('input[name="people"]:checked')).map(function (x) { return x.value; });
-      if (!pv || pv.authorId !== 'self') return message(form, 'error', 'Only your own posts can change.');
-      if (pvis === 'Selected people' && !paud.length) return message(form, 'error', 'Choose at least one person.');
-      pv.visibility = pvis; pv.audience = pvis === 'Selected people' ? paud : [];
-      setBanner('info', 'Visibility updated on this device.');
-      return route();
-    }
-    if (id === 'form-circle-invite') {
-      var un = form.username.value.trim().toLowerCase();
-      if (!/^[a-z0-9_.]{3,24}$/.test(un)) { setError(form, 'ci-user', 'Use 3 to 24 letters, numbers, dots or underscores.'); return message(form, 'error', 'Please check the highlighted field.'); }
-      return message(form, 'info', 'Invitations aren’t sent in this demonstration.');
-    }
+    if (id === 'form-post') return Y.submitPost(form, message, setError);
+    if (id === 'form-post-edit') return Y.submitPostEdit(form, message, setError);
+    if (id === 'form-profile') return Y.submitProfile(form, message, setError);
+    if (id === 'form-recognise') return Y.submitRecognise(form, message, setError);
+    if (id === 'form-circle-invite') return Y.submitCircleInvite(form, message, setError);
+
   }
   function parseTarget(v) { var p = v.split(':'); return { type: p[0] === 'goal' ? 'goal' : 'account', id: p[1] }; }
 
@@ -788,6 +796,11 @@
   }
   var LIVE_FORMS = ['form-entry', 'form-account', 'form-convert', 'form-actual', 'form-master', 'form-goal-move'];
   function liveRefresh(el) {
+    if (el && el.form && (el.form.id === 'form-post' || el.form.id === 'form-post-edit') && state.data) {
+      var pv = document.getElementById('post-preview');
+      if (pv) pv.innerHTML = Y.postPreviewHtml(el.form);
+      return;
+    }
     if (el && el.form && LIVE_FORMS.indexOf(el.form.id) >= 0 && state.data) Y.liveUpdate(el.form);
   }
   function onInput(e) {
@@ -797,6 +810,14 @@
   function onChange(e) {
     var el = e.target;
     liveRefresh(el);
+    if (el.hasAttribute && el.hasAttribute('data-media-input')) {
+      var rec = Y.readMediaFile(el.files && el.files[0]), mm = document.getElementById('media-msg');
+      if (rec.error) { if (mm) mm.textContent = rec.error; el.value = ''; Y.setPendingMedia(null); }
+      else if (rec.url) { if (mm) mm.textContent = ''; Y.setPendingMedia(rec); if (el.form) { var ks = el.form.querySelector('[data-post-kind]'); if (ks) ks.value = rec.kind; } }
+      else { Y.setPendingMedia(null); }
+      if (el.form) { var pvw = document.getElementById('post-preview'); if (pvw) pvw.innerHTML = Y.postPreviewHtml(el.form); }
+    }
+    if (el.hasAttribute && el.hasAttribute('data-post-kind') && el.form) { var pvk = document.getElementById('post-preview'); if (pvk) pvk.innerHTML = Y.postPreviewHtml(el.form); }
     if (el.hasAttribute && el.hasAttribute('data-audience-select') && el.form) { var pf = el.form.querySelector('[data-people]'); if (pf) pf.hidden = el.value !== 'Selected people'; }
     if (el.id === 'new-from' && el.form) { /* transfer: account currency drives the amount label and preview */ }
     if (el.id === 'view-as') {

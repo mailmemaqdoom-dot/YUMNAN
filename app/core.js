@@ -173,6 +173,8 @@
     { key: 'invite', group: 'household', label: 'Send invitations', desc: 'Invite people, when the Owner allows it.', sensitive: true },
     { key: 'manage_members', group: 'household', label: 'Manage selected members', desc: 'Change access for members the Owner chooses.', sensitive: true },
     { key: 'manage_settings', group: 'household', label: 'Manage selected household settings', desc: 'Household name, avatar and privacy options.', sensitive: true },
+    { key: 'post_circle', group: 'household', label: 'Post, react and comment in Circle', desc: 'Share posts and join the conversation. Viewers only read.' },
+    { key: 'recognise', group: 'household', label: 'Send appreciation to household members', desc: 'Thank people for their effort. Kind words only.' },
     { key: 'manage_categories', group: 'admin', label: 'Manage assigned categories', desc: 'Add or rename spending categories.' },
     { key: 'view_reports', group: 'admin', label: 'Access permitted household reports', desc: 'Summary reports the Owner has allowed.' }
   ];
@@ -181,8 +183,8 @@
   var ALL = Y.PERMS.reduce(function (o, p) { o[p.key] = true; return o; }, {});
   Y.ROLE_DEFAULTS = {
     Owner: ALL,
-    Admin: Object.assign({}, NONE, { dash_household: true, fin_household: true, bal_own: true, view_accounts: true, add_income: true, add_expense: true, view_tx: true, edit_own: true, delete_own: true, manage_accounts: true, view_budgets: true, manage_budgets: true, manage_goals: true, participate_goals: true, view_members: true, view_activity: true, manage_categories: true, view_reports: true }),
-    Member: Object.assign({}, NONE, { bal_own: true, add_expense: true, edit_own: true, delete_own: true, participate_goals: true, view_members: true }),
+    Admin: Object.assign({}, NONE, { post_circle: true, recognise: true, dash_household: true, fin_household: true, bal_own: true, view_accounts: true, add_income: true, add_expense: true, view_tx: true, edit_own: true, delete_own: true, manage_accounts: true, view_budgets: true, manage_budgets: true, manage_goals: true, participate_goals: true, view_members: true, view_activity: true, manage_categories: true, view_reports: true }),
+    Member: Object.assign({}, NONE, { post_circle: true, recognise: true, bal_own: true, add_expense: true, edit_own: true, delete_own: true, participate_goals: true, view_members: true }),
     Viewer: Object.assign({}, NONE, { dash_household: true, view_budgets: true, view_members: true })
   };
   // True when a permission still equals the role default (inherited); false when the Owner changed it for this person.
@@ -301,7 +303,7 @@
   };
   Y.REACTIONS = [{ key: 'love', label: 'Love' }, { key: 'well', label: 'Well done' }, { key: 'inspired', label: 'Inspired' }];
   Y.REPORT_REASONS = ['Spam', 'Harassment', 'Shares personal financial details', 'Something else'];
-  Y.FINANCIAL_PATTERN = /(₹|\$|£|€|\b(INR|KES|ZMW|AED|SAR|GBP|USD|EUR|rupees?|dollars?|pounds?|shillings?)\b|\b(salary|balance|expenses?|income|transactions?|savings?|bank|loan|debt|budget|payslip|invoice)\b)/i;
+  Y.FINANCIAL_PATTERN = /((₹|$|£|€|(KES|INR|USD|GBP|EUR|ZMW|AED|SAR))s?d|d[d,.]*s?(rupees?|shillings?|dollars?|pounds?|euros?)|(salary|payslip|bank balance|account balance|loan|debt|invoice))/i;
 
   /* ---------- achievements and points ---------- */
   Y.achievements = function () {
