@@ -1,0 +1,77 @@
+/* YUMNAN Money, Budgets, Savings and dashboard (Phase 4). Tokens only; no inline styles. */
+
+/* ----- dashboard ----- */
+.dash-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.dash-head .eyebrow { margin-bottom: 4px; }
+.period-bar { display: grid; gap: var(--s-2); margin-bottom: var(--s-3); }
+.period-seg { grid-template-columns: repeat(4, 1fr); margin-bottom: 0; }
+.period-btn { min-height: 40px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-muted); font-weight: 650; font-size: 0.9rem; cursor: pointer; transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+.period-btn.is-on { background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-1); }
+.period-btn:active { transform: scale(0.97); }
+.month-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.month-label { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 500; }
+.range-form { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+.range-form .input { width: auto; flex: 1 1 130px; }
+.hero-balance { padding: var(--s-5); background: var(--gradient-warm); }
+.hb-row { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-3); }
+.hb-value { display: block; font-family: var(--font-display); font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text); text-decoration: none; margin: 4px 0; }
+.kpi-grid { grid-template-columns: repeat(2, 1fr); }
+.kpi-link { text-decoration: none; color: var(--text); cursor: pointer; transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur) ease; }
+.kpi-link:hover { box-shadow: var(--shadow-2); transform: translateY(-1px); }
+.kpi-link:active { transform: scale(0.98); }
+.kpi-link .small { line-height: 1.35; }
+.insights { display: grid; gap: var(--s-2); margin: var(--s-3) 0; }
+.insight { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--strip); font-size: var(--fs-sm); }
+.legend-list a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
+.legend-list a:hover { text-decoration: underline; }
+.bill-row { min-height: 60px; }
+.budget-row { text-decoration: none; color: var(--text); display: block; padding: 8px 0; }
+.budget-totals { display: grid; gap: var(--s-3); }
+.account-strip { display: flex; gap: var(--s-2); overflow-x: auto; padding: 2px 0 var(--s-2); margin-top: var(--s-3); -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.account-strip::-webkit-scrollbar { display: none; }
+.acct-chip { flex: 0 0 auto; display: grid; gap: 2px; min-width: 150px; padding: var(--s-3); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--text); box-shadow: var(--shadow-1); }
+.acct-name { font-weight: 700; font-size: var(--fs-sm); }
+.acct-bal { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* ----- money ----- */
+.filters { margin: var(--s-3) 0 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); padding: 0 var(--s-4); }
+.filters > summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; font-weight: 700; list-style: none; }
+.filters > summary::-webkit-details-marker { display: none; }
+.filters > summary::after { content: "+"; margin-left: auto; color: var(--text-muted); }
+.filters[open] > summary::after { content: "\2212"; }
+.filters[open] { padding-bottom: var(--s-4); }
+.filter-form { display: grid; gap: 0; }
+.filter-grid { display: grid; grid-template-columns: 1fr; gap: 0 var(--s-3); }
+.filter-form .row-wrap { margin-top: var(--s-2); }
+
+/* ----- goals ----- */
+.savings-hero { padding: var(--s-5); }
+.savings-facts { display: grid; gap: var(--s-3); align-content: center; }
+.goal-grid { display: grid; gap: var(--s-2); }
+.goal-card { display: grid; grid-template-columns: auto 1fr; gap: var(--s-3); align-items: center; padding: var(--s-4); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); text-decoration: none; color: var(--text); transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur) ease; }
+.goal-card:hover { box-shadow: var(--shadow-2); transform: translateY(-1px); }
+.goal-card:active { transform: scale(0.99); }
+.goal-card.is-done { background: var(--gradient-warm); }
+.goal-icon { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--chart-track); font-size: 1.3rem; }
+.goal-main { display: grid; gap: 4px; min-width: 0; }
+.goal-name { font-weight: 700; display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.goal-detail { padding: var(--s-5); }
+
+/* ----- budget comparison ----- */
+.compare-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: var(--s-3); align-items: center; padding: 8px 0; }
+.compare-name { font-weight: 650; font-size: var(--fs-sm); }
+.compare-bars { position: relative; display: block; height: 12px; border-radius: var(--r-pill); background: var(--chart-track); overflow: hidden; }
+.bar-plan { position: absolute; inset: 0; background: var(--chart-track); }
+.bar-spent { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: var(--r-pill); background: var(--chart-a); transition: width 700ms var(--ease); }
+
+@media (min-width: 640px) {
+  .filter-grid { grid-template-columns: repeat(2, 1fr); }
+  .goal-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+  .filter-grid { grid-template-columns: repeat(3, 1fr); }
+  .goal-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 380px) { .period-btn { font-size: 0.82rem; padding: 0 4px; } .goal-card { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .bar-spent { transition: none; } .kpi-link:hover { transform: none; } }

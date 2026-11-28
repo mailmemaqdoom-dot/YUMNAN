@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'register', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new'];
-  var NAV_OF = { 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit'];
+  var NAV_OF = { 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -170,6 +170,8 @@
       body = Y.screens.inviteRevokeConfirm(s.id);
     } else if (s.kind === 'owner') {
       body = Y.screens.ownerConfirm(s.id);
+    } else if (s.kind === 'confirm') {
+      body = Y.confirmSheet(s);
     } else if (s.kind === 'master') {
       body = Y.screens.masterConfirm(s.code);
     } else if (s.kind === 'share') {
@@ -202,6 +204,10 @@
     var a = path[0] || 'home', b = path[1] || null, c = path[2] || null, d = path[3] || null;
     if (a === 'demo' || a === 'demo-start') return { name: 'demo-start', params: params };
     if (a === 'money' && b === 'new') return { name: 'money-new', params: params };
+    if (a === 'budgets' && b === 'new') return { name: 'budget-new', params: params };
+    if (a === 'budgets' && b && c === 'edit') return { name: 'budget-edit', id: b, params: params };
+    if (a === 'savings' && b && c === 'edit') return { name: 'goal-edit', id: b, params: params };
+    if (a === 'account' && b && c === 'edit') return { name: 'account-edit', id: b, params: params };
     if (a === 'transaction' && b) return { name: 'transaction', id: b, params: params };
     if (a === 'budgets' && b) return { name: 'budget', id: b, params: params };
     if (a === 'savings' && b === 'new') return { name: 'goal-new', params: params };
@@ -259,6 +265,7 @@
       return;
     }
     if (r.name !== 'household-permissions') state.permDraft = null;
+    if (state.demo) Y.persist();
     render(r);
   }
 
@@ -332,14 +339,17 @@
   function screen(r) {
     switch (r.name) {
       case 'home': return S.home();
-      case 'money': return S.money();
+      case 'money': return S.money(r.params);
       case 'money-new': return S.moneyNew(r.params);
       case 'transaction': return S.transaction(r.id);
-      case 'budgets': return S.budgets();
+      case 'budgets': return S.budgets(r.params);
+      case 'budget-new': return S.budgetForm();
+      case 'budget-edit': return S.budgetForm(r.id);
       case 'budget': return S.budget(r.id);
       case 'savings': return S.savings();
       case 'goal': return S.goal(r.id);
-      case 'goal-new': return S.goalNew();
+      case 'goal-new': return S.goalForm();
+      case 'goal-edit': return S.goalForm(r.id);
       case 'moments': return S.moments();
       case 'circle-feed': return S.circleFeed();
       case 'circle-new': return S.circleNew();
@@ -368,7 +378,8 @@
       case 'household-settings': return S.householdSettings();
       case 'household-setup': if (!state.setup) Y.setupInit(); return S.setup();
       case 'account': return S.account(r.id);
-      case 'account-new': return S.accountNew();
+      case 'account-new': return S.accountForm();
+      case 'account-edit': return S.accountForm(r.id);
       default: return S.home();
     }
   }
@@ -398,9 +409,10 @@
 
   /* ---------- demo lifecycle ---------- */
   function enterDemo() {
-    state.data = Y.seedDemo();
+    var saved = Y.restore();
+    state.data = saved ? saved.data : Y.seedDemo();
     state.demo = true;
-    state.viewAs = 'm1';
+    state.viewAs = saved ? saved.viewAs : 'm1';
     state.permDraft = null; state.shareDraft = null; state.confirm = null; state.sheet = null;
     setBanner(null);
     // Skeleton while the demo loads, so the first paint never looks empty.
@@ -482,6 +494,30 @@
     var id = el.getAttribute('data-id'), d = state.data, c = d && d.circle;
     switch (name) {
       case 'dismiss': setBanner(null); return;
+      case 'dash-mode': { var dp = Y.dash(); dp.mode = el.getAttribute('data-value'); if (dp.mode === 'custom' && !dp.from) { dp.from = Y.addDays(Y.isoToday(), -30); dp.to = Y.isoToday(); } return route(); }
+      case 'dash-shift': { var sp = Y.dash(); sp.offset = Math.max(0, sp.offset + Number(el.getAttribute('data-value'))); return route(); }
+      case 'bill-paid': {
+        var cm = Y.find(d.commitments, id);
+        if (!cm || !Y.can('add_expense')) return;
+        d.transactions.push({ id: Y.uid('t'), date: Y.isoToday(), time: new Date().toTimeString().slice(0, 5), accountId: cm.accountId, currency: cm.currency, direction: 'out', amount: cm.amount, categoryId: cm.categoryId, note: cm.name, description: cm.name, notes: '', memberId: Y.me().id, kind: 'expense', payment: 'Bank transfer', attachment: false, rec: { source: 'Commitment marked paid', manual: false } });
+        cm.paidMonth = Y.monthPrefix();
+        showToast(cm.name + ' marked paid. Recorded as an expense on this device.');
+        return route();
+      }
+      case 'account-archive': state.sheet = { kind: 'confirm', title: 'Archive this account?', text: 'It stops appearing in new entries. Its history stays, and you can restore it at any time.', action: 'account-archive-do', id: id, label: 'Archive account' }; return route();
+      case 'account-archive-do': { var ar = Y.find(d.accounts, id); if (ar) ar.status = 'archived'; state.sheet = null; showToast('Account archived. Its history is kept.'); return route(); }
+      case 'account-restore': { var rs = Y.find(d.accounts, id); if (rs) rs.status = 'active'; showToast('Account restored.'); return route(); }
+      case 'budget-pause': { var bp = Y.find(d.budgets, id); if (bp) bp.status = 'paused'; showToast('Plan paused. It stops counting toward this month.'); return route(); }
+      case 'budget-resume': { var br = Y.find(d.budgets, id); if (br) br.status = 'active'; showToast('Plan resumed.'); return route(); }
+      case 'budget-archive': state.sheet = { kind: 'confirm', title: 'Archive this plan?', text: 'Its history stays visible under Archived. You can restore it later.', action: 'budget-archive-do', id: id, label: 'Archive plan' }; return route();
+      case 'budget-archive-do': { var ba = Y.find(d.budgets, id); if (ba) ba.status = 'archived'; state.sheet = null; showToast('Plan archived.'); return route(); }
+      case 'budget-restore': { var bro = Y.find(d.budgets, id); if (bro) bro.status = 'active'; showToast('Plan restored.'); return route(); }
+      case 'goal-pause': { var gp = Y.find(d.goals, id); if (gp) gp.status = 'paused'; showToast('Goal paused. Savings already set aside stay put.'); return route(); }
+      case 'goal-resume': { var gr = Y.find(d.goals, id); if (gr) gr.status = 'active'; showToast('Goal resumed.'); return route(); }
+      case 'goal-archive': state.sheet = { kind: 'confirm', title: 'Archive this goal?', text: 'Its progress and history stay on record. You can restore it later.', action: 'goal-archive-do', id: id, label: 'Archive goal' }; return route();
+      case 'goal-archive-do': { var gar = Y.find(d.goals, id); if (gar) gar.status = 'archived'; state.sheet = null; showToast('Goal archived.'); return route(); }
+      case 'goal-restore': { var grs = Y.find(d.goals, id); if (grs) grs.status = 'active'; showToast('Goal restored.'); return route(); }
+      case 'reset-demo': Y.resetDemo(); state.data = Y.seedDemo(); state.sheet = null; showToast('Demonstration data reset on this device.'); return go('#/home');
       case 'swap-convert': {
         var cv = state.convert, tmp = cv.from; cv.from = cv.to; cv.to = tmp;
         return route();
@@ -512,7 +548,6 @@
       }
       case 'goal-complete': { var g1 = Y.find(d.goals, id); if (g1) { g1.status = 'completed'; g1.completedAt = Y.isoToday(); } return route(); }
       case 'goal-reopen': { var g2 = Y.find(d.goals, id); if (g2) { g2.status = 'active'; g2.completedAt = null; } return route(); }
-      case 'goal-archive': { var g3 = Y.find(d.goals, id); if (g3 && Y.goalProgress(id) === 0) g3.status = 'archived'; return route(); }
       case 'review-budgets':
         d.reviewed = true;
         d.moments.unshift({ when: 'Just now', text: 'Money Mindful: reviewed this month’s budgets' });
@@ -657,27 +692,15 @@
       if (type !== 'in' && !Y.can('add_expense')) return message(form, 'error', 'Your role can’t add this.');
       return Y.submitEntry(form, type, message, setError);
     }
-    if (id === 'form-tx-edit') {
-      var tx = Y.find(d.transactions, form.getAttribute('data-id'));
-      if (!tx || !Y.canEditTx(tx)) return message(form, 'error', 'Your role can’t change this entry.');
-      tx.note = form.note.value.trim().slice(0, 120);
-      tx.categoryId = form.category.value;
-      setBanner('info', 'Entry updated in the demo.');
-      return route();
-    }
-    if (id === 'form-budget') {
-      if (!Y.can('manage_budgets')) return message(form, 'error', 'Your role can’t change budgets.');
-      var ba = Y.parseAmount(form.amount.value);
-      if (ba === null) { setError(form, 'bud-amount', 'Enter an amount greater than zero.'); return message(form, 'error', 'Please check the highlighted field.'); }
-      Y.find(d.budgets, form.getAttribute('data-id')).amount = ba;
-      setBanner('info', 'Budget updated in the demo only.');
-      return go('#/budgets/' + form.getAttribute('data-id'));
-    }
+    if (id === 'form-tx-edit') return Y.submitTxEdit(form, message);
+    if (id === 'form-budget') return Y.submitBudget(form, form.getAttribute('data-id') || null, message, setError);
     if (id === 'form-goal-move') {
       if (!Y.can('manage_goals')) return message(form, 'error', 'Your role can’t move savings.');
       return Y.submitGoalMove(form, message, setError);
     }
-    if (id === 'form-account-new') return Y.submitAccount(form, message, setError);
+    if (id === 'form-account') return Y.submitAccount(form, form.getAttribute('data-id') || null, message, setError);
+    if (id === 'form-filter') return Y.submitFilter(form);
+    if (id === 'form-dash-range') return Y.submitDashRange(form);
     if (id === 'form-invite-new') return Y.submitInviteNew(form, state.lastSubmitter, message, setError);
     if (id === 'form-onboard') return Y.submitJoin(form, message, setError);
     if (id === 'form-household-settings') return Y.submitHouseholdSettings(form, message, setError);
@@ -689,18 +712,7 @@
       state.sheet = { kind: 'master', code: code };
       return route();
     }
-    if (id === 'form-goal-new') {
-      if (!Y.can('manage_goals')) return message(form, 'error', 'Your role can’t create goals.');
-      var tgRaw = form.querySelector('#ng-target').value;
-      var nm = form.querySelector('#ng-name').value.trim(), tg = tgRaw.trim() ? Y.parseAmount(tgRaw) : null, nb = false;
-      if (!nm) { setError(form, 'ng-name', 'Give the goal a name.'); nb = true; }
-      if (tgRaw.trim() && tg === null) { setError(form, 'ng-target', 'Enter an amount greater than zero, or leave it empty.'); nb = true; }
-      if (nb) return message(form, 'error', 'Please check the highlighted fields.');
-      var nid = Y.uid('goal-');
-      d.goals.push({ id: nid, name: nm.slice(0, 80), target: tg, status: 'active', completedAt: null });
-      setBanner('info', 'Goal created in the demo only.');
-      return go('#/savings/' + nid);
-    }
+    if (id === 'form-goal') return Y.submitGoal(form, form.getAttribute('data-id') || null, message, setError);
     if (id === 'form-invite') {
       if (!Y.can('invite')) return message(form, 'error', 'Your role can’t invite members.');
       if (!emailOk(form.email.value.trim())) { setError(form, 'inv-email', 'Enter a valid email address.'); return message(form, 'error', 'Please check the highlighted field.'); }
@@ -760,7 +772,7 @@
     var btn = t.closest('[data-action]');
     if (btn) { e.preventDefault(); act(btn.getAttribute('data-action'), btn); }
   }
-  var LIVE_FORMS = ['form-entry', 'form-account-new', 'form-convert', 'form-actual', 'form-master'];
+  var LIVE_FORMS = ['form-entry', 'form-account', 'form-convert', 'form-actual', 'form-master', 'form-goal-move'];
   function liveRefresh(el) {
     if (el && el.form && LIVE_FORMS.indexOf(el.form.id) >= 0 && state.data) Y.liveUpdate(el.form);
   }

@@ -37,7 +37,8 @@
           if (agentInput) agentInput.disabled = mode !== 'agent';
           var amt = Y.parseAmountIn(form.amount.value, from.currency), fee = form.fee.value.trim() ? Y.parseAmountIn(form.fee.value, from.currency) : 0;
           var toIsGoal = form.to.value.indexOf('goal:') === 0;
-          var recvCur = toIsGoal ? Y.cur() : (Y.find(Y.state.data.accounts, form.to.value.replace('account:', '')) || { currency: from.currency }).currency;
+          var goalTo = toIsGoal ? Y.find(Y.state.data.goals, form.to.value.replace('goal:', '')) : null;
+          var recvCur = toIsGoal ? (goalTo ? goalTo.currency : Y.cur()) : (Y.find(Y.state.data.accounts, form.to.value) || { currency: from.currency }).currency;
           var agentRate = mode === 'agent' ? parseFloat(form.agentrate.value) : null;
           if (amt === null) html = Y.liveNote('Enter the amount you send, in ' + from.currency + '.');
           else {
@@ -259,7 +260,7 @@
     if (code === old || !Y.currencyMeta(code)) return false;
     // Plans (budgets, goal targets) are held in the Master Currency, so they are re-expressed at today's rate.
     d.budgets.forEach(function (b) { var v = Y.convert(b.amount, old, code, Y.isoToday()); if (v !== null) b.amount = v; });
-    d.goals.forEach(function (g) { if (g.target) { var v = Y.convert(g.target, old, code, Y.isoToday()); if (v !== null) g.target = v; } });
+    d.goals.forEach(function (g) { if (g.target && g.currency === old) { var v = Y.convert(g.target, old, code, Y.isoToday()); if (v !== null) { g.target = v; g.currency = code; } } });
     d.household.currency = code;
     d.activity.unshift({ when: 'Just now', text: 'Owner changed the Master Currency to ' + code });
     return true;
