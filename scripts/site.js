@@ -39,5 +39,14 @@
   if (top) top.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   });
+  /* Install prompt: shown only when the browser says the app can be installed. */
+  var installBtn = document.getElementById('install-pwa'), deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; if (installBtn) installBtn.hidden = false; });
+  window.addEventListener('appinstalled', function () { deferred = null; if (installBtn) installBtn.hidden = true; });
+  if (installBtn) installBtn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; installBtn.hidden = true; });
+  });
   update();
 })();
