@@ -31,6 +31,7 @@
       '<p>Identifier <strong>' + E(h.identifier) + '</strong> · ' + E(Y.countryName(h.country)) + ' · ' + E(h.currency) + '</p></div>' +
       '<div class="notice"><p class="small">Sample household for this demonstration. Names, usernames and roles are fictional.</p></div>' +
       '<section class="mt14"><div class="card-head"><h2 class="h-card-title">Members</h2></div><div class="list">' + members + '</div></section>' +
+      '<section class="card mt14"><h2 class="h-card-title">Financial settings</h2><p class="small muted">Master Currency: <strong>' + E(Y.cur()) + '</strong>. Currencies, rates and conversions.</p><p class="mt8"><a class="btn btn-secondary btn-small" href="#/household/finance">Open financial settings</a></p></section>' +
       '<section class="card mt14"><h2 class="h-card-title">Permissions</h2><p class="small muted">The Owner decides what each person can see and do. Changes are shown to everyone before they are saved.</p><div class="mt10">' + perms + '</div></section>' +
       access + invite;
   };
@@ -115,13 +116,6 @@
       '<section class="card mt14"><h2 class="h-card-title">Privacy and legal</h2><p class="row-wrap"><a href="#/privacy">Privacy notice</a> · <a href="#/terms">Terms</a></p></section>' +
       '<section class="card mt14"><h2 class="h-card-title">Leave the demo</h2><p class="small muted">Leaving clears the sample household from this page.</p>' +
         '<div class="row-wrap mt12"><button class="btn btn-primary btn-small" type="button" data-action="exit-demo">Exit demo and go to the website</button><button class="btn btn-secondary btn-small" type="button" data-action="clear-device">Clear YUMNAN data on this device</button></div></section>';
-  };
-
-  /* ---------- exchange (planned) ---------- */
-  S.exchange = function () {
-    return '<div class="screen-head"><p class="eyebrow">More</p><h1 class="display">Exchange</h1><p>Planned for a later phase.</p></div>' +
-      '<section class="card"><h2 class="h-card-title">Coming later</h2><p class="small muted">Exchange is where money moves between currencies inside your household, for households that use more than one. It isn’t available yet, and nothing here converts or moves money.</p>' +
-      '<p class="small muted mt10">Your primary currency is set during household setup and works without it.</p></section>';
   };
 
   /* ---------- public preview screens ---------- */

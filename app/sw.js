@@ -17,6 +17,9 @@ const SHELL_URLS = [
   '/app/screens-money.js',
   '/app/screens-social.js',
   '/app/screens-account.js',
+  '/app/screens-ledger.js',
+  '/app/screens-exchange.js',
+  '/app/forms-money.js',
   '/app/offline.html',
   '/app/manifest.webmanifest',
   '/app/icons/icon-192.png',
@@ -83,7 +86,7 @@ self.addEventListener('fetch', (event) => {
   var path = url.pathname;
   var isCode = path === "/app/" || path === "/app/index.html" || path === "/app/app.js" ||
                path === "/app/tokens.css" || path === "/app/theme-init.js" ||
-               path === "/app/core.js" || path === "/app/screens-money.js" || path === "/app/screens-social.js" || path === "/app/screens-account.js" ||
+               path === "/app/core.js" || path === "/app/screens-money.js" || path === "/app/screens-social.js" || path === "/app/screens-account.js" || path === "/app/screens-ledger.js" || path === "/app/screens-exchange.js" || path === "/app/forms-money.js" ||
                path === "/app/app.css" || path === "/app/offline.html" || path === "/app/manifest.webmanifest";
   if (isCode) {
     event.respondWith(

@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'register', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'settings', 'more', 'exchange'];
-  var NAV_OF = { exchange: 'exchange', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new'];
+  var NAV_OF = { exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -164,6 +164,8 @@
     if (s.kind === 'theme') {
       var cur = document.documentElement.getAttribute('data-theme') || 'system';
       body = '<h2 class="sheet-title" id="sheet-title">Appearance</h2><p class="small muted">Choose how YUMNAN looks on this device.</p><div class="mt14">' + themeOptions(cur, 'sheet') + '</div>';
+    } else if (s.kind === 'master') {
+      body = Y.screens.masterConfirm(s.code);
     } else if (s.kind === 'share') {
       var a = Y.achievements().filter(function (x) { return x.id === s.id; })[0];
       if (a) body = '<h2 class="sheet-title" id="sheet-title">Share ' + E(a.name) + ' to Circle?</h2>' +
@@ -206,9 +208,22 @@
       return { name: 'circle-feed', params: params };
     }
     if (a === 'household' && b === 'permissions') return { name: 'household-permissions', params: params };
+    if (a === 'household' && b === 'finance') return { name: 'household-finance', params: params };
+    if (a === 'account' && b === 'new') return { name: 'account-new', params: params };
+    if (a === 'account' && b) return { name: 'account', id: b, params: params };
+    if (a === 'exchange') {
+      if (b === 'convert') return { name: 'exchange-convert', params: params };
+      if (b === 'actual') return { name: 'exchange-actual', params: params };
+      if (b === 'compare') return { name: 'exchange-compare', params: params };
+      if (b === 'history') return { name: 'exchange-history', params: params };
+      if (b === 'transfer' && c) return { name: 'exchange-transfer', id: c, params: params };
+    }
     return { name: a, params: params };
   }
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+  Y.go = go;
+  Y.route = function () { route(); };
+  Y.flash = function (text) { setBanner('info', text); };
 
   function allowed(r) {
     switch (r.name) {
@@ -320,6 +335,14 @@
       case 'settings': return S.settings();
       case 'more': return S.more();
       case 'exchange': return S.exchange();
+      case 'exchange-convert': return S.convert();
+      case 'exchange-actual': return S.actual();
+      case 'exchange-compare': return S.compare();
+      case 'exchange-history': return S.remitHistory();
+      case 'exchange-transfer': return S.remitDetail(r.id);
+      case 'household-finance': return S.householdFinance();
+      case 'account': return S.account(r.id);
+      case 'account-new': return S.accountNew();
       default: return S.home();
     }
   }
@@ -396,6 +419,7 @@
     var kind = input.getAttribute('data-combo'), list = document.getElementById(input.id + '-list');
     var hidden = document.getElementById(input.id + '-value');
     hidden.value = value;
+    hidden.dispatchEvent(new Event('change', { bubbles: true }));
     input.value = Y.comboLabel(kind, value);
     list.hidden = true;
     input.setAttribute('aria-expanded', 'false');
@@ -432,6 +456,21 @@
     var id = el.getAttribute('data-id'), d = state.data, c = d && d.circle;
     switch (name) {
       case 'dismiss': setBanner(null); return;
+      case 'swap-convert': {
+        var cv = state.convert, tmp = cv.from; cv.from = cv.to; cv.to = tmp;
+        return route();
+      }
+      case 'refresh-rates': state.refreshedAt = Y.nowLabel(); showToast('Demonstration rates re-read at ' + state.refreshedAt + '. No live provider is connected.'); return route();
+      case 'master-confirm': {
+        var ack = document.getElementById('master-ack');
+        if (!ack || !ack.checked) { showToast('Tick the box to confirm the change.', true); return; }
+        var target = el.getAttribute('data-id');
+        if (!Y.isOwner()) { showToast('Only the Owner can change the Master Currency.', true); return; }
+        Y.applyMaster(target);
+        state.sheet = null;
+        showToast('Household reporting is now in ' + target + '. Original amounts are unchanged.');
+        return go('#/household/finance');
+      }
       case 'cancel': state.confirm = null; state.shareDraft = null; state.sheet = null; return route();
       case 'sheet-close': state.sheet = null; return route();
       case 'theme-sheet': state.sheet = { kind: 'theme' }; return route();
@@ -555,23 +594,7 @@
       var type = form.getAttribute('data-type');
       if (type === 'in' && !Y.can('add_income')) return message(form, 'error', 'Your role can’t add income.');
       if (type !== 'in' && !Y.can('add_expense')) return message(form, 'error', 'Your role can’t add this.');
-      var amount = Y.parseAmount(form.amount.value), date = form.date.value, bad = false;
-      if (amount === null) { setError(form, 'new-amount', 'Enter an amount greater than zero.'); bad = true; }
-      if (!date || date > Y.isoToday()) { setError(form, 'new-date', 'Choose today or an earlier date.'); bad = true; }
-      var note = (form.note.value || '').trim().slice(0, 120);
-      if (type === 'transfer') {
-        if (form.from.value === form.to.value) { setError(form, 'new-to', 'Choose a different place to move money to.'); bad = true; }
-        if (form.from.value.indexOf('goal:') === 0 && form.to.value.indexOf('goal:') === 0) { setError(form, 'new-to', 'Move money through an account first.'); bad = true; }
-      }
-      if (bad) return message(form, 'error', 'Please check the highlighted fields.');
-      if (type === 'transfer') {
-        var from = parseTarget(form.from.value), to = parseTarget(form.to.value);
-        d.transfers.push({ id: Y.uid('x'), date: date, from: from, to: to, amount: amount, note: note || (to.type === 'goal' ? 'Set aside' : 'Transfer') });
-      } else {
-        d.transactions.push({ id: Y.uid('t'), date: date, accountId: form.account.value, direction: type, amount: amount, categoryId: form.category.value, note: note, memberId: Y.me().id });
-      }
-      setBanner('info', 'Saved in the demo only. Nothing was saved to a real account.');
-      return go('#/money');
+      return Y.submitEntry(form, type, message, setError);
     }
     if (id === 'form-tx-edit') {
       var tx = Y.find(d.transactions, form.getAttribute('data-id'));
@@ -591,16 +614,14 @@
     }
     if (id === 'form-goal-move') {
       if (!Y.can('manage_goals')) return message(form, 'error', 'Your role can’t move savings.');
-      var gid = form.getAttribute('data-id'), ga = Y.parseAmount(form.amount.value), gb = false;
-      if (ga === null) { setError(form, 'gm-amount', 'Enter an amount greater than zero.'); gb = true; }
-      if (!form.date.value || form.date.value > Y.isoToday()) { setError(form, 'gm-date', 'Choose today or an earlier date.'); gb = true; }
-      if (!gb && form.direction.value === 'withdraw' && ga > Y.goalProgress(gid)) { setError(form, 'gm-amount', 'That is more than is saved in this goal.'); gb = true; }
-      if (gb) return message(form, 'error', 'Please check the highlighted fields.');
-      var g = Y.find(d.goals, gid), acc = { type: 'account', id: form.account.value }, goal = { type: 'goal', id: gid };
-      d.transfers.push(form.direction.value === 'add'
-        ? { id: Y.uid('x'), date: form.date.value, from: acc, to: goal, amount: ga, note: 'Added to ' + g.name }
-        : { id: Y.uid('x'), date: form.date.value, from: goal, to: acc, amount: ga, note: 'Taken out of ' + g.name });
-      setBanner('info', 'Saved in the demo only.');
+      return Y.submitGoalMove(form, message, setError);
+    }
+    if (id === 'form-account-new') return Y.submitAccount(form, message, setError);
+    if (id === 'form-master') {
+      var code = form.querySelector('#fin-master-value').value;
+      if (!code) return message(form, 'error', 'Choose a currency from the list.');
+      if (code === d.household.currency) return message(form, 'info', 'That is already the Master Currency.');
+      state.sheet = { kind: 'master', code: code };
       return route();
     }
     if (id === 'form-goal-new') {
@@ -674,11 +695,18 @@
     var btn = t.closest('[data-action]');
     if (btn) { e.preventDefault(); act(btn.getAttribute('data-action'), btn); }
   }
+  var LIVE_FORMS = ['form-entry', 'form-account-new', 'form-convert', 'form-actual', 'form-master'];
+  function liveRefresh(el) {
+    if (el && el.form && LIVE_FORMS.indexOf(el.form.id) >= 0 && state.data) Y.liveUpdate(el.form);
+  }
   function onInput(e) {
     if (e.target.hasAttribute && e.target.hasAttribute('data-combo')) comboFilter(e.target);
+    liveRefresh(e.target);
   }
   function onChange(e) {
     var el = e.target;
+    liveRefresh(el);
+    if (el.id === 'new-from' && el.form) { /* transfer: account currency drives the amount label and preview */ }
     if (el.id === 'view-as') {
       state.viewAs = el.value;
       state.permDraft = null;
