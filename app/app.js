@@ -47,6 +47,7 @@
 
   /* ---------- helpers ---------- */
   function setBanner(kind, text, action) {
+    document.body.classList.toggle('has-banner', !!text);
     var el = document.getElementById('status-banner');
     if (!el) return;
     if (!text) { el.hidden = true; el.textContent = ''; state.banner = null; return; }
@@ -104,7 +105,7 @@
   }
   function link(item, activeKey) {
     var on = item.key === activeKey;
-    return '<a href="' + item.href + '"' + (on ? ' aria-current="page"' : '') + '>' + icon(item.icon) + '<span class="tab-label">' + E(item.label) + '</span></a>';
+    return '<a href="' + item.href + '" data-tip="' + E(item.label) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon(item.icon) + '<span class="tab-label">' + E(item.label) + '</span></a>';
   }
   /* Active pill indicator is positioned after render (CSSOM), so it can glide between items. */
   function placeIndicators() {
@@ -131,9 +132,9 @@
     var themeBtn = '<button class="btn btn-secondary btn-icon" type="button" data-action="theme-sheet" aria-label="Appearance: ' + E(themeLabel()) + '">' + icon('theme') + '</button>';
     return '<div class="app-column">' +
       '<header class="app-top"><a class="brand" href="#/home" aria-label="YUMNAN home"><img src="' + LOGO + '" alt="YUMNAN" width="1148" height="729"></a>' +
-      '<nav class="topnav" aria-label="Main">' + top + '</nav>' +
+      '<nav class="topnav" id="topnav" aria-label="Main">' + top + '</nav>' +
       '<span class="app-top-title">' + E(title) + '</span>' +
-      '<span class="app-top-actions"><span class="demo-pill">Demo</span>' + themeBtn + '</span></header>' +
+      '<span class="app-top-actions"><span class="demo-pill">Demo</span><button class="btn btn-secondary btn-icon nav-toggle" type="button" data-action="nav-toggle" aria-expanded="false" aria-controls="topnav" aria-label="Show destination names">⋯</button>' + themeBtn + '</span></header>' +
       strip + '<main id="main" class="app-main page-enter" tabindex="-1">' + body + '</main>' +
       fabHtml(key) +
       '<nav class="tabbar" aria-label="Main">' + tabs + '</nav>' +
@@ -298,9 +299,29 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- desktop pill: expand to show names; collapse with Escape, outside clicks or navigation ---------- */
+  function isNavExpanded() { var n = document.getElementById('topnav'); return !!(n && n.classList.contains('is-expanded')); }
+  function setNavExpanded(on) {
+    var n = document.getElementById('topnav'), t = document.querySelector('.nav-toggle');
+    if (!n) return;
+    n.classList.toggle('is-expanded', !!on);
+    if (t) { t.setAttribute('aria-expanded', String(!!on)); t.setAttribute('aria-label', on ? 'Hide destination names' : 'Show destination names'); }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !isNavExpanded()) return;
+    setNavExpanded(false);
+    var t = document.querySelector('.nav-toggle'); if (t) t.focus();
+  });
+  document.addEventListener('mousedown', function (e) {
+    if (!isNavExpanded() || (e.target.closest && (e.target.closest('#topnav') || e.target.closest('.nav-toggle')))) return;
+    setNavExpanded(false);
+  });
+
   /* ---------- chrome behaviour: hide the bottom pill on scroll-down, reveal on scroll-up ---------- */
   var lastY = 0, hideTimer = null, ticking = false;
   function setChromeHidden(hidden) {
+    var focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('.tabbar, .fab-wrap');
+    if (hidden && focused) hidden = false;
     var bar = document.querySelector('.tabbar'), fab = document.querySelector('.fab-wrap');
     if (bar) bar.classList.toggle('is-hidden', hidden);
     if (fab) fab.classList.toggle('is-hidden', hidden);
@@ -513,6 +534,7 @@
     var id = el.getAttribute('data-id'), d = state.data, c = d && d.circle;
     switch (name) {
       case 'dismiss': setBanner(null); return;
+      case 'nav-toggle': { setNavExpanded(!isNavExpanded()); return; }
       case 'start-demo': return enterDemo();
       case 'unlock-dismiss': state.newUnlocks = []; return route();
       case 'toggle-circle': { Y.toggleCircle(el.getAttribute('data-group'), el.getAttribute('data-key')); return route(); }

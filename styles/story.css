@@ -172,3 +172,20 @@
   .phone, .tour-panel { animation: none; }
   .mini-bars i, .bar i { transition: none; }
 }
+
+/* ----- Phase 8: floating marketing navigation, same design language as the application ----- */
+.site-header { background: transparent; border-bottom: 0; }
+.header-inner { min-height: 0; padding: 10px 14px 10px 18px; margin-top: 12px; border-radius: 999px; background: var(--glass, rgba(251, 248, 242, 0.85)); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(47, 51, 36, 0.10); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.primary-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; transition: background-color 200ms ease, color 200ms ease; }
+.primary-nav a::after { display: none; }
+.primary-nav a:hover { background: color-mix(in srgb, var(--olive) 7%, transparent); }
+.primary-nav a[aria-current="true"] { background: var(--clay-tint); color: var(--clay-deep); }
+.primary-nav a:focus-visible, .theme-toggle:focus-visible, .btn:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
+.header-actions .btn { min-height: 44px; }
+.theme-toggle { min-height: 44px; min-width: 44px; justify-content: center; }
+@media (max-width: 899px) { .site-header .header-inner { margin-top: 8px; } }
+@media (min-width: 900px) and (max-width: 1240px) {
+  .primary-nav a { padding: 0 8px; font-size: 0.92rem; }
+  .header-actions .btn-signin { display: none; }
+  .header-inner { gap: 8px; padding-left: 14px; }
+}

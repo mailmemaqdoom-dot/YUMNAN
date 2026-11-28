@@ -1,0 +1,110 @@
+/* YUMNAN navigation and responsive layout (Phase 8). Loaded last so it refines earlier rules.
+   Principles: no blanket overflow hiding. Content wraps, grids can shrink, and only deliberate
+   scroll regions (tabs, tables) scroll. Labels are visually hidden, never removed from the accessibility tree. */
+
+/* ---------- page: no body-wide clipping; fix the content instead ---------- */
+html, body { overflow-x: visible; }
+body { overscroll-behavior-y: none; }
+
+/* ---------- long text and numbers wrap instead of pushing layouts ---------- */
+h1, h2, h3, .display { overflow-wrap: anywhere; }
+.list-title, .member-name, .post-author, .hh-title h1, .unlock-name, .bt-name, .goal-name, .kpi-value, .hb-value { overflow-wrap: anywhere; white-space: normal; }
+.amount, .amount-stack .amount { white-space: normal; overflow-wrap: anywhere; }
+.kpi-value { font-size: clamp(1.1rem, 4.6vw, 1.5rem); }
+.btn { white-space: normal; max-width: 100%; text-align: center; line-height: 1.2; padding: 10px 18px; }
+.chip, .chip-row .chip, .demo-pill { max-width: 100%; white-space: normal; }
+.legend-list, .legend { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- grids and cards may shrink below their content's minimum width ---------- */
+.grid-2 > *, .dash-two > *, .dash-three > *, .kpis > *, .kpi-grid > *, .member-grid > *, .badge-grid > *,
+.badge-row > *, .cmp-grid > *, .quick-grid > *, .filter-grid > *, .split-cards > *, .composer-grid > *,
+.action-grid > *, .goal-grid > *, .field, .card, .sheet, .list, .list-item, .list-main, .recog-card > *,
+.post, .member-card, .member-profile, .moment-hero > *, .hero-balance, .savings-facts { min-width: 0; max-width: 100%; }
+.card, .sheet { box-sizing: border-box; }
+.legend-list a, .list-item .small { overflow-wrap: anywhere; }
+.facts dd { overflow-wrap: anywhere; min-width: 0; }
+.facts { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
+
+/* ---------- inputs and forms fit the available width ---------- */
+.input, select.input, textarea.input { max-width: 100%; min-width: 0; }
+.input-wrap .input { padding-right: 84px; }
+.field label { overflow-wrap: anywhere; }
+.combo-list { max-height: min(280px, 50vh); }
+.bottom-sheet { max-height: min(88dvh, 100%); }
+
+/* ---------- charts and tables adapt; tables scroll only inside their own region ---------- */
+.chart, .donut { max-width: 100%; }
+.table-wrap { max-width: 100%; }
+
+/* ---------- floating controls: never stacked on top of each other ---------- */
+.has-banner .fab-wrap { bottom: calc(var(--nav-h) + 96px + var(--safe-b)); }
+.fab-wrap { z-index: 45; }
+.tabbar { z-index: 50; }
+
+/* ---------- mobile floating bottom pill: icon-first, selected label shown, all labels still read by screen readers ---------- */
+.tabbar a .tab-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.tabbar a[aria-current="page"] .tab-label {
+  position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: nowrap; font-size: 0.72rem;
+}
+.tabbar a { min-width: 0; overflow: hidden; }
+.tabbar a { touch-action: manipulation; }
+.tabbar a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+/* ---------- desktop floating pill: icon-first; tooltips on hover and focus; expanded shows names ---------- */
+@media (min-width: 900px) {
+  .topnav a { position: relative; min-width: 44px; justify-content: center; padding: 0 12px; }
+  .topnav a .tab-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .topnav a[aria-current="page"] .tab-label,
+  .topnav.is-expanded a .tab-label {
+    position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: nowrap;
+  }
+  .topnav a::after {
+    content: attr(data-tip); position: absolute; top: calc(100% + 10px); left: 50%; transform: translate(-50%, -4px);
+    padding: 6px 10px; border-radius: 10px; background: var(--accent); color: var(--accent-fg);
+    font-size: 0.8rem; font-weight: 700; white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity 160ms ease, transform 200ms var(--ease);
+    box-shadow: var(--shadow-2); z-index: 60;
+  }
+  .topnav a:hover::after, .topnav a:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+  .topnav.is-expanded a::after { display: none; }
+  .topnav a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .topnav.is-expanded { flex-wrap: wrap; row-gap: 4px; max-width: calc(100% - 48px); }
+  .topnav.is-expanded a { padding: 0 12px; }
+  .nav-toggle { transition: transform 240ms var(--ease); }
+  .nav-toggle[aria-expanded="true"] { transform: rotate(90deg); background: var(--surface-raised); }
+  .app-top { max-width: calc(100vw - 48px); }
+  .demo-strip { max-width: min(1180px, calc(100% - 48px)); }
+}
+@media (max-width: 899px) { .nav-toggle { display: none; } }
+
+/* ---------- tablet: comfortable reading widths ---------- */
+@media (min-width: 640px) and (max-width: 899px) {
+  .app-main { padding-left: 24px; padding-right: 24px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-two { grid-template-columns: 1fr; }
+  .dash-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- desktop: balanced widths, not stretched ---------- */
+@media (min-width: 900px) {
+  .app-main { max-width: 1180px; }
+  .sheet { max-width: 620px; }
+  .card { max-width: 100%; }
+}
+
+/* ---------- very small phones ---------- */
+@media (max-width: 360px) {
+  .app-main { padding-left: 14px; padding-right: 14px; }
+  .kpi-value { font-size: 1.1rem; }
+  .tabbar a { font-size: 0.62rem; }
+  .period-btn { font-size: 0.8rem; padding: 0 2px; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .topnav a::after, .nav-toggle, .tabbar, .fab-wrap { transition: none !important; }
+}
