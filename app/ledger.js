@@ -162,6 +162,7 @@
   Y.reverseTransaction = function (id, opts) {
     var d = Y.state.data, t = Y.find(d.transactions, id);
     if (!t) return { error: 'That entry isn’t in this household.' };
+    if (!Y.householdOpen()) return { error: 'This household is closed, so entries can’t be reversed.' };
     if (!Y.canEditTx(t)) return { error: 'Your role can’t reverse this entry.' };
     if (Y.isReversal(t)) return { error: 'A reversal can’t be reversed. Record a new entry instead.' };
     if (Y.isReversed(t)) return { error: 'This entry has already been reversed, so it can’t be reversed twice.' };
@@ -188,6 +189,7 @@
   Y.correctTransaction = function (id, next, reason) {
     var t = Y.find(Y.state.data.transactions, id);
     if (!t) return { error: 'That entry isn’t in this household.' };
+    if (!Y.householdOpen()) return { error: 'This household is closed, so entries can’t be changed.' };
     if (!Y.canEditTx(t)) return { error: 'Your role can’t change this entry.' };
     if (Y.isReversal(t) || Y.isReversed(t)) {
       // Money-relevant details of an entry that has been reversed must not move, or the two entries would disagree.

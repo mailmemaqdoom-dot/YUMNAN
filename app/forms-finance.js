@@ -8,6 +8,7 @@
 
   // Income, expenses, refunds and adjustments. Amounts are entered in the account's currency.
   Y.submitEntry = function (form, type, message, setError) {
+    if (!Y.householdOpen()) return message(form, 'error', 'This household is closed. Its records can be viewed, but nothing new can be added.');
     var d = Y.state.data, date = form.date.value, bad = false;
     var time = form.time && form.time.value ? form.time.value : '12:00';
     var desc = form.description.value.trim().slice(0, 120), notes = (form.notes.value || '').trim().slice(0, 300);

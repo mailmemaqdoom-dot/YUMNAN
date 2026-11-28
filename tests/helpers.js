@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const APP = path.join(__dirname, '..', 'app');
-const FILES = ['core.js', 'finance.js', 'moments.js', 'brand.js', 'daily.js', 'reference.js', 'format.js', 'households.js', 'plans.js', 'screens-money.js', 'screens-exchange.js', 'ledger.js', 'screens-ledger.js', 'governance.js'];
+const FILES = ['core.js', 'finance.js', 'moments.js', 'brand.js', 'daily.js', 'reference.js', 'format.js', 'households.js', 'plans.js', 'screens-money.js', 'screens-exchange.js', 'ledger.js', 'screens-ledger.js', 'governance.js', 'data-control.js'];
 
 function load() {
   const store = new Map();
