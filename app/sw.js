@@ -3,7 +3,7 @@
    Never caches: household or financial data, authentication responses, any cross-origin request,
    or any request carrying an Authorization header. Financial data is not available offline. */
 
-const BUILD = 'v1';
+const BUILD = 'v2';
 const SHELL_CACHE = 'yumnan-shell-' + BUILD;
 
 const SHELL_URLS = [
@@ -11,6 +11,10 @@ const SHELL_URLS = [
   '/app/index.html',
   '/app/app.css',
   '/app/app.js',
+  '/app/core.js',
+  '/app/screens-money.js',
+  '/app/screens-social.js',
+  '/app/screens-account.js',
   '/app/offline.html',
   '/app/manifest.webmanifest',
   '/app/icons/icon-192.png',
@@ -76,6 +80,7 @@ self.addEventListener('fetch', (event) => {
   // used as soon as the device is online. The cached copy is used only when offline.
   var path = url.pathname;
   var isCode = path === "/app/" || path === "/app/index.html" || path === "/app/app.js" ||
+               path === "/app/core.js" || path === "/app/screens-money.js" || path === "/app/screens-social.js" || path === "/app/screens-account.js" ||
                path === "/app/app.css" || path === "/app/offline.html" || path === "/app/manifest.webmanifest";
   if (isCode) {
     event.respondWith(
