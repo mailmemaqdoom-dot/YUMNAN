@@ -1,0 +1,137 @@
+/* YUMNAN design tokens. Semantic names only: components never use raw palette values.
+   Light uses the approved palette. Dark is a designed palette (olive-black surfaces, warm oat text,
+   softened clay accents), not an inversion. Theme is chosen with data-theme on <html>:
+   "light", "dark" or "system" (default). data-resolved holds the theme actually in use. */
+
+@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-latin-normal.woff2") format("woff2"); font-style: normal; font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-latin-italic.woff2") format("woff2"); font-style: italic; font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope-latin.woff2") format("woff2"); font-style: normal; font-weight: 400 700; font-display: swap; }
+
+:root {
+  /* Brand palette (approved) */
+  --olive: #414735;
+  --olive-hover: #353B2A;
+  --olive-muted: #5C6248;
+  --clay: #C47D63;
+  --clay-deep: #8A4B33;
+  --clay-tint: #F3E6DD;
+  --oat: #F4EFE5;
+  --oat-strip: #EDE6D8;
+  --surface-brand: #FBF8F2;
+
+  /* Semantic: light */
+  --bg: #F4EFE5;
+  --surface: #FBF8F2;
+  --surface-raised: #FFFDF9;
+  --strip: #EDE6D8;
+  --text: #2F3324;
+  --text-muted: #5C6248;
+  --line: rgba(65, 71, 53, 0.16);
+  --line-strong: rgba(65, 71, 53, 0.32);
+  --accent: #414735;
+  --accent-fg: #F4EFE5;
+  --accent-hover: #353B2A;
+  --warm: #C47D63;
+  --warm-text: #8A4B33;
+  --warm-tint: #F3E6DD;
+  --warn-bg: #F3E6DD;
+  --warn-text: #8A4B33;
+  --focus: #414735;
+  --scrim: rgba(35, 38, 27, 0.42);
+  --chart-a: #414735;
+  --chart-b: #C47D63;
+  --chart-track: rgba(65, 71, 53, 0.12);
+  --ring-text: #414735;
+  --shadow-1: 0 1px 2px rgba(47, 51, 36, 0.08);
+  --shadow-2: 0 6px 18px rgba(47, 51, 36, 0.10);
+  --shadow-3: 0 18px 40px rgba(47, 51, 36, 0.18);
+  --glass: rgba(251, 248, 242, 0.78);
+  --gradient-hero: linear-gradient(135deg, #414735 0%, #5C6248 55%, #8A4B33 120%);
+  --gradient-warm: linear-gradient(160deg, #FBF8F2 0%, #F3E6DD 100%);
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-ui: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: clamp(1.6rem, 5.5vw, 2.25rem);
+  --fs-3xl: clamp(2rem, 6.5vw, 2.8rem);
+
+  /* Spacing (4px grid) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+
+  /* Radius */
+  --r-sm: 10px; --r-md: 14px; --r-lg: 22px; --r-xl: 28px; --r-pill: 999px;
+
+  /* Touch and layout */
+  --touch: 48px;
+  --nav-h: 72px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --gutter: 16px;
+
+  /* Motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .5, 1);
+  --dur-fast: 150ms;
+  --dur: 260ms;
+  --dur-slow: 420ms;
+
+  color-scheme: light;
+}
+
+/* Dark palette, as a designed set. Applied when the resolved theme is dark. */
+:root[data-resolved="dark"] {
+  --bg: #161A11;
+  --surface: #1E2317;
+  --surface-raised: #262C1E;
+  --strip: #2A3122;
+  --text: #EFE8D8;
+  --text-muted: #B9B29C;
+  --line: rgba(239, 232, 216, 0.13);
+  --line-strong: rgba(239, 232, 216, 0.28);
+  --accent: #E4D9C2;
+  --accent-fg: #1E2317;
+  --accent-hover: #F4EDDD;
+  --warm: #D99C84;
+  --warm-text: #E9B9A4;
+  --warm-tint: #3A2A22;
+  --warn-bg: #3A2A22;
+  --warn-text: #F0C3AE;
+  --focus: #E4D9C2;
+  --scrim: rgba(6, 8, 4, 0.62);
+  --chart-a: #C9BFA6;
+  --chart-b: #D99C84;
+  --chart-track: rgba(239, 232, 216, 0.12);
+  --ring-text: #EFE8D8;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 8px 22px rgba(0, 0, 0, 0.38);
+  --shadow-3: 0 22px 48px rgba(0, 0, 0, 0.5);
+  --glass: rgba(30, 35, 23, 0.8);
+  --gradient-hero: linear-gradient(135deg, #2A3122 0%, #414735 60%, #6A4A3C 120%);
+  --gradient-warm: linear-gradient(160deg, #262C1E 0%, #2E261F 100%);
+  color-scheme: dark;
+}
+
+/* No stored choice and no script yet: follow the device, but only until the resolved value is known. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-resolved="light"]) {
+    --bg: #161A11; --surface: #1E2317; --surface-raised: #262C1E; --strip: #2A3122;
+    --text: #EFE8D8; --text-muted: #B9B29C; --line: rgba(239, 232, 216, 0.13); --line-strong: rgba(239, 232, 216, 0.28);
+    --accent: #E4D9C2; --accent-fg: #1E2317; --accent-hover: #F4EDDD; --warm: #D99C84; --warm-text: #E9B9A4;
+    --warm-tint: #3A2A22; --warn-bg: #3A2A22; --warn-text: #F0C3AE; --focus: #E4D9C2; --scrim: rgba(6, 8, 4, 0.62);
+    --chart-a: #C9BFA6; --chart-b: #D99C84; --chart-track: rgba(239, 232, 216, 0.12); --ring-text: #EFE8D8;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35); --shadow-2: 0 8px 22px rgba(0, 0, 0, 0.38); --shadow-3: 0 22px 48px rgba(0, 0, 0, 0.5);
+    --glass: rgba(30, 35, 23, 0.8); --gradient-hero: linear-gradient(135deg, #2A3122 0%, #414735 60%, #6A4A3C 120%);
+    --gradient-warm: linear-gradient(160deg, #262C1E 0%, #2E261F 100%);
+    color-scheme: dark;
+  }
+}
+
+/* Smooth theme change, only while the user switches (class added and removed by app.js). */
+html.theme-animating, html.theme-animating * {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, fill 300ms ease, stroke 300ms ease !important;
+}

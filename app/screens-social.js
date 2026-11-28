@@ -24,7 +24,7 @@
         (actions ? '<div class="mt10">' + actions + '</div>' : '') + '</article>';
     }).join('');
     var share = '';
-    if (Y.state.shareDraft) {
+    if (false) { // share confirmation is a bottom sheet now (see app.js)
       var a = Y.find(ach.map(function (x) { return { id: x.id, name: x.name, desc: x.desc }; }), Y.state.shareDraft);
       if (a) share = '<section class="card share-card" role="region" aria-labelledby="share-h"><h2 class="h-card-title" id="share-h">Share ' + E(a.name) + ' to Circle?</h2>' +
         '<p class="small muted">Only the badge name and its description are shared, and only with your connections. Nothing else from your account is included.</p>' +

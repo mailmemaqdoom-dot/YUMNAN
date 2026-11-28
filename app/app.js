@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'register', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'settings', 'more'];
-  var NAV_OF = { home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'settings', 'more', 'exchange'];
+  var NAV_OF = { exchange: 'exchange', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -19,24 +19,30 @@
     circle: '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
     household: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M15 15.2c2.6-.2 4.6 1.3 5.2 4"/>',
     you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6"/>',
-    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    exchange: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+    theme: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
   };
   function icon(name) {
     return '<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + Y.ICON[name] + '</svg>';
   }
 
+  /* Five bottom destinations; More holds the rest. Desktop top pill lists everything. */
   Y.navItems = function () {
-    var can = Y.can;
     return [
       { key: 'home', label: 'Home', href: '#/home', icon: 'home', primary: true, hint: 'Your overview' },
       { key: 'money', label: 'Money', href: '#/money', icon: 'money', primary: true, hint: 'Income, spending and entries' },
-      { key: 'moments', label: 'Moments', href: '#/moments', icon: 'moments', primary: true, hint: 'Points and badges, kept private' },
-      { key: 'circle', label: 'Circle', href: '#/circle', icon: 'circle', primary: true, hint: 'Private connections and updates' },
-      { key: 'budgets', label: 'Budgets', href: '#/budgets', icon: 'budget', hint: 'Plans for each category', show: can('dash_household') || can('manage_budgets') },
-      { key: 'savings', label: 'Savings', href: '#/savings', icon: 'savings', hint: 'Goals you are saving for', show: can('dash_household') || can('manage_goals') },
+      { key: 'budgets', label: 'Budgets', href: '#/budgets', icon: 'budget', primary: true, hint: 'Plans for each category' },
+      { key: 'savings', label: 'Savings', href: '#/savings', icon: 'savings', primary: true, hint: 'Goals you are saving for' },
+      { key: 'more', label: 'More', href: '#/more', icon: 'more', primary: true, hint: 'Everything else' },
+      { key: 'exchange', label: 'Exchange', href: '#/exchange', icon: 'exchange', hint: 'Planned for a later phase' },
+      { key: 'moments', label: 'Moments', href: '#/moments', icon: 'moments', hint: 'Points and badges, kept private' },
+      { key: 'circle', label: 'Circle', href: '#/circle', icon: 'circle', hint: 'Private connections and updates' },
       { key: 'household', label: 'Household', href: '#/household', icon: 'household', hint: 'Members and permissions' },
-      { key: 'settings', label: 'You', href: '#/settings', icon: 'you', hint: 'Profile, install and privacy' }
-    ].filter(function (i) { return i.show !== false; });
+      { key: 'settings', label: 'Settings', href: '#/settings', icon: 'you', hint: 'Profile, appearance, install and privacy' }
+    ];
   };
 
   /* ---------- helpers ---------- */
@@ -54,6 +60,7 @@
       setTimeout(function () { if (setBanner.token === token) setBanner(null); }, 6000);
     }
   }
+  function showToast(text, warn) { setBanner(warn ? 'warning' : 'info', text); }
   var offlineNow = false;
   function refreshOffline() {
     if (!navigator.onLine) { offlineNow = true; setBanner('warning', 'You’re offline. Nothing is cached here, so household information won’t show until you reconnect.'); }
@@ -97,26 +104,85 @@
   }
   function link(item, activeKey) {
     var on = item.key === activeKey;
-    return '<a href="' + item.href + '"' + (on ? ' aria-current="page"' : '') + '>' + icon(item.icon) + '<span>' + E(item.label) + '</span></a>';
+    return '<a href="' + item.href + '"' + (on ? ' aria-current="page"' : '') + '>' + icon(item.icon) + '<span class="tab-label">' + E(item.label) + '</span></a>';
+  }
+  /* Active pill indicator is positioned after render (CSSOM), so it can glide between items. */
+  function placeIndicators() {
+    ['.tabbar', '.topnav'].forEach(function (sel) {
+      var bar = document.querySelector(sel), ind = bar && bar.querySelector('.nav-indicator'), on = bar && bar.querySelector('[aria-current="page"]');
+      if (!ind) return;
+      if (!on) { ind.style.width = '0px'; return; }
+      ind.style.width = on.offsetWidth + 'px';
+      ind.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+    });
   }
   function appLayout(key, title, body) {
     var items = Y.navItems();
-    var rail = items.map(function (i) { return link(i, key); }).join('');
-    var primaryKeys = items.filter(function (i) { return i.primary; }).map(function (i) { return i.key; });
+    var primary = items.filter(function (i) { return i.primary; });
+    var primaryKeys = primary.map(function (i) { return i.key; });
     var tabKey = primaryKeys.indexOf(key) >= 0 ? key : 'more';
-    var tabs = items.filter(function (i) { return i.primary; }).map(function (i) { return link(i, tabKey); }).join('') +
-      '<a href="#/more"' + (tabKey === 'more' ? ' aria-current="page"' : '') + '>' + icon('more') + '<span>More</span></a>';
+    var tabs = '<span class="nav-indicator" aria-hidden="true"></span>' + primary.map(function (i) { return link(i, tabKey); }).join('');
+    var top = '<span class="nav-indicator" aria-hidden="true"></span>' + items.filter(function (i) { return i.key !== 'more'; }).map(function (i) { return link(i, key); }).join('');
     var options = Y.state.data.members.map(function (m) {
       return '<option value="' + E(m.id) + '"' + (m.id === Y.me().id ? ' selected' : '') + '>' + E(m.name) + ' · ' + E(m.role) + '</option>';
     }).join('');
     var strip = '<div class="demo-strip" role="region" aria-label="Demonstration controls"><span>Sample household · <span class="strip-label">viewing as</span></span>' +
       '<label class="sr" for="view-as">Choose the demo member to view as</label><select class="input input-small" id="view-as">' + options + '</select></div>';
-    return '<aside class="rail" aria-label="Main"><a href="#/home" aria-label="YUMNAN home"><img src="' + LOGO + '" alt="YUMNAN" width="1148" height="729"></a>' + rail + '</aside>' +
-      '<div class="app-column"><header class="app-top"><a class="brand" href="#/home" aria-label="YUMNAN home"><img src="' + LOGO + '" alt="YUMNAN" width="1148" height="729"></a>' +
-      '<span class="app-top-title">' + E(title) + '</span><span class="demo-pill">Demo<span class="demo-long"> · sample data</span></span></header>' +
-      strip + '<main id="main" class="app-main" tabindex="-1">' + body + '</main>' +
-      '<nav class="tabbar" aria-label="Main">' + tabs + '</nav></div>';
+    var themeBtn = '<button class="btn btn-secondary btn-icon" type="button" data-action="theme-sheet" aria-label="Appearance: ' + E(themeLabel()) + '">' + icon('theme') + '</button>';
+    return '<div class="app-column">' +
+      '<header class="app-top"><a class="brand" href="#/home" aria-label="YUMNAN home"><img src="' + LOGO + '" alt="YUMNAN" width="1148" height="729"></a>' +
+      '<nav class="topnav" aria-label="Main">' + top + '</nav>' +
+      '<span class="app-top-title">' + E(title) + '</span>' +
+      '<span class="app-top-actions"><span class="demo-pill">Demo</span>' + themeBtn + '</span></header>' +
+      strip + '<main id="main" class="app-main page-enter" tabindex="-1">' + body + '</main>' +
+      fabHtml(key) +
+      '<nav class="tabbar" aria-label="Main">' + tabs + '</nav>' +
+      sheetHtml() +
+      '</div>';
   }
+  function themeLabel() { var c = document.documentElement.getAttribute('data-theme') || 'system'; return c === 'light' ? 'Light' : c === 'dark' ? 'Dark' : 'System'; }
+
+  /* Floating action buttons: contextual per screen. Later phases supply the real flows. */
+  function fabHtml(key) {
+    var f = null;
+    if (key === 'home' || key === 'money') f = Y.can('add_expense') ? { label: 'Add transaction', href: '#/money/new?type=out' } : null;
+    if (key === 'budgets') f = { label: 'Create budget', soon: true };
+    if (key === 'savings') f = Y.can('add_expense') ? { label: 'Add contribution', href: '#/money/new?type=transfer' } : null;
+    if (key === 'circle') f = { label: 'Create post', href: '#/circle/new' };
+    if (key === 'household') f = Y.can('invite') ? { label: 'Invite member', href: '#/household' } : null;
+    if (!f) return '';
+    var inner = '<span class="fab-icon" aria-hidden="true">+</span><span>' + E(f.label) + '</span>';
+    return '<div class="fab-wrap" data-fab><' + (f.href ? 'a href="' + f.href + '"' : 'button type="button" aria-disabled="true" data-action="soon"') +
+      ' class="fab" aria-label="' + E(f.label) + '">' + inner + (f.href ? '</a>' : '</button>') + '</div>';
+  }
+
+  /* Bottom sheet: used for appearance and for confirming a share. */
+  function sheetHtml() {
+    var s = state.sheet;
+    if (!s) return '';
+    var body = '';
+    if (s.kind === 'theme') {
+      var cur = document.documentElement.getAttribute('data-theme') || 'system';
+      body = '<h2 class="sheet-title" id="sheet-title">Appearance</h2><p class="small muted">Choose how YUMNAN looks on this device.</p><div class="mt14">' + themeOptions(cur, 'sheet') + '</div>';
+    } else if (s.kind === 'share') {
+      var a = Y.achievements().filter(function (x) { return x.id === s.id; })[0];
+      if (a) body = '<h2 class="sheet-title" id="sheet-title">Share ' + E(a.name) + ' to Circle?</h2>' +
+        '<p class="small muted">Only the badge name and its description are shared, and only with your connections. Nothing else from your account is included.</p>' +
+        '<div class="checkbox mt14"><input id="share-ack" type="checkbox"><div><label for="share-ack">I understand this shares the badge name and description only.</label></div></div>' +
+        '<div class="row-wrap mt14"><button class="btn btn-primary btn-small" type="button" data-action="share-confirm" data-id="' + a.id + '">Share with connections</button><button class="btn btn-secondary btn-small" type="button" data-action="sheet-close">Not now</button></div>';
+    }
+    return '<div class="sheet-overlay" data-sheet-overlay><div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-sheet>' +
+      '<div class="sheet-handle" data-sheet-handle aria-hidden="true"></div>' + body + '</div></div>';
+  }
+  function themeOptions(current, where) {
+    var opts = [['light', 'Light', 'is-light'], ['dark', 'Dark', 'is-dark'], ['system', 'System', 'is-system']];
+    return '<div class="theme-options" role="radiogroup" aria-label="Theme" data-where="' + where + '">' + opts.map(function (o) {
+      var on = o[0] === current;
+      return '<button type="button" role="radio" class="theme-option" aria-checked="' + on + '" data-action="set-theme" data-value="' + o[0] + '">' +
+        '<span class="theme-preview ' + o[2] + '" aria-hidden="true"><span></span><span></span></span>' + o[1] + (on ? ' <span class="sr">(selected)</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  Y.themeOptions = themeOptions;
 
   /* ---------- routing ---------- */
   function parseRoute() {
@@ -177,9 +243,59 @@
       root.innerHTML = appLayout(key, TITLE[key] || 'YUMNAN', body);
     }
     applyMotion(root);
+    placeIndicators();
+    syncChrome();
     var main = document.getElementById('main');
     if (main) main.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- chrome behaviour: hide the bottom pill on scroll-down, reveal on scroll-up ---------- */
+  var lastY = 0, hideTimer = null, ticking = false;
+  function setChromeHidden(hidden) {
+    var bar = document.querySelector('.tabbar'), fab = document.querySelector('.fab-wrap');
+    if (bar) bar.classList.toggle('is-hidden', hidden);
+    if (fab) fab.classList.toggle('is-hidden', hidden);
+  }
+  function syncChrome() { setChromeHidden(false); lastY = window.scrollY; }
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var y = window.scrollY, dy = y - lastY;
+      if (y < 40) setChromeHidden(false);
+      else if (dy > 8) setChromeHidden(true);
+      else if (dy < -4) setChromeHidden(false);
+      lastY = y;
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function () { setChromeHidden(false); }, 900);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---------- theme: Light, Dark or System; persisted; applied without a flash ---------- */
+  var root0 = document.documentElement;
+  var themeTimer = null;
+  Y.setTheme = function (choice) {
+    if (choice !== 'light' && choice !== 'dark' && choice !== 'system') return;
+    var dark = choice === 'dark' || (choice === 'system' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    root0.classList.add('theme-animating');
+    clearTimeout(themeTimer);
+    themeTimer = setTimeout(function () { root0.classList.remove('theme-animating'); }, 340);
+    root0.setAttribute('data-theme', choice);
+    root0.setAttribute('data-resolved', dark ? 'dark' : 'light');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#161A11' : '#414735');
+    try { localStorage.setItem('yumnan.theme', choice); } catch (e) { /* storage unavailable: applies for this visit */ }
+  };
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onSystem = function () {
+      if ((root0.getAttribute('data-theme') || 'system') !== 'system') return;
+      root0.setAttribute('data-resolved', mq.matches ? 'dark' : 'light');
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystem); else if (mq.addListener) mq.addListener(onSystem);
   }
 
   function screen(r) {
@@ -203,6 +319,7 @@
       case 'household-permissions': return S.householdPermissions();
       case 'settings': return S.settings();
       case 'more': return S.more();
+      case 'exchange': return S.exchange();
       default: return S.home();
     }
   }
@@ -235,9 +352,19 @@
     state.data = Y.seedDemo();
     state.demo = true;
     state.viewAs = 'm1';
-    state.permDraft = null; state.shareDraft = null; state.confirm = null;
+    state.permDraft = null; state.shareDraft = null; state.confirm = null; state.sheet = null;
     setBanner(null);
-    go('#/home');
+    // Skeleton while the demo loads, so the first paint never looks empty.
+    var root = document.getElementById('app');
+    root.innerHTML = publicLayout(skeletonBody());
+    setTimeout(function () { go('#/home'); }, 360);
+  }
+  function skeletonBody() {
+    return '<div class="skeleton skeleton-title" aria-hidden="true"></div>' +
+      '<div class="skeleton skeleton-line" aria-hidden="true"></div>' +
+      '<div class="skeleton skeleton-card" aria-hidden="true"></div>' +
+      '<div class="skeleton skeleton-card" aria-hidden="true"></div>' +
+      '<p class="sr" role="status">Loading the demonstration household…</p>';
   }
   function exitDemo() {
     state.data = null; state.demo = false; state.confirm = null;
@@ -305,7 +432,11 @@
     var id = el.getAttribute('data-id'), d = state.data, c = d && d.circle;
     switch (name) {
       case 'dismiss': setBanner(null); return;
-      case 'cancel': state.confirm = null; state.shareDraft = null; return route();
+      case 'cancel': state.confirm = null; state.shareDraft = null; state.sheet = null; return route();
+      case 'sheet-close': state.sheet = null; return route();
+      case 'theme-sheet': state.sheet = { kind: 'theme' }; return route();
+      case 'set-theme': Y.setTheme(el.getAttribute('data-value')); return route();
+      case 'soon': return showToast('This arrives in a later phase. Nothing is created yet.');
       case 'ask-delete': state.confirm = 'tx:' + id; return route();
       case 'confirm-delete': {
         var t = Y.find(d.transactions, id);
@@ -322,10 +453,11 @@
         d.moments.unshift({ when: 'Just now', text: 'Money Mindful: reviewed this month’s budgets' });
         setBanner('info', 'Nice work. Reviewing budgets is a real habit.');
         return route();
-      case 'share-open': state.shareDraft = id; return route();
+      case 'share-open': state.sheet = { kind: 'share', id: id }; return route();
       case 'share-confirm': {
         var ack = document.getElementById('share-ack');
-        if (!ack || !ack.checked) { setBanner('warning', 'Tick the box to confirm what gets shared.'); return; }
+        if (!ack || !ack.checked) { showToast('Tick the box to confirm what gets shared.', true); return; }
+        state.sheet = null;
         var ach = Y.achievements().filter(function (a) { return a.id === id; })[0];
         if (!ach) return;
         c.posts.unshift({ id: Y.uid('p'), authorId: 'self', kind: 'achievement', text: 'Earned ' + ach.name, badge: { name: ach.name, desc: ach.desc }, when: 'Just now', visibility: 'Connections', reactions: { love: 0, well: 0, inspired: 0 }, mine: {}, comments: [], reported: false });
@@ -523,6 +655,7 @@
   function onClick(e) {
     var t = e.target.closest ? e.target : e.target.parentElement;
     if (!t) return;
+    if (t.hasAttribute('data-sheet-overlay')) { state.sheet = null; return route(); }
     var tog = t.closest('[data-toggle]');
     if (tog) {
       var inp = document.getElementById(tog.getAttribute('data-toggle')), show = inp.type === 'password';
@@ -575,6 +708,29 @@
   function onKeydown(e) {
     if (e.target.hasAttribute && e.target.hasAttribute('data-combo')) comboKey(e);
   }
+  /* Swipe the sheet handle down to dismiss. */
+  var drag = null;
+  function onPointerDown(e) {
+    var h = e.target.closest && e.target.closest('[data-sheet-handle]');
+    if (!h) return;
+    drag = { y: e.clientY, dy: 0, sheet: h.parentNode };
+    h.setPointerCapture && h.setPointerCapture(e.pointerId);
+  }
+  function onPointerMove(e) {
+    if (!drag) return;
+    drag.dy = Math.max(0, e.clientY - drag.y);
+    drag.sheet.style.transform = 'translateY(' + drag.dy + 'px)';
+  }
+  function onPointerUp() {
+    if (!drag) return;
+    var close = drag.dy > 90;
+    drag.sheet.style.transform = '';
+    drag = null;
+    if (close) { state.sheet = null; route(); }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && state.sheet) { state.sheet = null; route(); }
+  });
   function onDocDown(e) {
     if (!e.target.closest || e.target.closest('.combo')) return;
     document.querySelectorAll('.combo-list').forEach(function (l) { l.hidden = true; });
@@ -615,6 +771,10 @@
   root.addEventListener('change', onChange);
   root.addEventListener('submit', onSubmit);
   root.addEventListener('keydown', onKeydown);
+  root.addEventListener('pointerdown', onPointerDown);
+  root.addEventListener('pointermove', onPointerMove);
+  root.addEventListener('pointerup', onPointerUp);
+  root.addEventListener('pointercancel', onPointerUp);
   document.addEventListener('mousedown', onDocDown);
   document.getElementById('status-banner').addEventListener('click', function (e) {
     var b = e.target.closest('[data-action]');
@@ -622,6 +782,8 @@
     if (b.getAttribute('data-action') === 'reload' && state.reloadRegistration && state.reloadRegistration.waiting) state.reloadRegistration.waiting.postMessage('SKIP_WAITING');
     else setBanner(null);
   });
+  var resizeTimer = null;
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(placeIndicators, 120); });
   window.addEventListener('online', refreshOffline);
   window.addEventListener('offline', refreshOffline);
   window.addEventListener('hashchange', route);

@@ -10,6 +10,8 @@ const SHELL_URLS = [
   '/app/',
   '/app/index.html',
   '/app/app.css',
+  '/app/tokens.css',
+  '/app/theme-init.js',
   '/app/app.js',
   '/app/core.js',
   '/app/screens-money.js',
@@ -80,6 +82,7 @@ self.addEventListener('fetch', (event) => {
   // used as soon as the device is online. The cached copy is used only when offline.
   var path = url.pathname;
   var isCode = path === "/app/" || path === "/app/index.html" || path === "/app/app.js" ||
+               path === "/app/tokens.css" || path === "/app/theme-init.js" ||
                path === "/app/core.js" || path === "/app/screens-money.js" || path === "/app/screens-social.js" || path === "/app/screens-account.js" ||
                path === "/app/app.css" || path === "/app/offline.html" || path === "/app/manifest.webmanifest";
   if (isCode) {

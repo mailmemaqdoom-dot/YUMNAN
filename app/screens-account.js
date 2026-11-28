@@ -106,6 +106,7 @@
     return '<div class="screen-head"><p class="eyebrow">You</p><h1 class="display">Settings</h1></div>' +
       '<section class="card"><h2 class="h-card-title">Profile</h2><div class="list-item static pl0"><span class="avatar" aria-hidden="true">' + E(me.name.charAt(0)) + '</span><div class="list-main"><div class="list-title">' + E(me.name) + '</div><div class="list-sub">@' + E(me.username) + ' · ' + E(me.role) + '</div></div></div>' +
         '<p class="small muted mt8">Your username is how your household and Circle see you. It isn’t a password.</p></section>' +
+      '<section class="card mt14" aria-labelledby="h-appearance"><h2 class="h-card-title" id="h-appearance">Appearance</h2><p class="small muted mb10">Light, Dark or System. System follows your device. Your choice is remembered on this device.</p>' + Y.themeOptions(document.documentElement.getAttribute('data-theme') || 'system', 'settings') + '</section>' +
       '<section class="card mt14"><h2 class="h-card-title">Household</h2><p class="small">' + E(h.name) + ' · ' + E(h.identifier) + '</p><p class="small muted">' + E(Y.countryName(h.country)) + ' · currency ' + E(h.currency) + '. Country and currency can differ, and the currency sets how amounts show.</p></section>' +
       '<section class="card mt14"><h2 class="h-card-title">Viewing as</h2><p class="small muted">Switching the member in the demo bar changes what this device shows. It is not a sign-in.</p></section>' +
       '<section class="card mt14"><h2 class="h-card-title">Install YUMNAN</h2>' + install + '</section>' +
@@ -114,6 +115,13 @@
       '<section class="card mt14"><h2 class="h-card-title">Privacy and legal</h2><p class="row-wrap"><a href="#/privacy">Privacy notice</a> · <a href="#/terms">Terms</a></p></section>' +
       '<section class="card mt14"><h2 class="h-card-title">Leave the demo</h2><p class="small muted">Leaving clears the sample household from this page.</p>' +
         '<div class="row-wrap mt12"><button class="btn btn-primary btn-small" type="button" data-action="exit-demo">Exit demo and go to the website</button><button class="btn btn-secondary btn-small" type="button" data-action="clear-device">Clear YUMNAN data on this device</button></div></section>';
+  };
+
+  /* ---------- exchange (planned) ---------- */
+  S.exchange = function () {
+    return '<div class="screen-head"><p class="eyebrow">More</p><h1 class="display">Exchange</h1><p>Planned for a later phase.</p></div>' +
+      '<section class="card"><h2 class="h-card-title">Coming later</h2><p class="small muted">Exchange is where money moves between currencies inside your household, for households that use more than one. It isn’t available yet, and nothing here converts or moves money.</p>' +
+      '<p class="small muted mt10">Your primary currency is set during household setup and works without it.</p></section>';
   };
 
   /* ---------- public preview screens ---------- */
