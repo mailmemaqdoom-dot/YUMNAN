@@ -52,24 +52,8 @@
       '<div class="field"><label for="login-password">Password</label><div class="input-wrap"><input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required><button type="button" class="toggle-visibility" data-toggle="login-password" aria-pressed="false">Show</button></div></div>' +
       '<p class="row-wrap jc-between"><a href="#/forgot">Forgot password?</a></p>' +
       '<div id="form-message" aria-live="polite"></div><button class="btn btn-primary btn-block" type="submit">Sign in</button></form>' +
-      '<p class="muted mt18">New to YUMNAN? <a href="#/register">Create an account</a></p>' +
+      '<p class="muted mt18">New to YUMNAN? <a href="#/start">Create an account</a></p>' +
       '<div class="demo-band"><h3>Want to see the app first?</h3><p class="small">Explore a fictional household. Nothing you do is saved to an account.</p><p class="mt10"><a class="btn btn-secondary btn-small" href="#/demo">Explore the YUMNAN demo</a></p></div>';
-  };
-
-  S.register = function () {
-    return '<h1 class="display">Create your household</h1><p class="lede">This preview shows how sign-up will work. Accounts open in a later phase, so nothing is created here.</p>' +
-      '<form id="form-register" novalidate>' +
-      '<div class="field"><label for="reg-name">Your full name</label><input class="input" id="reg-name" name="name" type="text" autocomplete="name" required maxlength="60"></div>' +
-      '<div class="field"><label for="reg-email">Email address</label><input class="input" id="reg-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" required></div>' +
-      '<div class="field"><label for="reg-handle">Your username</label><input class="input" id="reg-handle" name="handle" type="text" autocomplete="off" autocapitalize="none" required maxlength="24" aria-describedby="reg-handle-hint"><span class="hint" id="reg-handle-hint">3 to 24 letters, numbers or underscores. Each member has their own, so it doesn’t need to match anyone else’s.</span></div>' +
-      '<div class="field"><label for="reg-household">Household name</label><input class="input" id="reg-household" name="household" type="text" maxlength="40" required aria-describedby="reg-household-hint"><span class="hint" id="reg-household-hint">For example: Maple Court household. Your household identifier is made from it.</span></div>' +
-      Y.comboHtml('reg-country', 'Country', 'country', 'IN', 'Choose where your household is based. You can pick a currency separately.') +
-      Y.comboHtml('reg-currency', 'Primary currency', 'currency', 'INR', 'Amounts will show in this currency. More currencies can be used later.') +
-      '<div class="field"><label for="reg-password">Password</label><div class="input-wrap"><input class="input" id="reg-password" name="password" type="password" autocomplete="new-password" minlength="12" required aria-describedby="reg-password-hint"><button type="button" class="toggle-visibility" data-toggle="reg-password" aria-pressed="false">Show</button></div><span class="hint" id="reg-password-hint">At least 12 characters.</span></div>' +
-      '<div class="field"><label for="reg-confirm">Confirm password</label><div class="input-wrap"><input class="input" id="reg-confirm" name="confirm" type="password" autocomplete="new-password" minlength="12" required><button type="button" class="toggle-visibility" data-toggle="reg-confirm" aria-pressed="false">Show</button></div></div>' +
-      '<div class="checkbox"><input id="reg-terms" name="terms" type="checkbox" required><div><label for="reg-terms">I agree to the <a href="#/terms">Terms</a> and have read the <a href="#/privacy">Privacy notice</a>.</label></div></div>' +
-      '<div id="form-message" aria-live="polite"></div><button class="btn btn-primary btn-block" type="submit">Preview household setup</button></form>' +
-      '<p class="muted mt18">Already have an account? <a href="#/login">Sign in</a></p>';
   };
 
   S.forgot = function () {

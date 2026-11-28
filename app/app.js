@@ -5,7 +5,7 @@
   'use strict';
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
-  var PUBLIC = ['login', 'register', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
+  var PUBLIC = ['login', 'start', 'start-household', 'start-owner', 'start-ready', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
   var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile'];
   var NAV_OF = { moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-post': 'circle', 'circle-edit': 'circle', 'circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
@@ -64,7 +64,7 @@
   var offlineNow = false;
   function refreshOffline() {
     if (!navigator.onLine) { offlineNow = true; setBanner('warning', 'You’re offline. Nothing is cached here, so household information won’t show until you reconnect.'); }
-    else if (offlineNow) { offlineNow = false; setBanner(null); }
+    else if (offlineNow) { offlineNow = false; setBanner('info', 'Back online. Demonstration data on this device is unchanged.'); }
   }
 
   function applyMotion(root) {
@@ -203,6 +203,7 @@
     q.split('&').forEach(function (pair) { if (!pair) return; var kv = pair.split('='); params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || ''); });
     var a = path[0] || 'home', b = path[1] || null, c = path[2] || null, d = path[3] || null;
     if (a === 'demo' || a === 'demo-start') return { name: 'demo-start', params: params };
+    if (a === 'start' || a === 'register') return { name: b === 'household' ? 'start-household' : b === 'owner' ? 'start-owner' : b === 'ready' ? 'start-ready' : 'start', params: params };
     if (a === 'money' && b === 'new') return { name: 'money-new', params: params };
     if (a === 'moments' && b === 'badges') return { name: 'badges', params: params };
     if (a === 'moments' && b === 'badge' && c) return { name: 'badge', id: c, params: params };
@@ -280,7 +281,7 @@
   function render(r) {
     var root = document.getElementById('app');
     if (PUBLIC.indexOf(r.name) >= 0) {
-      var pub = { login: S.login, register: S.register, forgot: S.forgot, 'forgot-sent': S.forgotSent, reset: S.reset, privacy: S.privacy, terms: S.terms }[r.name];
+      var pub = { login: S.login, start: S.start, 'start-household': S.startHousehold, 'start-owner': S.startOwner, 'start-ready': S.startReady, forgot: S.forgot, 'forgot-sent': S.forgotSent, reset: S.reset, privacy: S.privacy, terms: S.terms }[r.name];
       root.innerHTML = publicLayout(pub());
     } else {
       var key = NAV_OF[r.name] || 'home', body;
@@ -510,6 +511,7 @@
     var id = el.getAttribute('data-id'), d = state.data, c = d && d.circle;
     switch (name) {
       case 'dismiss': setBanner(null); return;
+      case 'start-demo': return enterDemo();
       case 'unlock-dismiss': state.newUnlocks = []; return route();
       case 'toggle-circle': { Y.toggleCircle(el.getAttribute('data-group'), el.getAttribute('data-key')); return route(); }
       case 'mute': { var mc = d.circle; if (mc.muted.indexOf(id) < 0) mc.muted.push(id); showToast('Posts from them are hidden from your feed. You can change this in Circle privacy.'); return route(); }
@@ -690,22 +692,8 @@
       if (!ok) return message(form, 'error', 'Please check the highlighted fields.');
       return message(form, 'info', 'Sign-in isn’t available in this preview. Nothing was sent. Explore the demo to see the app.');
     }
-    if (id === 'form-register') {
-      var r = { name: form.querySelector('#reg-name').value.trim(), email: form.email.value.trim(), handle: form.handle.value.trim().toLowerCase(), household: form.household.value.trim(), country: document.getElementById('reg-country-value').value, currency: document.getElementById('reg-currency-value').value, p1: form.password.value, p2: form.confirm.value };
-      var good = true;
-      if (!r.name) { setError(form, 'reg-name', 'Enter your full name.'); good = false; }
-      if (!emailOk(r.email)) { setError(form, 'reg-email', 'Enter a valid email address.'); good = false; }
-      if (!/^[a-z0-9_]{3,24}$/.test(r.handle)) { setError(form, 'reg-handle', 'Use 3 to 24 letters, numbers or underscores.'); good = false; }
-      if (r.household.length < 2) { setError(form, 'reg-household', 'Enter a household name.'); good = false; }
-      if (!r.country) { setError(form, 'reg-country', 'Choose a country from the list.'); good = false; }
-      if (!r.currency) { setError(form, 'reg-currency', 'Choose a currency from the list.'); good = false; }
-      if (r.p1.length < 12) { setError(form, 'reg-password', 'Use at least 12 characters.'); good = false; }
-      if (r.p2 !== r.p1) { setError(form, 'reg-confirm', 'The passwords don’t match.'); good = false; }
-      if (!form.terms.checked) { setError(form, 'reg-terms', 'Please accept the terms to continue.'); good = false; }
-      clearPasswords(form);
-      if (!good) return message(form, 'error', 'Please check the highlighted fields.');
-      return message(form, 'info', 'Preview only. Nothing was created or saved. Accounts, sign-in and household setup open in a later phase.');
-    }
+    if (id === 'form-start-household') return Y.submitStartHousehold(form, message, setError);
+    if (id === 'form-start-owner') return Y.submitStartOwner(form, message, setError);
     if (id === 'form-forgot') {
       if (!emailOk(form.email.value.trim())) { setError(form, 'forgot-email', 'Enter a valid email address.'); return message(form, 'error', 'Please check the highlighted field.'); }
       return go('#/forgot-sent');
