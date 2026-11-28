@@ -47,9 +47,18 @@
     if (bad) return message(form, 'error', Y.COPY.invalid);
     var dir = type === 'out' ? 'out' : type === 'adjust' ? form.direction.value : 'in';
     var categoryId = type === 'adjust' ? 'cat-other' : form.category.value;
+    // Spending plans: one decision. Record it, send it for the Owner's approval, or stop it. Nothing is written until then.
+    var plan = type === 'out' ? Y.planPlanFor(Y.me().id) : null;
+    var gate = plan ? Y.planGate(plan, { amountMinor: amount, currency: acc.currency, categoryId: form.category.value, date: date }) : { action: 'record', planId: null, reasons: [] };
+    if (gate.action === 'block') return message(form, 'error', gate.reasons.map(Y.planReasonText).join(' '));
+    if (gate.action === 'request') {
+      Y.planRequestNew(plan, { amountMinor: amount, currency: acc.currency, accountId: acc.id, categoryId: form.category.value, date: date, reason: desc }, gate);
+      Y.flash('Sent to the Owner for approval. Nothing is recorded until they approve it.');
+      return Y.go('#/my-plan');
+    }
     d.transactions.push({
       id: Y.uid('t'), date: date, time: time, accountId: acc.id, currency: acc.currency, direction: dir, amount: amount,
-      categoryId: categoryId, note: desc, description: desc, notes: notes, memberId: Y.me().id, kind: KIND[type],
+      categoryId: categoryId, note: desc, description: desc, notes: notes, memberId: Y.me().id, kind: KIND[type], planId: gate.planId || null,
       payment: form.payment ? form.payment.value : 'Bank transfer', attachment: !!(form.attach && form.attach.checked),
       rec: { source: acc.currency === Y.cur() ? 'Master currency, no conversion' : Y.RATE_PROVIDER, manual: false }
     });

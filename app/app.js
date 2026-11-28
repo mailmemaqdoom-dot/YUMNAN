@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'start', 'start-household', 'start-owner', 'start-ready', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings', 'household-new'];
-  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'household-new': 'household', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings', 'household-new', 'household-plans', 'household-plan-new', 'household-plan', 'household-plan-edit', 'my-plan'];
+  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'household-new': 'household', 'household-plans': 'household', 'household-plan-new': 'household', 'household-plan': 'household', 'household-plan-edit': 'household', 'my-plan': 'more', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -155,7 +155,7 @@
     if (key === 'budgets') f = { label: 'Create budget', soon: true };
     if (key === 'savings') f = Y.can('add_expense') ? { label: 'Add contribution', href: '#/money/new?type=transfer' } : null;
     if (key === 'circle' && location.hash.indexOf('#/circle/daily') !== 0) f = { label: 'Create post', href: '#/circle/new' };
-    if (key === 'household') f = Y.can('invite') ? { label: 'Invite member', href: '#/household' } : null;
+    if (key === 'household' && location.hash.indexOf('#/household/plans') !== 0 && location.hash.indexOf('#/households') !== 0) f = Y.can('invite') ? { label: 'Invite member', href: '#/household' } : null;
     if (!f) return '';
     var inner = '<span class="fab-icon" aria-hidden="true">+</span><span>' + E(f.label) + '</span>';
     return '<div class="fab-wrap" data-fab><' + (f.href ? 'a href="' + f.href + '"' : 'button type="button" aria-disabled="true" data-action="soon"') +
@@ -170,6 +170,8 @@
     if (s.kind === 'theme') {
       var cur = document.documentElement.getAttribute('data-theme') || 'system';
       body = '<h2 class="sheet-title" id="sheet-title">Appearance</h2><p class="small muted">Choose how YUMNAN looks on this device.</p><div class="mt14">' + themeOptions(cur, 'sheet') + '</div>';
+    } else if (s.kind === 'plan-reject') {
+      body = Y.planRejectSheet(s.id);
     } else if (s.kind === 'households') {
       body = Y.householdSheet();
     } else if (s.kind === 'perm-confirm') {
@@ -241,6 +243,13 @@
       return { name: 'circle-feed', params: params };
     }
     if (a === 'households' && b === 'new') return { name: 'household-new', params: params };
+    if (a === 'plan') return { name: 'my-plan', params: params };
+    if (a === 'household' && b === 'plans') {
+      if (c === 'new') return { name: 'household-plan-new', params: params };
+      if (c && d === 'edit') return { name: 'household-plan-edit', id: c, params: params };
+      if (c) return { name: 'household-plan', id: c, params: params };
+      return { name: 'household-plans', params: params };
+    }
     if (a === 'household' && b === 'permissions') return { name: 'household-permissions', params: params };
     if (a === 'household' && b === 'finance') return { name: 'household-finance', params: params };
     if (a === 'household' && b === 'members') return { name: 'household-members', params: params };
@@ -411,9 +420,14 @@
       case 'circle-daily-archive': return S.dailyArchive();
       case 'circle-daily-saved': return S.dailySaved();
       case 'circle-daily-settings': return S.dailySettings();
-      case 'household': return S.household();
+      case 'household': return S.household() + Y.plansHouseholdCard();
       case 'household-permissions': return S.householdPermissions(r.params);
       case 'household-new': return S.householdNew();
+      case 'household-plans': return S.householdPlans();
+      case 'household-plan-new': return S.householdPlanNew();
+      case 'household-plan': return S.householdPlanDetail(r.id);
+      case 'household-plan-edit': return S.householdPlanEdit(r.id);
+      case 'my-plan': return S.myPlan();
       case 'settings': return S.settings();
       case 'more': return S.more();
       case 'exchange': return S.exchange();
@@ -552,6 +566,23 @@
       case 'nav-toggle': { setNavExpanded(!isNavExpanded()); return; }
       case 'household-sheet': state.sheet = { kind: 'households' }; return route();
       case 'household-new': state.sheet = null; return go('#/households/new');
+      case 'plan-activate': { var pa = Y.planSetStatus(id, 'active'); Y.flash(pa.error || 'Plan started. The member can see it now.'); return route(); }
+      case 'plan-pause': { var pp = Y.planSetStatus(id, 'paused'); Y.flash(pp.error || 'Plan paused. New spending under it stops until you resume it.'); return route(); }
+      case 'plan-resume': { var pr2 = Y.planSetStatus(id, 'active'); Y.flash(pr2.error || 'Plan resumed.'); return route(); }
+      case 'plan-complete': state.sheet = { kind: 'confirm', title: 'Complete this plan?', text: 'Its history stays on record. Nothing more is allocated, and unused money is not carried forward. Spending already recorded stays exactly as it is.', action: 'plan-complete-do', id: id, label: 'Complete plan' }; return route();
+      case 'plan-complete-do': { var pc = Y.planSetStatus(id, 'completed'); state.sheet = null; Y.flash(pc.error || 'Plan completed. Its history is kept.'); return route(); }
+      case 'plan-discard': state.sheet = { kind: 'confirm', title: 'Discard this draft?', text: 'Nothing has started, so nothing is lost. Recorded spending is never affected.', action: 'plan-discard-do', id: id, label: 'Discard draft' }; return route();
+      case 'plan-discard-do': { var pd = Y.planDiscard(id); state.sheet = null; if (pd.error) { Y.flash(pd.error); return route(); } Y.flash('Draft discarded.'); return go('#/household/plans'); }
+      case 'request-approve': {
+        var rq = Y.find(d.planRequests, id); if (!rq) return;
+        var rqCat = Y.find(d.categories, rq.categoryId);
+        state.sheet = { kind: 'confirm', title: 'Record this expense?', text: 'This records one expense of ' + Y.moneyIn(rq.amountMinor, rq.currency) + ' in ' + (rqCat ? rqCat.name : 'this category') + ', dated ' + Y.dateLabel(rq.date) + '. It is recorded once and linked to this request.', action: 'request-approve-do', id: id, label: 'Approve and record' };
+        return route();
+      }
+      case 'request-approve-do': { var ra = Y.planDecide(id, 'approve', ''); state.sheet = null; if (ra.error) { setBanner('warning', ra.error); return route(); } Y.flash('Approved. One expense is recorded, and linked to this request.'); return route(); }
+      case 'request-reject': state.sheet = { kind: 'plan-reject', id: id }; return route();
+      case 'request-reject-do': { var noteEl = document.getElementById('reject-note'); var rj = Y.planDecide(id, 'reject', noteEl ? noteEl.value : ''); state.sheet = null; if (rj.error) { setBanner('warning', rj.error); return route(); } Y.flash('Not approved. Nothing was recorded.'); return route(); }
+      case 'request-cancel': { var cx = Y.planCancelRequest(id); Y.flash(cx.error || 'Request cancelled. Nothing was recorded.'); return route(); }
       case 'household-switch': {
         state.sheet = null;
         if (Y.switchHousehold(id)) { Y.flash('Now managing ' + Y.state.data.household.name + '.'); }
@@ -817,6 +848,8 @@
     if (id === 'form-circle-invite') return Y.submitCircleInvite(form, message, setError);
     if (id === 'form-daily-prefs') return Y.submitDailyPrefs(form, message);
     if (id === 'form-household-new') return Y.submitHouseholdNew(form, message, setError);
+    if (id === 'form-plan') return Y.submitPlan(form, message, setError, state.lastSubmitter ? state.lastSubmitter.getAttribute('data-intent') : null);
+    if (id === 'form-plan-request') return Y.submitPlanRequest(form, message);
     if (id === 'form-daily-note') return Y.submitDailyNote(form);
 
   }
@@ -847,6 +880,7 @@
   }
   var LIVE_FORMS = ['form-entry', 'form-account', 'form-convert', 'form-actual', 'form-master', 'form-goal-move'];
   function liveRefresh(el) {
+    if (el && el.form && el.form.id === 'form-plan' && state.data) { Y.planLiveUpdate(el.form); return; }
     if (el && el.form && el.form.id === 'form-household-new') {
       var rv = document.getElementById('hsw-review');
       if (rv) rv.innerHTML = Y.householdReviewHtml(householdValues(el.form));
