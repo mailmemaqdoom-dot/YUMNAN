@@ -304,19 +304,6 @@
   };
 
   /* Sharing sends only the YUMNAN message and a link to that day. Nothing personal is included. */
-  Y.dailyShare = function (id, key) {
-    var it = Y.dailyItem(id);
-    if (!it) return;
-    var link = location.href.split('#')[0] + '#/circle/daily' + (key ? '?d=' + key : '');
-    var text = it.headline + '\n\n' + it.message + '\n\n— YUMNAN Daily Hello';
-    if (navigator.share) {
-      navigator.share({ title: 'YUMNAN Daily Hello', text: text, url: link }).catch(function () { /* cancelled */ });
-      return;
-    }
-    var done = function () { Y.flash('Copied. The message and its link are on your clipboard.'); };
-    var fail = function () { Y.flash('Sharing isn’t available here. The link is ' + link); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link + '\n\n' + text).then(done, fail); else fail();
-  };
 
   /* Saving preferences: stores choices on this device. Scheduled delivery does not exist yet. */
   Y.submitDailyPrefs = function (form, message) {

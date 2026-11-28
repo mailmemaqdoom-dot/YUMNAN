@@ -48,6 +48,16 @@
     if (member.role === 'Admin') return !!Y.govOf().adminCan[key];
     return !!(cap.perm && member.perms && member.perms[cap.perm]);
   };
+  // The single answer to “may this person do this?”. Governance capabilities are checked by their own rules; their
+  // older per-action names map to them; everything else uses the member’s own permission settings.
+  var LEGACY_TO_GOV = { manage_budgets: 'manageBudgets', manage_settings: 'editSettings', manage_members: 'manageMembers' };
+  Y.allowed = function (key, m) {
+    m = m || Y.me();
+    var cap = LEGACY_TO_GOV[key] || key;
+    var isGov = (Y.GOV_CAPS || []).some(function (c) { return c.key === cap; });
+    if (isGov) return Y.hasCap(cap, m);
+    return m.role === 'Owner' || !!(m.perms && m.perms[key]);
+  };
   Y.canInvite = function (m) { return Y.hasCap('invite', m); };
   Y.canManageMembers = function (m) { return Y.hasCap('manageMembers', m); };
   Y.canEditSettings = function (m) { return Y.hasCap('editSettings', m); };

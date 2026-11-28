@@ -152,7 +152,7 @@
   function fabHtml(key) {
     var f = null;
     if (key === 'home' || key === 'money') f = Y.can('add_expense') ? { label: 'Add transaction', href: '#/money/new?type=out' } : null;
-    if (key === 'budgets') f = { label: 'Create budget', soon: true };
+    if (key === 'budgets') f = Y.can('manage_budgets') ? { label: 'Create budget', href: '#/budgets/new' } : null;
     if (key === 'savings') f = Y.can('add_expense') ? { label: 'Add contribution', href: '#/money/new?type=transfer' } : null;
     if (key === 'circle' && location.hash.indexOf('#/circle/daily') !== 0) f = { label: 'Create post', href: '#/circle/new' };
     if (key === 'household' && location.hash.indexOf('#/household/plans') !== 0 && location.hash.indexOf('#/households') !== 0) f = Y.canInvite() ? { label: 'Invite member', href: '#/household' } : null;
@@ -604,7 +604,9 @@
       case 'export-clear': state.exportReady = null; return route();
       case 'export-history-clear': Y.clearExportHistory(); Y.flash('The export record was cleared. Your data is unchanged.'); return route();
       case 'backup-create': {
-        var bk = Y.buildBackup(), text = JSON.stringify(bk, null, 2);
+        var bk = Y.buildBackup();
+        if (bk.error) { setBanner('warning', bk.error); return route(); }
+        var text = JSON.stringify(bk, null, 2);
         var entries = bk.households.reduce(function (n, h) { return n + h.data.transactions.length; }, 0);
         state.backupReady = { text: text, name: 'yumnan-backup-' + Y.isoToday() + '.json', summary: bk.households.length + ' households and ' + entries + ' entries, saved with today’s date and version ' + bk.backupVersion + '.' };
         return route();
@@ -657,7 +659,7 @@
         Y.flash('Request sent. Nothing changes until they accept.');
         return go('#/household/transfer');
       }
-      case 'transfer-accept-confirm': state.sheet = { kind: 'confirm', title: 'Accept ownership?', text: 'You become the Owner once the waiting period has passed. Until then, the current Owner stays in charge.', action: 'transfer-accept-do', id: '', label: 'Accept ownership' }; return route();
+      case 'transfer-accept-confirm': state.sheet = { kind: 'confirm', title: 'Accept ownership?', text: 'In this demonstration nobody else is notified: the member selected on this device accepts. You become the Owner once the waiting period has passed. Until then, the current Owner stays in charge.', action: 'transfer-accept-do', id: '', label: 'Accept ownership' }; return route();
       case 'transfer-accept-do': { var tac = Y.transferAccept(Y.me()); state.sheet = null; if (tac.error) setBanner('warning', tac.error); else Y.flash('Accepted. Ownership moves after the waiting period.'); return route(); }
       case 'transfer-decline-confirm': state.sheet = { kind: 'confirm', title: 'Decline ownership?', text: 'The current Owner stays as it is, and the request ends.', action: 'transfer-decline-do', id: '', label: 'Decline' }; return route();
       case 'transfer-decline-do': { var tdc = Y.transferDecline(Y.me()); state.sheet = null; if (tdc.error) setBanner('warning', tdc.error); else Y.flash('Declined. The Owner stays as it is.'); return route(); }

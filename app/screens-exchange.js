@@ -262,16 +262,6 @@
     var ref = Y.rate(Y.cur(), code, Y.isoToday());
     return Y.liveNote('Reporting moves to ' + code + '. Nothing recorded changes. Conversions use the reference rate for each transaction’s own date (' + (ref === null ? 'not available for this pair' : '1 ' + Y.cur() + ' = ' + fixed(ref, 4) + ' ' + code + ' today') + ').');
   };
-  Y.applyMaster = function (code) {
-    var d = Y.state.data, old = d.household.currency;
-    if (code === old || !Y.currencyMeta(code)) return false;
-    // Plans (budgets, goal targets) are held in the Master Currency, so they are re-expressed at today's rate.
-    d.budgets.forEach(function (b) { var v = Y.convert(b.amount, old, code, Y.isoToday()); if (v !== null) b.amount = v; });
-    d.goals.forEach(function (g) { if (g.target && g.currency === old) { var v = Y.convert(g.target, old, code, Y.isoToday()); if (v !== null) { g.target = v; g.currency = code; } } });
-    d.household.currency = code;
-    d.activity.unshift({ when: 'Just now', text: 'Owner changed the Master Currency to ' + code });
-    return true;
-  };
   S.householdFinance = function () {
     var owner = Y.isOwner(), cur = Y.cur(), meta = Y.currencyMeta(cur);
     var control = owner

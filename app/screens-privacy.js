@@ -57,6 +57,14 @@
   };
 
   /* ---------- export ---------- */
+  // Used when the format is CSV and the scope is the household: which table to export.
+  function csvTablesBlock() {
+    return '<section class="card mt14" aria-labelledby="ex-table-title"><h2 class="h-card-title" id="ex-table-title">CSV table (household records)</h2>' +
+      '<p class="small muted">Used only for CSV exports of this household. Each table is one spreadsheet.</p><div class="stack">' +
+      Y.HOUSEHOLD_CSV_TABLES.map(function (t, i) {
+        return '<div class="checkbox"><input id="ex-tbl-' + t.key + '" name="table" type="radio" value="' + t.key + '"' + (i === 0 ? ' checked' : '') + '><div><label for="ex-tbl-' + t.key + '">' + E(t.label) + '</label><div class="small muted">' + E(t.hint) + '</div></div></div>';
+      }).join('') + '</div></section>';
+  }
   S.privacyExport = function () {
     var isOwner = Y.isOwner(), ready = Y.state.exportReady;
     var rec = Y.activeRecord();
@@ -72,6 +80,7 @@
       '<p>Choose what to include and how. You only get what you’re allowed to see.</p></div>' + sub('export') + Y.demoLabel() +
       '<form id="form-export" novalidate><section class="card mt14"><h2 class="h-card-title">What to include</h2>' + hhLine + '<div class="stack mt10">' + scopes + '</div></section>' +
       '<section class="card mt14"><h2 class="h-card-title">Format</h2><div class="stack">' + formats + '</div></section>' +
+      (isOwner ? csvTablesBlock() : '') +
       '<div id="form-message" aria-live="polite" class="mt10"></div><div class="row-wrap mt14"><button class="btn btn-primary" type="submit">Create export</button></div></form>' + readyBlock +
       notice(Y.EXPORT_NOTICE);
   };
@@ -84,7 +93,15 @@
     var text, summary, name;
     if (scope === 'household') {
       var h = Y.exportHouseholdData(rec);
-      if (format === 'csv') { text = Y.transactionsCSV(rec.data); summary = h.transactions.length + ' entries, with currency codes and rates.'; }
+      if (h.error) return message(form, 'error', h.error);
+      if (format === 'csv') {
+        var tableKey = (form.querySelector('input[name="table"]:checked') || {}).value || 'entries';
+        var cs = Y.householdCSV(rec, tableKey);
+        if (cs.error) return message(form, 'error', cs.error);
+        text = cs.csv;
+        var label = Y.HOUSEHOLD_CSV_TABLES.filter(function (t) { return t.key === tableKey; })[0].label;
+        summary = label + ' table, as a spreadsheet, for ' + rec.data.household.name + '.';
+      }
       else { text = JSON.stringify(h, null, 2); summary = h.members.length + ' members, ' + h.accounts.length + ' accounts, ' + h.transactions.length + ' entries, ' + h.budgets.length + ' budgets, ' + h.goals.length + ' goals and ' + h.spendingPlans.length + ' plans.'; }
       name = Y.exportFileName('household', format, rec.data.household.identifier);
     } else {
@@ -133,10 +150,10 @@
       var obj = null;
       try { obj = JSON.parse(String(reader.result)); } catch (e) { obj = null; }
       var check = Y.validateBackup(obj);
-      if (!obj || !check.preview.length) {
+      if (!obj || !check.ok) {
         Y.state.restorePreview = null;
         Y.state.restoreFile = null;
-        if (msg) msg.textContent = (check.errors[0] || 'This file couldn’t be read as a YUMNAN backup.');
+        if (msg) msg.textContent = (check.errors.join(' ') || 'This file couldn’t be read as a YUMNAN backup.');
         return;
       }
       Y.state.restoreFile = obj;
@@ -247,7 +264,7 @@
     var extra = '<section class="card mt14" aria-labelledby="lv-data"><h2 class="h-card-title" id="lv-data">What stays with you, and with the household</h2><ul class="stack small">' +
       '<li>Your ' + E(s.entries) + ' entries stay with ' + E(s.household) + ', with their history. They are not deleted.</li>' +
       (s.plansEnding ? '<li>Your active Spending Plan is completed and kept on record.</li>' : '') +
-      '<li>Your Moments and Circle posts follow your Moments setting: ' + (Y.state.data.dataPrefs.momentsOnLeave === 'hide-on-leave' ? 'hidden from the feed' : 'kept with the household') + '.</li>' +
+      '<li>Your Moments and Circle posts: ' + (Y.state.data.dataPrefs.momentsOnLeave === 'hide-on-leave' ? 'your choice to hide them is saved, but this demonstration does not yet hide them when you leave. They remain visible.' : 'they stay with the household, where you shared them.') + '</li>' +
       '<li>Your personal details and preferences stay with your browser.</li>' +
       (s.otherHouseholds.length ? '<li>Your membership of ' + E(s.otherHouseholds.join(', ')) + ' is not affected.</li>' : '') + '</ul>' +
       '<div class="row-wrap mt10"><a class="btn btn-secondary btn-small" href="#/privacy-data/export">Export first</a></div></section>';

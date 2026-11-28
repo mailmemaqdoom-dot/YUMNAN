@@ -34,7 +34,6 @@
   };
   Y.dateOnly = function (iso) { return iso ? Y.dateLabel(iso) : '—'; };
   Y.roleChip = function (role) { return Y.chip(role, role === 'Owner' ? '' : 'neutral'); };
-  Y.inviteChip = function (st) { return '<span class="chip' + (INVITE_TONE[st] ? ' chip-' + INVITE_TONE[st] : '') + '">' + E(INVITE_LABEL[st] || st) + '</span>'; };
   Y.demoLabel = function () { return '<span class="demo-tag">Demonstration</span>'; };
 
   /* ---------- permission summaries ---------- */
@@ -453,7 +452,6 @@
     Y.flash(send ? 'Invitation sent in the demo. No email was sent.' : 'Draft saved. Nothing was sent.');
     return Y.go('#/household/invites');
   };
-  Y.addDays = function (iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
   Y.submitJoin = function (form, message, setError) {
     var id = form.getAttribute('data-id'), inv = Y.find(Y.state.data.invitations, id), d = Y.state.data;

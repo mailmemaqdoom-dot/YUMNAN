@@ -213,7 +213,7 @@
     var to = form.querySelector('#tr-to').value;
     var m = Y.find(Y.state.data.members, to);
     if (!m || !Y.activeMember(m)) return message(form, 'error', 'Choose a current member of this household.');
-    Y.state.sheet = { kind: 'confirm', title: 'Ask ' + m.name + ' to take over?', text: 'They must accept first. Nothing changes until then, and there is a waiting period after they accept.', action: 'transfer-request-do', id: m.id, label: 'Ask ' + m.name };
+    Y.state.sheet = { kind: 'confirm', title: 'Ask ' + m.name + ' to take over?', text: 'In this demonstration nobody is notified: they must be selected on this device and accept first. Nothing changes until then, and there is a waiting period after they accept.', action: 'transfer-request-do', id: m.id, label: 'Ask ' + m.name };
     return Y.route();
   };
 

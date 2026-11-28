@@ -180,7 +180,7 @@
     };
     d.transactions.push(r);
     t.reversedBy = r.id;
-    t.history = (t.history || []).concat([{ type: 'reversed', at: Y.isoToday(), effectiveDate: date, relatedId: r.id, reason: reason }]);
+    t.history = (t.history || []).concat([{ type: 'reversed', at: Y.isoToday(), effectiveDate: date, relatedId: r.id, reason: reason, by: Y.me().id, byName: Y.me().name }]);
     return { ok: true, original: t, reversal: r };
   };
 
@@ -205,17 +205,19 @@
     if (!Object.keys(changes).length) return { ok: true, changed: false, original: t };
     Object.keys(changes).forEach(function (k) { t[k] = next[k]; });
     if (changes.description) t.note = t.description;
-    t.history = (t.history || []).concat([{ type: 'corrected', at: Y.isoToday(), changes: changes, reason: (reason || '').trim().slice(0, 160) }]);
+    t.history = (t.history || []).concat([{ type: 'corrected', at: Y.isoToday(), changes: changes, reason: (reason || '').trim().slice(0, 160), by: Y.me().id, byName: Y.me().name }]);
     return { ok: true, changed: true, original: t };
   };
   // A readable summary of one history entry, for the activity list.
   Y.historyLines = function (h) {
+    var who = h.byName ? 'Changed by ' + h.byName + ' on ' + Y.dateLabel(h.at) : 'Changed on ' + Y.dateLabel(h.at) + ' (the member is not recorded for this older change)';
     if (h.type === 'corrected') {
       return Object.keys(h.changes).map(function (k) {
         var from = Y.historyValue(k, h.changes[k].from), to = Y.historyValue(k, h.changes[k].to);
         return Y.CORRECTABLE[k] + ': ' + from + ' → ' + to;
-      });
+      }).concat([who]);
     }
+    if (h.type === 'reversed') return [(h.byName ? 'Reversed by ' + h.byName : 'Reversed') + ' on ' + Y.dateLabel(h.at)];
     return [];
   };
   Y.historyValue = function (field, v) {
@@ -304,5 +306,17 @@
     d.goals.forEach(function (g) { if (g.masterHistory === undefined) g.masterHistory = []; });
     d.plans.forEach(function (p) { if (p.masterHistory === undefined) p.masterHistory = []; });
     return d;
+  };
+
+  /* ---------- duplicate check for manual entries: same account, day, amount, kind and description ---------- */
+  // Returns the entry this one would repeat, or null. Reversed or reversing entries never count as recorded.
+  Y.findPossibleDuplicate = function (v) {
+    var want = String(v.description || '').trim().toLowerCase();
+    var hit = Y.state.data.transactions.filter(function (t) {
+      return Y.isPosted(t) && !t.reversedBy && !t.reverses && t.kind !== 'reversal' &&
+        t.accountId === v.accountId && t.date === v.date && t.amount === v.amount && t.kind === v.kind &&
+        String(t.description || t.note || '').trim().toLowerCase() === want;
+    });
+    return hit[0] || null;
   };
 })();

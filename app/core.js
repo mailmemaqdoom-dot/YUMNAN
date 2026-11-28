@@ -18,8 +18,10 @@
   Y.find = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; };
   Y.uid = function (p) { return p + Math.random().toString(36).slice(2, 8); };
   Y.pad = function (n) { return (n < 10 ? '0' : '') + n; };
-  Y.todayUTC = function () { var n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate())); };
-  Y.isoToday = function () { return Y.todayUTC().toISOString().slice(0, 10); };
+  // The device’s calendar day. Every date the person sees or enters uses this one helper.
+  Y.clock = function () { return new Date(); };
+  Y.localDay = function (d) { var pad = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  Y.isoToday = function () { return Y.localDay(Y.clock()); };
   Y.monthPrefix = function () { return Y.isoToday().slice(0, 7); };
   Y.shiftMonth = function (prefix, k) {
     var y = +prefix.slice(0, 4), m = +prefix.slice(5, 7) - 1 - k;
@@ -31,13 +33,12 @@
   Y.dayIn = function (prefix, day) {
     var last = new Date(Date.UTC(+prefix.slice(0, 4), +prefix.slice(5, 7), 0)).getUTCDate();
     var d = Math.min(day, last);
-    if (prefix === Y.monthPrefix()) d = Math.min(d, Y.todayUTC().getUTCDate());
+    if (prefix === Y.monthPrefix()) d = Math.min(d, Y.clock().getDate());
     return prefix + '-' + Y.pad(d);
   };
   var DAY = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   var SHORT_M = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' });
   var LONG_M = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  Y.dateLabel = function (iso) { return DAY.format(new Date(iso + 'T00:00:00Z')); };
   Y.monthShort = function (prefix) { return SHORT_M.format(new Date(prefix + '-01T00:00:00Z')); };
   Y.monthName = function (prefix) { return LONG_M.format(new Date(prefix + '-01T00:00:00Z')); };
   Y.greeting = function () { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
@@ -45,47 +46,19 @@
   /* ---------- currency metadata (ISO 4217 from the platform; countries from a maintained map) ---------- */
   var CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VE VN YE ZM ZW';
   // Primary currency for each country (used as a suggestion only; currency stays independently selectable).
-  var CUR_OF_COUNTRY = { AU: 'AUD', CA: 'CAD', CH: 'CHF', CN: 'CNY', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', NL: 'EUR', IE: 'EUR', AT: 'EUR', BE: 'EUR', PT: 'EUR', FI: 'EUR', GR: 'EUR', SK: 'EUR', SI: 'EUR', LV: 'EUR', LT: 'EUR', EE: 'EUR', LU: 'EUR', MT: 'EUR', CY: 'EUR', HR: 'EUR', AE: 'AED', BD: 'BDT', BR: 'BRL', GB: 'GBP', GH: 'GHS', ID: 'IDR', IL: 'ILS', IN: 'INR', JO: 'JOD', JP: 'JPY', KE: 'KES', KR: 'KRW', KW: 'KWD', LK: 'LKR', MA: 'MAD', MX: 'MXN', MY: 'MYR', NG: 'NGN', NO: 'NOK', NP: 'NPR', NZ: 'NZD', OM: 'OMR', PH: 'PHP', PK: 'PKR', PL: 'PLN', QA: 'QAR', RW: 'RWF', SA: 'SAR', SE: 'SEK', SG: 'SGD', TH: 'THB', TR: 'TRY', TZ: 'TZS', UG: 'UGX', US: 'USD', ZA: 'ZAR', ZM: 'ZMW', BH: 'BHD', DK: 'DKK', EG: 'EGP', ET: 'ETB' };
-  Y.DEFAULT_CUR = CUR_OF_COUNTRY;
   function flag(code) { return String.fromCodePoint.apply(null, code.split('').map(function (c) { return 0x1F1E6 + c.charCodeAt(0) - 65; })); }
   var regionNames = null, currencyNames = null;
   try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); currencyNames = new Intl.DisplayNames(['en'], { type: 'currency' }); } catch (e) { /* codes only */ }
-  Y.countryName = function (code) { try { return regionNames.of(code); } catch (e) { return code; } };
-  Y.currencyName = function (code) { try { return currencyNames.of(code); } catch (e) { return code; } };
   var FMT = {};
-  Y.fmt = function (code) {
-    if (!FMT[code]) {
-      try { FMT[code] = new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en', { style: 'currency', currency: code }); }
-      catch (e) { FMT[code] = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD' }); }
-    }
-    return FMT[code];
-  };
   // Decimal places come from the currency itself (JPY 0, most 2, KWD/BHD/OMR/JOD 3).
   Y.digitsOf = function (code) { return Y.fmt(code).resolvedOptions().maximumFractionDigits; };
   Y.symbolOf = function (code) {
     try { return new Intl.NumberFormat('en', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(1).filter(function (p) { return p.type === 'currency'; })[0].value; }
     catch (e) { return code; }
   };
-  Y.countriesFor = function (code) {
-    return Object.keys(CUR_OF_COUNTRY).filter(function (c) { return CUR_OF_COUNTRY[c] === code; }).map(function (c) { return { code: c, name: Y.countryName(c), flag: flag(c) }; });
-  };
   Y.currencyMeta = function (code) {
     var c = Y.countriesFor(code);
     return { code: code, name: Y.currencyName(code), symbol: Y.symbolOf(code), digits: Y.digitsOf(code), countries: c, flag: c.length ? c[0].flag : '' };
-  };
-  Y.countryList = CODES.split(' ').map(function (c) {
-    var n = Y.countryName(c);
-    return { value: c, label: flag(c) + ' ' + n, search: (n + ' ' + c).toLowerCase() };
-  }).sort(function (a, b) { return a.label.localeCompare(b.label); });
-  var codes = (typeof Intl.supportedValuesOf === 'function') ? Intl.supportedValuesOf('currency') : ['INR', 'KES', 'ZMW', 'AED', 'SAR', 'GBP', 'USD', 'EUR'];
-  Y.currencyList = codes.map(function (c) {
-    var m = Y.currencyMeta(c), where = m.countries.length ? m.countries.map(function (x) { return x.name; }).join(', ') : '';
-    return { value: c, label: m.flag + ' ' + c + ' · ' + m.name + ' (' + m.symbol + ')', sub: where, search: (c + ' ' + m.name + ' ' + m.symbol + ' ' + where).toLowerCase() };
-  });
-  Y.comboLabel = function (kind, value) {
-    if (kind === 'country') { var c = Y.countryList.filter(function (x) { return x.value === value; })[0]; return c ? c.label : ''; }
-    var k = Y.currencyList.filter(function (x) { return x.value === value; })[0];
-    return k ? k.value + ' · ' + k.label.split(' · ')[1] : '';
   };
 
   /* ---------- money: integer minor units in the currency that owns the amount ---------- */
@@ -140,10 +113,6 @@
     var t = Y.state.refreshedAt || Y.nowLabel();
     return t;
   };
-  Y.nowLabel = function () {
-    var d = new Date();
-    return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  };
 
   /* ---------- permissions ---------- */
   Y.PERM_GROUPS = [
@@ -196,59 +165,18 @@
     Member: 'Records their own income and expenses. Sees only what the Owner allows.',
     Viewer: 'Read-only access to what is specifically shared. Changes nothing.'
   };
-  Y.me = function () { return Y.find(Y.state.data.members, Y.state.viewAs) || Y.state.data.members[0]; };
-  Y.can = function (key) { var m = Y.me(); return m.role === 'Owner' || !!m.perms[key]; };
+  Y.can = function (key) { return Y.allowed(key, Y.me()); };
   Y.isOwner = function () { return Y.me().role === 'Owner'; };
-  Y.visibleTx = function () {
-    var all = Y.state.data.transactions;
-    return Y.can('view_tx') ? all : all.filter(function (t) { return t.memberId === Y.me().id; });
-  };
   Y.canEditTx = function (t) { return t.memberId === Y.me().id ? Y.can('edit_own') : Y.can('edit_others'); };
 
   /* ---------- values: originals always, master equivalents on demand ---------- */
   // Master-currency value of a transaction, using the reference rate of the transaction's own date.
-  Y.txMaster = function (t) {
-    var v = Y.convert(t.amount, t.currency, Y.cur(), t.date);
-    return v === null ? 0 : v;
-  };
-  Y.accountBalance = function (id) { // in the account's own currency
-    var d = Y.state.data, acc = Y.find(d.accounts, id), bal = acc.opening;
-    d.transactions.forEach(function (t) { if (t.accountId === id) bal += t.direction === 'in' ? t.amount : -t.amount; });
-    d.transfers.forEach(function (x) {
-      if (x.to.type === 'account' && x.to.id === id) bal += x.recvAmount;
-      if (x.from.type === 'account' && x.from.id === id) bal -= x.sentAmount;
-    });
-    return bal;
-  };
   Y.accountMaster = function (acc) {
     var v = Y.convert(Y.accountBalance(acc.id), acc.currency, Y.cur(), Y.isoToday());
     return v === null ? 0 : v;
   };
   // Goal money is held in the Master Currency. Each contribution is converted at its own date's reference rate,
   // so changing the Master Currency keeps goal progress consistent without rewriting any transfer.
-  Y.goalProgress = function (id) {
-    var p = 0, master = Y.cur();
-    Y.state.data.transfers.forEach(function (x) {
-      if (x.to.type === 'goal' && x.to.id === id) { var a = Y.convert(x.recvAmount, x.recvCur, master, x.date); if (a !== null) p += a; }
-      if (x.from.type === 'goal' && x.from.id === id) { var b = Y.convert(x.sentAmount, x.sentCur, master, x.date); if (b !== null) p -= b; }
-    });
-    return p;
-  };
-  Y.monthTotals = function (list) {
-    var inT = 0, outT = 0, prefix = Y.monthPrefix();
-    list.forEach(function (t) {
-      if (t.date.slice(0, 7) !== prefix) return;
-      if (t.direction === 'in') inT += Y.txMaster(t); else outT += Y.txMaster(t);
-    });
-    return { income: inT, expense: outT };
-  };
-  Y.categorySpent = function (categoryId) {
-    var s = 0, prefix = Y.monthPrefix();
-    Y.state.data.transactions.forEach(function (t) {
-      if (t.direction === 'out' && t.categoryId === categoryId && t.date.slice(0, 7) === prefix) s += Y.txMaster(t);
-    });
-    return s;
-  };
   Y.totals = function () {
     var available = 0, goals = 0, unconverted = 0;
     Y.state.data.accounts.forEach(function (a) { available += Y.accountMaster(a); });
@@ -273,16 +201,6 @@
     rows.push({ label: Y.monthName(cp), short: Y.monthShort(cp), income: m.income, expense: m.expense, total: Y.totals().household });
     return rows;
   };
-  Y.budgetSummary = function () {
-    var budgeted = 0, spent = 0;
-    Y.state.data.budgets.forEach(function (b) { budgeted += b.amount; spent += Y.categorySpent(b.categoryId); });
-    return { budgeted: budgeted, spent: spent, pct: budgeted ? Math.round(spent * 100 / budgeted) : 0 };
-  };
-  Y.savingsSummary = function () {
-    var target = 0, saved = 0;
-    Y.state.data.goals.forEach(function (g) { if (g.target) { target += g.target; saved += Y.goalProgress(g.id); } });
-    return { target: target, saved: saved, pct: target ? Math.min(100, Math.round(saved * 100 / target)) : 0 };
-  };
   Y.ownEntriesThisMonth = function () {
     var p = Y.monthPrefix();
     return Y.state.data.transactions.filter(function (t) { return t.memberId === Y.me().id && t.date.slice(0, 7) === p; });
@@ -304,43 +222,16 @@
   Y.REACTIONS = [{ key: 'love', label: 'Love' }, { key: 'well', label: 'Well done' }, { key: 'inspired', label: 'Inspired' }];
   Y.REPORT_REASONS = ['Spam', 'Harassment', 'Shares personal financial details', 'Something else'];
   // Catches amounts (a currency sign or code next to a number, or a number before a currency word) and money-detail words.
-  Y.FINANCIAL_PATTERN = /((₹|\$|£|€|KES|INR|USD|GBP|EUR|ZMW|AED|SAR)\s?\d|\d[\d,.]*\s?(rupees?|shillings?|dollars?|pounds?|euros?)|salary|payslip|bank balance|account balance|\bloan\b|\bdebt\b|\binvoice\b)/i;
+  Y.FINANCIAL_PATTERN = /((₹|\$|£|€|KES|INR|USD|GBP|EUR|ZMW|AED|SAR)\s?\d|\d[\d,.]*\s?(KES|INR|USD|GBP|EUR|ZMW|AED|SAR|rupees?|shillings?|dollars?|pounds?|euros?)\b|salary|payslip|bank balance|account balance|\bloan\b|\bdebt\b|\binvoice\b)/i;
 
   /* ---------- achievements and points ---------- */
-  Y.achievements = function () {
-    var d = Y.state.data, p = Y.monthPrefix();
-    var outs = d.transactions.filter(function (t) { return t.direction === 'out'; });
-    var thisMonth = d.transactions.filter(function (t) { return t.date.slice(0, 7) === p; });
-    var days = {}, who = {};
-    thisMonth.forEach(function (t) { if (t.direction === 'out') days[t.date] = 1; who[t.memberId] = 1; });
-    var best = 0;
-    d.goals.forEach(function (g) { if (g.target) best = Math.max(best, Math.round(Y.goalProgress(g.id) * 100 / g.target)); });
-    return [
-      { id: 'first-step', name: 'First Entry', desc: 'Record your first expense.', points: 10, cur: Math.min(1, outs.length), target: 1 },
-      { id: 'getting-started', name: 'First Steps', desc: 'Complete your first month of tracking.', points: 25, cur: Math.min(1, d.history.length), target: 1 },
-      { id: 'dream-builder', name: 'Dream Builder', desc: 'Create a savings goal.', points: 15, cur: Math.min(1, d.goals.length), target: 1 },
-      { id: 'progress-maker', name: 'Progress Maker', desc: 'Reach a quarter of a savings goal.', points: 20, cur: Math.min(25, best), target: 25, unit: '%' },
-      { id: 'money-mindful', name: 'Money Mindful', desc: 'Review this month’s budgets together.', points: 15, cur: d.reviewed ? 1 : 0, target: 1 },
-      { id: 'staying-on-track', name: 'Staying on Track', desc: 'Record spending on four different days in one month.', points: 20, cur: Math.min(4, Object.keys(days).length), target: 4 },
-      { id: 'household-hero', name: 'Household Hero', desc: 'Have at least two members record entries in the same month.', points: 20, cur: Math.min(2, Object.keys(who).length), target: 2 }
-    ];
-  };
-  Y.LEVELS = [[0, 'Getting started'], [60, 'Building habits'], [120, 'Steady and organised'], [200, 'Household confident']];
-  Y.pointsInfo = function () {
-    var earned = 0;
-    Y.achievements().forEach(function (a) { if (a.cur >= a.target) earned += a.points; });
-    var activity = Y.ownEntriesThisMonth().length * 2;
-    var total = earned + activity, level = Y.LEVELS[0], next = null;
-    Y.LEVELS.forEach(function (l, i) { if (total >= l[0]) { level = l; next = Y.LEVELS[i + 1] || null; } });
-    return { earned: earned, activity: activity, total: total, level: level[1], next: next, nextAt: next ? next[0] : null };
-  };
 
   /* ---------- seed: fictional household, multi-currency (in memory only) ---------- */
   function member(id, name, username, role, overrides, meta) {
     meta = meta || {};
     return { id: id, name: name, username: username, role: role, joined: meta.joined || '2026-01-14', avatar: meta.avatar || 'av-olive', perms: Object.assign({}, Y.ROLE_DEFAULTS[role], overrides || {}) };
   }
-  Y.seedDemo = function () {
+  Y.seedDemoBase = function () {
     var cp = Y.monthPrefix(), dd = Y.dayIn;
     return {
       household: { name: 'The Maple Court household', identifier: 'MAPLE', country: 'IN', currency: 'INR', tz: 'Asia/Kolkata', created: '2026-01-14', avatar: 'av-clay' },

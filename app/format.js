@@ -51,7 +51,6 @@
     }
     return fmtCache[key];
   };
-  Y.symbolOf = function (code) { return narrowSymbol(code); };
 
   // Plain numbers (rates, counts, percentages) with fixed decimals, in the household’s locale.
   var numCache = {};

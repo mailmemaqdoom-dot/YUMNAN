@@ -67,19 +67,6 @@
   }
   Y.planCovers = covered;
   // Spending in the period. Covered categories count against the allocation; other categories are shown separately.
-  Y.planUsageIn = function (plan, from, to) {
-    var terms = Y.planTermsAt(plan, from), out = { spent: 0, byCategory: {}, outside: 0, count: 0 };
-    Y.state.data.transactions.forEach(function (t) {
-      if (t.memberId !== plan.memberId || t.date < from || t.date > to) return;
-      if (t.kind !== 'expense' && t.kind !== 'refund') return;
-      var v = Y.txMaster(t) * (t.kind === 'refund' ? -1 : 1);
-      if (!covered(t.categoryId, terms)) { out.outside += v; return; }
-      out.spent += v;
-      out.byCategory[t.categoryId] = (out.byCategory[t.categoryId] || 0) + v;
-      out.count++;
-    });
-    return out;
-  };
 
   /* ---------- the ledger: periods, carry-forward and what remains, computed in one pass ---------- */
   Y.planLedger = function (plan, today) {

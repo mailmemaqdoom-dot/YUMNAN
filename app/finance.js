@@ -89,24 +89,10 @@
     if (!d.dash) d.dash = null;
     return d;
   };
-  var baseSeed = Y.seedDemo;
+  var baseSeed = Y.seedDemoBase;
   Y.seedDemo = function () { return Y.migrate(baseSeed()); };
 
   /* ---------- persistence on this device (per-viewer convenience, never an account) ---------- */
-  Y.persist = function () {
-    if (!Y.state.demo || !Y.state.data) return;
-    try { localStorage.setItem(STORE, JSON.stringify({ v: 1, data: Y.state.data, viewAs: Y.state.viewAs })); } catch (e) { /* storage unavailable: the demo still works */ }
-  };
-  Y.restore = function () {
-    try {
-      var raw = localStorage.getItem(STORE);
-      if (!raw) return null;
-      var o = JSON.parse(raw);
-      if (o && o.v === 1 && o.data && o.data.household && o.data.transactions) return { data: Y.migrate(o.data), viewAs: o.viewAs || 'm1' };
-    } catch (e) { /* unreadable: start fresh */ }
-    return null;
-  };
-  Y.resetDemo = function () { try { localStorage.removeItem(STORE); } catch (e) { /* nothing stored */ } };
 
   /* ---------- periods ---------- */
   Y.dash = function () {
@@ -124,34 +110,6 @@
   Y.inRange = function (t, r) { return t.date >= r.from && t.date <= r.to; };
 
   /* ---------- flows: the single place income and expense are counted ---------- */
-  Y.flows = function (list, r) {
-    var inc = 0, gross = 0, refunds = 0, adj = 0, count = 0;
-    list.forEach(function (t) {
-      if (!Y.inRange(t, r)) return;
-      count++;
-      var v = Y.txMaster(t);
-      if (t.kind === 'income') inc += v;
-      else if (t.kind === 'expense') gross += v;
-      else if (t.kind === 'refund') refunds += v;
-      else if (t.kind === 'adjustment') adj += t.direction === 'in' ? v : -v;
-    });
-    return { income: inc, expense: gross - refunds, gross: gross, refunds: refunds, adjustments: adj, net: inc - (gross - refunds), count: count };
-  };
-  Y.monthTotals = function (list) {
-    var f = Y.flows(list, monthRange(Y.monthPrefix()));
-    return { income: f.income, expense: f.expense };
-  };
-  Y.categorySpent = function (categoryId, r, memberId) {
-    r = r || monthRange(Y.monthPrefix());
-    var s = 0;
-    Y.state.data.transactions.forEach(function (t) {
-      if (t.categoryId !== categoryId || !Y.inRange(t, r)) return;
-      if (memberId && t.memberId !== memberId) return;
-      if (t.kind === 'expense') s += Y.txMaster(t);
-      else if (t.kind === 'refund') s -= Y.txMaster(t);
-    });
-    return Math.max(0, s);
-  };
   Y.isActiveAccount = function (a) { return a.status !== 'archived'; };
   Y.activeAccounts = function () { return Y.state.data.accounts.filter(Y.isActiveAccount); };
 
@@ -202,15 +160,6 @@
   };
 
   /* ---------- budgets (active ones drive health; paused and archived are kept for reference) ---------- */
-  Y.activeBudgets = function () { return Y.state.data.budgets.filter(function (b) { return b.status === 'active'; }); };
-  Y.budgetSummary = function () {
-    var budgeted = 0, spent = 0, available = 0;
-    Y.activeBudgets().forEach(function (b) {
-      var s = Y.categorySpent(b.categoryId, null, b.memberId || null);
-      budgeted += b.amount; spent += s; available += Math.max(0, b.amount - s);
-    });
-    return { budgeted: budgeted, spent: spent, available: available, pct: budgeted ? Math.round(spent * 100 / budgeted) : 0 };
-  };
   Y.budgetHealth = function (pct) {
     var note = Y.budgetWords(pct);
     if (pct > 100) return { key: 'over', label: 'Above plan this month', note: note };
@@ -236,5 +185,4 @@
 
   /* ---------- recent-activity helpers used by the dashboard ---------- */
   Y.addDays = function (iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-  Y.kindLabel = { income: 'Income', expense: 'Expense', refund: 'Refund', adjustment: 'Adjustment', transfer: 'Transfer' };
 })();

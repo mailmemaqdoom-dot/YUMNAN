@@ -46,6 +46,12 @@
     var amount = acc ? Y.parseAmountIn(form.amount.value, acc.currency) : null;
     if (amount === null) { setError(form, 'new-amount', 'Enter an amount greater than zero, in ' + (acc ? acc.currency : 'the account’s currency') + '.'); bad = true; }
     if (bad) return message(form, 'error', Y.COPY.invalid);
+    // A repeat of an entry already recorded is stopped until the person confirms it is a separate entry.
+    var dupe = Y.findPossibleDuplicate({ accountId: acc.id, date: date, amount: amount, kind: KIND[type], description: desc });
+    if (dupe && !(form.allowDuplicate && form.allowDuplicate.checked)) {
+      setError(form, 'new-dup-ok', 'This looks like an entry already recorded on ' + Y.dateLabel(dupe.date) + ' for the same amount, account and description. Change it, or tick “This is a separate entry” to record it anyway.');
+      return message(form, 'error', Y.COPY.invalid);
+    }
     var dir = type === 'out' ? 'out' : type === 'adjust' ? form.direction.value : 'in';
     var categoryId = type === 'adjust' ? 'cat-other' : form.category.value;
     // Spending plans: one decision. Record it, send it for the Owner's approval, or stop it. Nothing is written until then.
@@ -68,17 +74,6 @@
     return Y.go('#/money');
   };
 
-  Y.submitTxEdit = function (form, message) {
-    var t = Y.find(Y.state.data.transactions, form.getAttribute('data-id'));
-    if (!t || !Y.canEditTx(t)) return message(form, 'error', 'Your role can’t change this entry.');
-    var date = form.date.value;
-    if (!date || date > Y.isoToday()) return message(form, 'error', 'Choose today or an earlier date.');
-    t.description = form.description.value.trim().slice(0, 120); t.note = t.description;
-    t.categoryId = form.category.value; t.payment = form.payment.value;
-    t.date = date; t.time = form.time.value || t.time; t.notes = (form.notes.value || '').trim().slice(0, 300);
-    Y.flash('Entry updated on this device.');
-    return Y.go('#/transaction/' + t.id);
-  };
 
   // Accounts: create or edit. Archiving is a separate, confirmed action.
   Y.submitAccount = function (form, id, message, setError) {

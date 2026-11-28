@@ -68,6 +68,15 @@
     return { ok: true };
   };
 
+  /* ---------- who may see a household’s full records: its Owner, and nobody else ---------- */
+  // The viewer is the member selected for that household. Only an active Owner passes.
+  Y.ownerOfRecord = function (rec) {
+    if (!rec || !rec.data || !rec.data.members) return false;
+    var id = rec.id === Y.state.activeId ? Y.state.viewAs : rec.viewAs;
+    var m = Y.find(rec.data.members, id);
+    return !!m && m.role === 'Owner' && (!m.status || m.status === 'active');
+  };
+
   /* ---------- export: only what the person may see ---------- */
   function minorToText(minor, cur) {
     var digits = Y.digitsOf(cur);
@@ -95,6 +104,7 @@
   }
   // Household export: the full record for the Owner. Other roles never reach this function.
   Y.exportHouseholdData = function (householdRec) {
+    if (!Y.ownerOfRecord(householdRec)) return { error: 'Only the Owner can export this household’s full records.' };
     var d = householdRec.data, h = d.household;
     return {
       meta: Y.exportMeta('household', d),
@@ -166,6 +176,40 @@
     return Y.toCSV(['household', 'id', 'date', 'currency', 'amount', 'kind', 'description', 'status'], rows);
   };
 
+  /* ---------- household CSV tables: one spreadsheet-ready table per kind of record, Owner only ---------- */
+  Y.HOUSEHOLD_CSV_TABLES = [
+    { key: 'entries', label: 'Entries', hint: 'Every entry, with currency codes and the rate used.' },
+    { key: 'accounts', label: 'Accounts', hint: 'Each account with its currency and opening balance.' },
+    { key: 'budgets', label: 'Budgets', hint: 'Budgets, with their member and rollover setting.' },
+    { key: 'goals', label: 'Savings goals', hint: 'Goals with their target and status.' },
+    { key: 'plans', label: 'Spending Plans', hint: 'Each plan’s member, period, carry-forward and status.' },
+    { key: 'requests', label: 'Spending requests', hint: 'Requests with their status and decision.' }
+  ];
+  function tableName(d, list, id) { var x = Y.find(list, id); return x ? x.name : ''; }
+  function csvTable(d, key) {
+    var cur = d.household.currency;
+    if (key === 'accounts') return Y.toCSV(['id', 'name', 'type', 'currency', 'opening', 'status'], d.accounts.map(function (a) {
+      return { id: a.id, name: a.name, type: a.type, currency: a.currency, opening: minorToText(a.opening || 0, a.currency), status: a.status || 'active' }; }));
+    if (key === 'budgets') return Y.toCSV(['id', 'category', 'amount', 'currency', 'member', 'recurring', 'rollover', 'status', 'created'], d.budgets.map(function (b) {
+      return { id: b.id, category: tableName(d, d.categories, b.categoryId), amount: minorToText(b.amount, cur), currency: cur,
+        member: b.memberId ? tableName(d, d.members, b.memberId) : 'Household', recurring: !!b.recurring, rollover: !!b.rollover, status: b.status, created: b.createdAt || '' }; }));
+    if (key === 'goals') return Y.toCSV(['id', 'name', 'target', 'currency', 'status', 'target_date'], d.goals.map(function (g) {
+      return { id: g.id, name: g.name, target: minorToText(g.target || 0, g.currency), currency: g.currency, status: g.status, target_date: g.targetDate || '' }; }));
+    if (key === 'plans') return Y.toCSV(['id', 'member', 'status', 'period', 'start', 'end', 'carry_forward'], d.plans.map(function (p) {
+      return { id: p.id, member: tableName(d, d.members, p.memberId), status: p.status, period: p.periodType, start: p.start, end: p.end || '', carry_forward: !!p.carry }; }));
+    if (key === 'requests') return Y.toCSV(['id', 'plan', 'member', 'status', 'amount', 'currency', 'category', 'date', 'reason', 'decided_on', 'decision_note'], d.planRequests.map(function (r) {
+      return { id: r.id, plan: r.planId, member: tableName(d, d.members, r.memberId), status: r.status, amount: minorToText(r.amountMinor, r.currency), currency: r.currency,
+        category: tableName(d, d.categories, r.categoryId), date: r.date, reason: r.reason || '', decided_on: r.decidedAt || '', decision_note: r.decisionNote || '' }; }));
+    return Y.transactionsCSV(d);
+  }
+  // The CSV for a household: only its Owner gets it. Any other caller is refused by this function.
+  Y.householdCSV = function (rec, key) {
+    if (!Y.ownerOfRecord(rec)) return { error: 'Only the Owner can export this household’s full records.' };
+    var table = key || 'entries';
+    if (!Y.HOUSEHOLD_CSV_TABLES.some(function (t) { return t.key === table; })) return { error: 'Choose one of the tables to export.' };
+    return { csv: csvTable(rec.data, table), table: table };
+  };
+
   Y.exportFileName = function (scope, format, identifier) {
     var today = Y.isoToday();
     var base = 'yumnan-' + (identifier ? String(identifier).toLowerCase().replace(/[^a-z0-9]/g, '') : 'personal') + '-' + scope + '-' + today;
@@ -179,44 +223,91 @@
   };
 
   /* ---------- backup: a local file you keep yourself ---------- */
+  // Only households you own are included. Other households never enter a backup you make.
   Y.buildBackup = function () {
+    var owned = Y.state.households.filter(function (r) { return Y.ownerOfRecord(r); });
+    if (!owned.length) return { error: 'Only an Owner can make a backup of household records. Switch to a household you own.' };
+    var excluded = Y.state.households.length - owned.length;
     return {
       format: BACKUP, backupVersion: BACKUP_VERSION, createdAt: new Date().toISOString(),
-      note: 'A local copy of this browser’s demonstration data. Keep it safe; it is not a cloud backup.',
-      activeHouseholdId: Y.state.activeId,
-      households: Y.state.households.map(function (r) { return { id: r.id, data: JSON.parse(JSON.stringify(r.data)), viewAs: r.viewAs }; })
+      note: 'A local copy of this browser’s demonstration data. Keep it safe; it is not a cloud backup.' + (excluded ? ' ' + excluded + ' household(s) where you are not the Owner are not included.' : ''),
+      activeHouseholdId: Y.state.activeId, excludedHouseholds: excluded,
+      households: owned.map(function (r) { return { id: r.id, data: JSON.parse(JSON.stringify(r.data)), viewAs: r.viewAs }; })
     };
   };
-  // Checks a backup before anything is changed. Returns plain-language errors and a preview.
+  // One household’s problems, in plain language. An empty list means the household can be restored.
+  function householdProblems(h, seen) {
+    var out = [];
+    if (!h || typeof h !== 'object' || typeof h.id !== 'string' || !h.id) return ['has no identifier'];
+    if (seen[h.id]) return ['is listed twice'];
+    var d = h.data;
+    if (!d || !d.household) return ['has no household record'];
+    if (d.household.id !== h.id) return ['doesn’t match its identifier'];
+    var cur = d.household.currency;
+    if (Y.CURRENCY_CODES.indexOf(cur) < 0) return ['uses a currency this version doesn’t recognise (' + cur + ')'];
+    ['members', 'accounts', 'transactions', 'budgets', 'goals', 'plans', 'planRequests', 'transfers'].forEach(function (k) { if (!Array.isArray(d[k])) out.push('is missing its ' + k + ' list'); });
+    if (out.length) return out;
+    var validCur = function (c) { return Y.CURRENCY_CODES.indexOf(c) >= 0; };
+    var ids = function (list) { var s = {}, dup = false; list.forEach(function (x) { if (!x || s[x.id]) dup = true; if (x) s[x.id] = true; }); return { set: s, dup: dup }; };
+    var mem = ids(d.members), acc = ids(d.accounts), tx = ids(d.transactions);
+    if (mem.dup) out.push('lists a member more than once');
+    if (acc.dup) out.push('lists an account more than once');
+    if (tx.dup) out.push('contains the same entry twice');
+    if (!d.members.some(function (m) { return m.role === 'Owner'; })) out.push('has no Owner');
+    d.accounts.forEach(function (a) {
+      if (!validCur(a.currency)) out.push('account “' + (a.name || a.id) + '” uses an unknown currency');
+      if (!Number.isInteger(a.opening || 0)) out.push('account “' + (a.name || a.id) + '” has an opening balance that is not whole minor units');
+    });
+    d.transactions.forEach(function (t) {
+      var where = 'entry ' + t.id;
+      if (!Number.isInteger(t.amount) || t.amount < 0) out.push(where + ' has an amount that is not a whole, positive number of minor units');
+      if (!validCur(t.currency)) out.push(where + ' uses an unknown currency');
+      if (!acc.set[t.accountId]) out.push(where + ' points to an account that is not in this household');
+      if (!mem.set[t.memberId]) out.push(where + ' points to a member that is not in this household');
+      if (t.direction !== 'in' && t.direction !== 'out') out.push(where + ' has an unknown direction');
+      if (typeof t.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(t.date)) out.push(where + ' has a date that is not YYYY-MM-DD');
+      if (t.reverses && !tx.set[t.reverses]) out.push(where + ' reverses an entry that is not in the backup');
+      if (t.reversedBy && !tx.set[t.reversedBy]) out.push(where + ' is reversed by an entry that is not in the backup');
+      if (t.fx) {
+        if (!validCur(t.fx.master)) out.push(where + ' has a Master Currency snapshot with an unknown currency');
+        if (t.fx.amountMaster !== null && t.fx.amountMaster !== undefined && !Number.isInteger(t.fx.amountMaster)) out.push(where + ' has a converted amount that is not whole minor units');
+      }
+    });
+    d.transfers.forEach(function (x) {
+      [x.from, x.to].forEach(function (e) {
+        var found = !!e && (e.type === 'goal' ? (d.goals || []).some(function (g) { return g.id === e.id; }) : e.type === 'account' && !!acc.set[e.id]);
+        if (!found) out.push('transfer ' + x.id + ' points to an account or goal that is not in this household');
+      });
+    });
+    try { Y.migrate(JSON.parse(JSON.stringify(d))); } catch (e) { out.push('could not be read by this version'); }
+    return out;
+  }
+  // Checks a backup before anything is changed. ok is true only when no household has a problem.
   Y.validateBackup = function (obj) {
-    var errors = [], warnings = [], preview = [];
-    if (!obj || typeof obj !== 'object') return { ok: false, errors: ['This file isn’t a YUMNAN backup.'], warnings: [], preview: [] };
-    if (obj.format !== BACKUP) return { ok: false, errors: ['This file isn’t a YUMNAN backup.'], warnings: [], preview: [] };
-    if (obj.backupVersion !== BACKUP_VERSION) return { ok: false, errors: ['This backup was made by a different version of YUMNAN (' + obj.backupVersion + '). This version can only restore version ' + BACKUP_VERSION + '.'], warnings: [], preview: [] };
-    if (!Array.isArray(obj.households) || !obj.households.length) return { ok: false, errors: ['The backup has no households in it.'], warnings: [], preview: [] };
-    var seen = {};
+    if (!obj || typeof obj !== 'object' || obj.format !== BACKUP) return { ok: false, errors: ['This file isn’t a YUMNAN backup.'], warnings: [], preview: [], households: [] };
+    if (obj.backupVersion !== BACKUP_VERSION) return { ok: false, errors: ['This backup was made by a different version of YUMNAN (' + obj.backupVersion + '). This version can only restore version ' + BACKUP_VERSION + '.'], warnings: [], preview: [], households: [] };
+    if (!Array.isArray(obj.households) || !obj.households.length) return { ok: false, errors: ['The backup has no households in it.'], warnings: [], preview: [], households: [] };
+    var errors = [], warnings = [], preview = [], outcomes = [], seen = {};
     obj.households.forEach(function (h) {
-      var label = (h && h.data && h.data.household && h.data.household.name) || 'a household';
-      if (!h || typeof h.id !== 'string' || !h.id) { errors.push('A household in the backup has no identifier.'); return; }
-      if (seen[h.id]) { errors.push('The backup lists the household ' + label + ' twice.'); return; }
-      seen[h.id] = true;
-      var d = h.data;
-      if (!d || !d.household || d.household.id !== h.id) { errors.push('The household ' + label + ' doesn’t match its identifier, so it was not restored.'); return; }
-      if (Y.CURRENCY_CODES.indexOf(d.household.currency) < 0) { errors.push('The household ' + label + ' uses a currency this version doesn’t recognise.'); return; }
-      var txIds = {}, dup = false;
-      (d.transactions || []).forEach(function (t) { if (txIds[t.id]) dup = true; txIds[t.id] = true; });
-      if (dup) { errors.push('The household ' + label + ' contains the same entry twice, so it was not restored.'); return; }
-      var existing = Y.state.households && Y.find(Y.state.households, h.id);
-      preview.push({ id: h.id, name: d.household.name, currency: d.household.currency, transactions: (d.transactions || []).length,
-        accounts: (d.accounts || []).length, existing: !!existing, identical: !!existing && JSON.stringify(existing.data) === JSON.stringify(d) });
+      var problems = householdProblems(h, seen);
+      var name = (h && h.data && h.data.household && h.data.household.name) || 'a household';
+      if (h && typeof h.id === 'string' && h.id) seen[h.id] = true;
+      outcomes.push({ id: h && h.id || null, name: name, ok: problems.length === 0, problems: problems });
+      problems.forEach(function (p) { errors.push(name + ' ' + p + '.'); });
+      if (!problems.length) {
+        var d = h.data, existing = Y.state.households && Y.find(Y.state.households, h.id);
+        preview.push({ id: h.id, name: d.household.name, currency: d.household.currency, transactions: d.transactions.length,
+          accounts: d.accounts.length, existing: !!existing, identical: !!existing && JSON.stringify(existing.data) === JSON.stringify(d) });
+      }
     });
     if (preview.some(function (p) { return p.existing && !p.identical; })) warnings.push('Some households already exist on this device with different details. You choose whether to keep or replace them.');
-    return { ok: errors.length === 0 || preview.length > 0, errors: errors, warnings: warnings, preview: preview };
+    // A backup with any problem is not restorable as a whole: nothing is applied from it.
+    return { ok: errors.length === 0 && preview.length > 0, errors: errors, warnings: warnings, preview: preview, households: outcomes };
   };
   // Applies a validated backup. Decisions: 'add' for new households, 'replace' or 'keep' for existing ones. Never merges entries.
   Y.applyBackup = function (obj, decisions) {
     var check = Y.validateBackup(obj);
-    if (!check.preview.length) return { error: 'Nothing in this backup can be restored.' };
+    if (!check.ok) return { error: 'This backup has problems, so nothing was restored. ' + (check.errors[0] || '') };
     var added = 0, replaced = 0, kept = 0;
     obj.households.forEach(function (h) {
       var p = check.preview.filter(function (x) { return x.id === h.id; })[0];

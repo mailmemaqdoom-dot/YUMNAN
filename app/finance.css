@@ -24,6 +24,11 @@
 .insight { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--strip); font-size: var(--fs-sm); }
 .legend-list a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
 .legend-list a:hover { text-decoration: underline; }
+/* A category row: the swatch, a name that may wrap, and an amount that stays on one line and aligns right. */
+.legend-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 32px; color: var(--text); text-decoration: none; }
+.legend-row .legend-name { min-width: 0; overflow-wrap: anywhere; }
+.legend-row .legend-value { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.legend-row:hover .legend-name { text-decoration: underline; }
 .bill-row { min-height: 60px; }
 .budget-row { text-decoration: none; color: var(--text); display: block; padding: 8px 0; }
 .budget-totals { display: grid; gap: var(--s-3); }

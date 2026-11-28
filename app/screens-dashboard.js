@@ -77,7 +77,7 @@
     var cats = Object.keys(catMap).map(function (k) { return { id: k, label: Y.categoryName(k), value: catMap[k] }; }).sort(function (a, b) { return b.value - a.value; });
     var catTotal = cats.reduce(function (s, c) { return s + c.value; }, 0);
     var catHtml = catTotal ? '<div class="donut-wrap">' + Y.donutSvg(cats, catTotal, 'Spending by category') + '<ul class="legend-list">' +
-      cats.slice(0, 6).map(function (c, i) { return '<li><a href="#/money?cat=' + E(c.id) + '&from=' + r.from + '&to=' + r.to + '"><span class="swatch seg-' + (i % 6) + '"></span>' + E(c.label) + ' <span class="muted">' + E(Y.money(c.value)) + '</span></a></li>'; }).join('') +
+      cats.slice(0, 6).map(function (c, i) { return '<li><a class="legend-row" href="#/money?cat=' + E(c.id) + '&from=' + r.from + '&to=' + r.to + '"><span class="swatch seg-' + (i % 6) + '"></span><span class="legend-name">' + E(c.label) + '</span><span class="legend-value">' + E(Y.money(c.value)) + '</span></a></li>'; }).join('') +
       '</ul></div>' : Y.empty('Nothing spent in this period', 'Categories appear here as you record spending.');
     var cards1 = '<div class="dash-two">' + flowCard + trend + '</div>' +
       '<div class="dash-two">' + Y.card('Where the money goes', catHtml) + Y.card('Savings progress', S.savingsList()) + '</div>';

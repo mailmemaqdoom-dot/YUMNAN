@@ -11,6 +11,19 @@ function fresh() {
 }
 const who = (Y, id) => Y.state.data.members.find((m) => m.id === id);
 const acting = (Y, id) => { Y.state.viewAs = id; return who(Y, id); };
+// A backup of every household, each made by its own Owner: the only way a backup now includes a household.
+function backupOfAll(Y) {
+  const savedViewAs = Y.state.viewAs;
+  const saved = Y.state.households.map((r) => [r, r.viewAs]);
+  saved.forEach(([r]) => {
+    const owner = r.data.members.find((m) => m.role === 'Owner');
+    if (r.id === Y.state.activeId) Y.state.viewAs = owner.id; else r.viewAs = owner.id;
+  });
+  const b = Y.buildBackup();
+  saved.forEach(([r, v]) => { r.viewAs = v; });
+  Y.state.viewAs = savedViewAs;
+  return JSON.parse(JSON.stringify(b));
+}
 const SECRET_WORDS = ['password', 'token', 'secret', 'localStorage', 'api_key', 'apikey', 'authorization'];
 
 /* ---------- export ---------- */
@@ -241,7 +254,7 @@ test('clearing the export history removes only the record of exports', () => {
 test('a valid backup round-trips every household, its currency and its transactions', () => {
   const { Y } = fresh();
   acting(Y, 'm1');
-  const backup = JSON.parse(JSON.stringify(Y.buildBackup()));
+  const backup = backupOfAll(Y);
   const check = Y.validateBackup(backup);
   assert.equal(check.ok, true);
   assert.equal(check.errors.length, 0);
@@ -260,7 +273,7 @@ test('an invalid or unrelated file is rejected with a plain explanation', () => 
 
 test('a backup from another version is identified as incompatible, not guessed at', () => {
   const { Y } = fresh();
-  const backup = JSON.parse(JSON.stringify(Y.buildBackup()));
+  const backup = backupOfAll(Y);
   backup.backupVersion = 99;
   const check = Y.validateBackup(backup);
   assert.equal(check.ok, false);
@@ -269,7 +282,7 @@ test('a backup from another version is identified as incompatible, not guessed a
 
 test('a household whose identifier doesn’t match its contents is rejected', () => {
   const { Y } = fresh();
-  const backup = JSON.parse(JSON.stringify(Y.buildBackup()));
+  const backup = backupOfAll(Y);
   backup.households[0].data.household.id = 'hh-somewhere-else';
   const check = Y.validateBackup(backup);
   assert.ok(check.errors.some((e) => /doesn’t match its identifier/.test(e)));
@@ -277,7 +290,7 @@ test('a household whose identifier doesn’t match its contents is rejected', ()
 
 test('a household with an unknown currency is refused, so amounts are never guessed', () => {
   const { Y } = fresh();
-  const backup = JSON.parse(JSON.stringify(Y.buildBackup()));
+  const backup = backupOfAll(Y);
   backup.households[0].data.household.currency = 'ZZZ';
   assert.ok(Y.validateBackup(backup).errors.some((e) => /currency this version doesn’t recognise/.test(e)));
 });
@@ -285,7 +298,7 @@ test('a household with an unknown currency is refused, so amounts are never gues
 test('restoring never duplicates entries: new households are added, existing ones are kept unless replaced', () => {
   const { Y } = fresh();
   acting(Y, 'm1');
-  const backup = JSON.parse(JSON.stringify(Y.buildBackup()));
+  const backup = backupOfAll(Y);
   const count = Y.state.households.length;
   const txMaple = Y.state.data.transactions.length;
   const kept = Y.applyBackup(backup, {});
@@ -296,7 +309,7 @@ test('restoring never duplicates entries: new households are added, existing one
 
 test('a backup restores a household that is missing on this device, with its currency and history', () => {
   const { Y } = fresh();
-  const backup = JSON.parse(JSON.stringify(Y.buildBackup()));
+  const backup = backupOfAll(Y);
   Y.state.households = Y.state.households.filter((r) => r.id !== 'hh-parents');
   const res = Y.applyBackup(backup, {});
   assert.equal(res.added, 1);
@@ -307,7 +320,7 @@ test('a backup restores a household that is missing on this device, with its cur
 
 test('replacing an existing household only happens when chosen, and only that household changes', () => {
   const { Y } = fresh();
-  const backup = JSON.parse(JSON.stringify(Y.buildBackup()));
+  const backup = backupOfAll(Y);
   backup.households.find((h) => h.id === 'hh-parents').data.household.name = 'Renamed in backup';
   const mapleBefore = JSON.stringify(Y.state.households.find((r) => r.id === 'hh-maple').data);
   const res = Y.applyBackup(backup, { 'hh-parents': 'replace' });
@@ -320,7 +333,7 @@ test('a restored household keeps its historical exchange rates and reversal link
   const { Y } = fresh();
   acting(Y, 'm1');
   const t = Y.state.data.transactions.find((x) => x.currency === 'KES');
-  const backup = JSON.parse(JSON.stringify(Y.buildBackup()));
+  const backup = backupOfAll(Y);
   Y.state.households = Y.state.households.filter((r) => r.id !== 'hh-maple');
   Y.applyBackup(backup, {});
   const restored = Y.state.households.find((r) => r.id === 'hh-maple').data.transactions.find((x) => x.id === t.id);
@@ -329,11 +342,26 @@ test('a restored household keeps its historical exchange rates and reversal link
 
 /* ---------- isolation across households ---------- */
 
-test('exporting from one household never includes another household’s records', () => {
+test('exporting another household’s records is refused unless you are its Owner, and then only that household is included', () => {
   const { Y } = fresh();
   acting(Y, 'm1');
-  const parents = Y.exportHouseholdData(Y.state.households.find((r) => r.id === 'hh-parents'));
+  const parentsRec = Y.state.households.find((r) => r.id === 'hh-parents');
+  assert.ok(Y.exportHouseholdData(parentsRec).error, 'Alex is not the Owner of the parents’ household');
+  parentsRec.viewAs = 'k1';
+  const parents = Y.exportHouseholdData(parentsRec);
   assert.equal(parents.meta.household.id, 'hh-parents');
-  assert.ok(parents.transactions.every((t) => Y.state.households.find((r) => r.id === 'hh-parents').data.transactions.some((x) => x.id === t.id)));
+  assert.ok(parents.transactions.every((t) => parentsRec.data.transactions.some((x) => x.id === t.id)));
   assert.equal(parents.accounts.some((a) => a.id === 'acc-current'), false, 'no Maple account');
+});
+
+test('a backup made by a Member includes only households that person owns', () => {
+  const { Y } = fresh();
+  acting(Y, 'm3');
+  const b = Y.buildBackup();
+  assert.equal(b.households.some((h) => h.id === 'hh-maple'), false, 'Riya is a Member of Maple Court, so it is never copied');
+  assert.equal(b.households.some((h) => h.id === 'hh-parents'), false, 'nor is a household where she is a Member');
+  acting(Y, 'm1');
+  const owned = Y.buildBackup();
+  assert.deepStrictEqual(plain(owned.households.map((h) => h.id).sort()), ['hh-maple', 'hh-personal'], 'Alex owns Maple Court and the personal household');
+  assert.equal(owned.excludedHouseholds, 1, 'the parents’ household is excluded, not silently copied');
 });

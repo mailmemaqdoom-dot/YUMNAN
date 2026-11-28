@@ -101,6 +101,7 @@
       '<div class="field"><label for="new-time">Time</label><input class="input" id="new-time" name="time" type="time" value="' + E(new Date().toTimeString().slice(0, 5)) + '"></div></div>';
     var common = '<div class="field"><label for="new-desc">Description</label><input class="input" id="new-desc" name="description" type="text" maxlength="120" autocomplete="off" placeholder="For example: Weekly groceries"></div>' +
       '<div class="field"><label for="new-notes">Notes (optional)</label><textarea class="input textarea" id="new-notes" name="notes" rows="2" maxlength="300"></textarea></div>' +
+      '<div class="checkbox"><input id="new-dup-ok" name="allowDuplicate" type="checkbox"><div><label for="new-dup-ok">This is a separate entry, not a duplicate</label><div class="small muted">Tick only if you really did spend the same amount again on the same day. YUMNAN asks when it notices a similar entry.</div></div></div>' +
       '<div class="checkbox"><input id="new-attach" name="attach" type="checkbox"><div><label for="new-attach">Attach a receipt</label><div class="small muted">Placeholder only. Nothing is uploaded in this demonstration.</div></div></div>';
     var body = '';
     if (type === 'transfer') {
@@ -247,7 +248,6 @@
       '<div class="sheet"><form id="form-budget" data-id="' + E(id || '') + '" novalidate>' +
       '<div class="field"><label for="bd-cat">Category</label><select class="input" id="bd-cat" name="category"' + (b ? ' disabled' : '') + '>' + cats + '</select></div>' +
       '<div class="field"><label for="bd-amount">Monthly amount (' + E(Y.cur()) + ')</label><input class="input" id="bd-amount" name="amount" type="text" inputmode="decimal" required value="' + E(b ? (b.amount / Math.pow(10, Y.digits())).toFixed(Y.digits()) : '') + '" placeholder="0.00"></div>' +
-      '<div class="checkbox"><input id="bd-rollover" name="rollover" type="checkbox"' + (b && b.rollover ? ' checked' : '') + '><div><label for="bd-rollover">Carry unused money into next month</label><div class="small muted">Off by default. Unused money from a finished month adds to the next. Overspending is never carried, and it is not income.</div></div></div>' +
       '<div class="checkbox"><input id="bd-rollover" name="rollover" type="checkbox"' + (b && b.rollover ? ' checked' : '') + '><div><label for="bd-rollover">Carry unused money into next month</label><div class="small muted">Off by default. Unused money from a finished month adds to the next. Overspending is never carried, and it is not income.</div></div></div>' +
       '<div class="field"><label for="bd-member">Assign to</label><select class="input" id="bd-member" name="member">' + members + '</select><span class="hint">Track one person’s spending in this plan, or the whole household.</span></div>' +
       '<div class="checkbox"><input id="bd-recur" name="recurring" type="checkbox"' + (!b || b.recurring ? ' checked' : '') + '><div><label for="bd-recur">Repeat every month</label><div class="small muted">Turn off for a one-off plan for this month.</div></div></div>' +
