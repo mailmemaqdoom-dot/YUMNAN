@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'start', 'start-household', 'start-owner', 'start-ready', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings', 'household-new', 'household-plans', 'household-plan-new', 'household-plan', 'household-plan-edit', 'my-plan'];
-  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'household-new': 'household', 'household-plans': 'household', 'household-plan-new': 'household', 'household-plan': 'household', 'household-plan-edit': 'household', 'my-plan': 'more', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings', 'household-new', 'household-governance', 'household-roles', 'household-privacy', 'household-transfer', 'household-depart', 'household-leave', 'household-plans', 'household-plan-new', 'household-plan', 'household-plan-edit', 'my-plan'];
+  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'household-new': 'household', 'household-governance': 'household', 'household-roles': 'household', 'household-privacy': 'household', 'household-transfer': 'household', 'household-depart': 'household', 'household-leave': 'household', 'household-plans': 'household', 'household-plan-new': 'household', 'household-plan': 'household', 'household-plan-edit': 'household', 'my-plan': 'more', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -124,7 +124,7 @@
     var tabKey = primaryKeys.indexOf(key) >= 0 ? key : 'more';
     var tabs = '<span class="nav-indicator" aria-hidden="true"></span>' + primary.map(function (i) { return link(i, tabKey); }).join('');
     var top = '<span class="nav-indicator" aria-hidden="true"></span>' + items.filter(function (i) { return i.key !== 'more'; }).map(function (i) { return link(i, key); }).join('');
-    var options = Y.state.data.members.map(function (m) {
+    var options = Y.activeMembers().map(function (m) {
       return '<option value="' + E(m.id) + '"' + (m.id === Y.me().id ? ' selected' : '') + '>' + E(m.name) + ' · ' + E(m.role) + '</option>';
     }).join('');
     var hs = Y.householdSummary(Y.activeRecord()), hflag = Y.flagOf(Y.state.data.household.country);
@@ -155,7 +155,7 @@
     if (key === 'budgets') f = { label: 'Create budget', soon: true };
     if (key === 'savings') f = Y.can('add_expense') ? { label: 'Add contribution', href: '#/money/new?type=transfer' } : null;
     if (key === 'circle' && location.hash.indexOf('#/circle/daily') !== 0) f = { label: 'Create post', href: '#/circle/new' };
-    if (key === 'household' && location.hash.indexOf('#/household/plans') !== 0 && location.hash.indexOf('#/households') !== 0) f = Y.can('invite') ? { label: 'Invite member', href: '#/household' } : null;
+    if (key === 'household' && location.hash.indexOf('#/household/plans') !== 0 && location.hash.indexOf('#/households') !== 0) f = Y.canInvite() ? { label: 'Invite member', href: '#/household' } : null;
     if (!f) return '';
     var inner = '<span class="fab-icon" aria-hidden="true">+</span><span>' + E(f.label) + '</span>';
     return '<div class="fab-wrap" data-fab><' + (f.href ? 'a href="' + f.href + '"' : 'button type="button" aria-disabled="true" data-action="soon"') +
@@ -170,6 +170,8 @@
     if (s.kind === 'theme') {
       var cur = document.documentElement.getAttribute('data-theme') || 'system';
       body = '<h2 class="sheet-title" id="sheet-title">Appearance</h2><p class="small muted">Choose how YUMNAN looks on this device.</p><div class="mt14">' + themeOptions(cur, 'sheet') + '</div>';
+    } else if (s.kind === 'gov-confirm') {
+      body = Y.govConfirmHtml(state.govDraft);
     } else if (s.kind === 'reverse') {
       body = Y.reverseSheet(s.id);
     } else if (s.kind === 'plan-reject') {
@@ -254,6 +256,12 @@
     }
     if (a === 'household' && b === 'permissions') return { name: 'household-permissions', params: params };
     if (a === 'household' && b === 'finance') return { name: 'household-finance', params: params };
+    if (a === 'household' && b === 'governance') return { name: 'household-governance', params: params };
+    if (a === 'household' && b === 'roles') return { name: 'household-roles', params: params };
+    if (a === 'household' && b === 'privacy') return { name: 'household-privacy', params: params };
+    if (a === 'household' && b === 'transfer') return { name: 'household-transfer', params: params };
+    if (a === 'household' && b === 'leave') return { name: 'household-leave', params: params };
+    if (a === 'household' && b === 'members' && c && d === 'remove') return { name: 'household-depart', id: c, params: params };
     if (a === 'household' && b === 'members') return { name: 'household-members', params: params };
     if (a === 'household' && b === 'member' && c && d === 'edit') return { name: 'household-member-edit', id: c, params: params };
     if (a === 'household' && b === 'member' && c) return { name: 'household-member', id: c, params: params };
@@ -299,7 +307,7 @@
       return;
     }
     if (r.name !== 'household-permissions') state.permDraft = null;
-    if (state.demo) { Y.syncMoments(); Y.persist(); }
+    if (state.demo) { Y.processGovernance(); Y.syncMoments(); Y.persist(); }
     render(r);
   }
 
@@ -422,9 +430,15 @@
       case 'circle-daily-archive': return S.dailyArchive();
       case 'circle-daily-saved': return S.dailySaved();
       case 'circle-daily-settings': return S.dailySettings();
-      case 'household': return S.household() + Y.plansHouseholdCard();
+      case 'household': return S.household() + Y.plansHouseholdCard() + Y.governanceCard();
       case 'household-permissions': return S.householdPermissions(r.params);
       case 'household-new': return S.householdNew();
+      case 'household-governance': return S.householdGovernance();
+      case 'household-roles': return S.householdRoles();
+      case 'household-privacy': return S.householdPrivacy();
+      case 'household-transfer': return S.householdTransfer();
+      case 'household-depart': return S.householdDepart(r.id);
+      case 'household-leave': return S.householdLeave();
       case 'household-plans': return S.householdPlans();
       case 'household-plan-new': return S.householdPlanNew();
       case 'household-plan': return S.householdPlanDetail(r.id);
@@ -568,6 +582,38 @@
       case 'nav-toggle': { setNavExpanded(!isNavExpanded()); return; }
       case 'household-sheet': state.sheet = { kind: 'households' }; return route();
       case 'household-new': state.sheet = null; return go('#/households/new');
+      case 'gov-apply': {
+        var gd = state.govDraft;
+        if (!gd) return route();
+        var errs = [];
+        if (gd.kind === 'roles') {
+          gd.roles.forEach(function (r) { var res = Y.changeRole(Y.me(), r.id, r.to); if (res.error) errs.push(res.error); });
+          var ac = Y.applyAdminPermissions(Y.me(), gd.adminCan); if (ac.error) errs.push(ac.error);
+        } else if (gd.kind === 'privacy') {
+          var pr = Y.applyPrivacy(Y.me(), gd.values); if (pr.error) errs.push(pr.error);
+        }
+        state.govDraft = null; state.sheet = null;
+        if (errs.length) { setBanner('warning', errs[0]); return route(); }
+        Y.flash(gd.kind === 'roles' ? 'Roles and permissions updated. Each change is in the history.' : 'Privacy settings updated.');
+        return route();
+      }
+      case 'transfer-request-do': {
+        var trq = Y.transferRequest(Y.me(), id); state.sheet = null;
+        if (trq.error) { setBanner('warning', trq.error); return route(); }
+        Y.flash('Request sent. Nothing changes until they accept.');
+        return go('#/household/transfer');
+      }
+      case 'transfer-accept-confirm': state.sheet = { kind: 'confirm', title: 'Accept ownership?', text: 'You become the Owner once the waiting period has passed. Until then, the current Owner stays in charge.', action: 'transfer-accept-do', id: '', label: 'Accept ownership' }; return route();
+      case 'transfer-accept-do': { var tac = Y.transferAccept(Y.me()); state.sheet = null; if (tac.error) setBanner('warning', tac.error); else Y.flash('Accepted. Ownership moves after the waiting period.'); return route(); }
+      case 'transfer-decline-confirm': state.sheet = { kind: 'confirm', title: 'Decline ownership?', text: 'The current Owner stays as it is, and the request ends.', action: 'transfer-decline-do', id: '', label: 'Decline' }; return route();
+      case 'transfer-decline-do': { var tdc = Y.transferDecline(Y.me()); state.sheet = null; if (tdc.error) setBanner('warning', tdc.error); else Y.flash('Declined. The Owner stays as it is.'); return route(); }
+      case 'transfer-cancel-confirm': state.sheet = { kind: 'confirm', title: 'Cancel the ownership request?', text: 'Nothing has changed, so nothing needs undoing.', action: 'transfer-cancel-do', id: '', label: 'Cancel request' }; return route();
+      case 'transfer-cancel-do': { var tcc = Y.transferCancel(Y.me()); state.sheet = null; if (tcc.error) setBanner('warning', tcc.error); else Y.flash('Ownership request cancelled.'); return route(); }
+      case 'member-remove-confirm': state.sheet = { kind: 'confirm', title: 'Remove this person?', text: 'Their access ends straight away. Their past entries stay in the household, exactly as recorded.', action: 'member-remove-do', id: id, label: 'Remove' }; return route();
+      case 'member-remove-do': { var rmv = Y.removeMember(Y.me(), id); state.sheet = null; if (rmv.error) { setBanner('warning', rmv.error); return route(); } Y.flash('Removed. Their past entries stay in the household history.'); return go('#/household/governance'); }
+      case 'household-leave-confirm': state.sheet = { kind: 'confirm', title: 'Leave this household?', text: 'You’ll stop seeing it. Your past entries stay in its history.', action: 'household-leave-do', id: '', label: 'Leave household' }; return route();
+      case 'household-leave-do': { var lvh = Y.leaveHousehold(Y.me()); state.sheet = null; if (lvh.error) { setBanner('warning', lvh.error); return route(); } Y.flash('You left the household. Your past entries stay in its history.'); return go('#/household/governance'); }
+      case 'invite-decline-do': { var idc = Y.inviteDecline(id); if (idc.error) setBanner('warning', idc.error); else Y.flash('Invitation declined.'); return go('#/household/invites'); }
       case 'plan-activate': { var pa = Y.planSetStatus(id, 'active'); Y.flash(pa.error || 'Plan started. The member can see it now.'); return route(); }
       case 'plan-pause': { var pp = Y.planSetStatus(id, 'paused'); Y.flash(pp.error || 'Plan paused. New spending under it stops until you resume it.'); return route(); }
       case 'plan-resume': { var pr2 = Y.planSetStatus(id, 'active'); Y.flash(pr2.error || 'Plan resumed.'); return route(); }
@@ -596,8 +642,10 @@
       case 'mute': { var mc = d.circle; if (mc.muted.indexOf(id) < 0) mc.muted.push(id); showToast('Posts from them are hidden from your feed. You can change this in Circle privacy.'); return route(); }
       case 'unmute': { d.circle.muted = d.circle.muted.filter(function (x) { return x !== id; }); return route(); }
       case 'cancel-request': { d.circle.outgoing = d.circle.outgoing.filter(function (x) { return x.id !== id; }); showToast('Request cancelled.'); return route(); }
-      case 'post-restore': { var pr = post(id); if (pr) { pr.reported = false; pr.revealed = false; } showToast('Post restored after review.'); return route(); }
-      case 'post-remove': { d.circle.posts = d.circle.posts.filter(function (x) { return x.id !== id; }); showToast('Post removed after review.'); return route(); }
+      case 'post-restore': {
+        if (!Y.canModerate()) { setBanner('warning', 'Your role can’t moderate Circle.'); return; } var pr = post(id); if (pr) { pr.reported = false; pr.revealed = false; } showToast('Post restored after review.'); return route(); }
+      case 'post-remove': {
+        if (!Y.canModerate()) { setBanner('warning', 'Your role can’t moderate Circle.'); return; } d.circle.posts = d.circle.posts.filter(function (x) { return x.id !== id; }); showToast('Post removed after review.'); return route(); }
       case 'comments-toggle': { var ct = post(id); if (ct) ct.commentsOff = !ct.commentsOff; return route(); }
       case 'copy-link': {
         var link = location.href.split('#')[0] + '#/circle/post/' + id;
@@ -728,13 +776,15 @@
         return route();
       }
       case 'toggle-setting': {
+        if (!Y.canEditSettings()) { setBanner('warning', 'Your role can’t change household settings.'); return; }
         var grp = el.getAttribute('data-group'), skey = el.getAttribute('data-key');
         d[grp][skey] = !d[grp][skey];
         return route();
       }
-      case 'owner-open': state.sheet = { kind: 'owner', id: id }; return route();
+      case 'owner-open': return go('#/household/transfer');
       case 'owner-demo': showToast('Demonstration only. Nothing was transferred or deleted.'); return;
       case 'invite-send': {
+        if (!Y.canInvite()) { setBanner('warning', 'Your role can’t send invitations.'); return; }
         var iv = Y.find(d.invitations, id);
         if (iv) { iv.state = 'sent'; iv.sentAt = Y.isoToday(); iv.expiresAt = Y.addDays(Y.isoToday(), 30); iv.revokedAt = null; }
         showToast('Invitation sent in the demo. No email was sent.');
@@ -743,12 +793,13 @@
       case 'invite-revoke': state.sheet = { kind: 'revoke', id: id }; return route();
       case 'invite-revoke-confirm': {
         var rv = Y.find(d.invitations, id);
-        if (rv) { rv.state = 'revoked'; rv.revokedAt = Y.isoToday(); }
+        var rvr = Y.inviteCancel(id); if (rvr.error) setBanner('warning', rvr.error);
         state.sheet = null;
         showToast('Invitation cancelled in the demo.');
         return route();
       }
       case 'perm-save': {
+        if (!Y.canChangePermissions()) { setBanner('warning', 'Only the Owner can change permissions.'); return; }
         var pack = document.getElementById('perm-ack');
         if (pack && !pack.checked) { showToast('Tick the box to confirm the changes.', true); return; }
         state.sheet = null;
@@ -835,7 +886,7 @@
     }
     if (id === 'form-goal') return Y.submitGoal(form, form.getAttribute('data-id') || null, message, setError);
     if (id === 'form-invite') {
-      if (!Y.can('invite')) return message(form, 'error', 'Your role can’t invite members.');
+      if (!Y.canInvite()) return message(form, 'error', 'Your role can’t invite members.');
       if (!emailOk(form.email.value.trim())) { setError(form, 'inv-email', 'Enter a valid email address.'); return message(form, 'error', Y.COPY.invalid); }
       return message(form, 'info', 'Invitations aren’t sent in this demonstration. Nothing was sent to that address.');
     }
@@ -858,6 +909,9 @@
     if (id === 'form-circle-invite') return Y.submitCircleInvite(form, message, setError);
     if (id === 'form-daily-prefs') return Y.submitDailyPrefs(form, message);
     if (id === 'form-household-new') return Y.submitHouseholdNew(form, message, setError);
+    if (id === 'form-roles') return Y.submitRoles(form, message);
+    if (id === 'form-privacy') return Y.submitPrivacy(form, message);
+    if (id === 'form-transfer') return Y.submitTransfer(form, message);
     if (id === 'form-plan') return Y.submitPlan(form, message, setError, state.lastSubmitter ? state.lastSubmitter.getAttribute('data-intent') : null);
     if (id === 'form-plan-request') return Y.submitPlanRequest(form, message);
     if (id === 'form-daily-note') return Y.submitDailyNote(form);

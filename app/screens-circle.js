@@ -185,7 +185,7 @@
       return '<div class="list-item static"><div class="list-main"><div class="list-title">' + E(o.name) + '</div><div class="list-sub">Request sent · waiting for a reply</div></div>' +
         '<button class="btn btn-secondary btn-small" type="button" data-action="cancel-request" data-id="' + o.id + '">Cancel</button></div>';
     }).join('');
-    var canInvite = Y.canPostCircle() || Y.can('invite');
+    var canInvite = Y.canPostCircle() || Y.canInvite();
     return '<div class="screen-head"><h1 class="display">Circle</h1><p>Connections happen by invitation only. Nobody is added without a reply.</p></div>' + tabs('connections') +
       '<section class="mt14"><h2 class="h-card-title">Your connections</h2><div class="list">' + (conns || Y.empty('No connections yet', 'Invite someone you trust.')) + '</div></section>' +
       '<section class="mt18"><h2 class="h-card-title">Requests for you</h2><div class="list">' + (inv || Y.empty('No requests waiting', 'Requests you receive appear here.')) + '</div></section>' +

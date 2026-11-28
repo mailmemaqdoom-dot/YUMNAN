@@ -84,14 +84,14 @@
     var profile = '<section class="household-hero"><div class="hh-top">' + Y.householdAvatar('xl') +
       '<div class="hh-title"><p class="eyebrow">Household</p><h1 class="display">' + E(h.name) + '</h1>' +
       '<p class="hh-ident"><span class="ident-chip">' + E(h.identifier) + '</span> <span class="small">' + E(Y.countryName(h.country)) + ' · ' + E(h.currency) + '</span></p></div></div>' +
-      '<dl class="hh-facts"><div><dt>Created</dt><dd>' + E(created) + '</dd></div><div><dt>Members</dt><dd>' + members.length + '</dd></div>' +
+      '<dl class="hh-facts"><div><dt>Created</dt><dd>' + E(created) + '</dd></div><div><dt>Members</dt><dd>' + Y.activeMembers().length + '</dd></div>' +
       '<div><dt>Master Currency</dt><dd>' + E(h.currency) + '</dd></div><div><dt>Location</dt><dd>' + E(Y.countryName(h.country)) + '</dd></div></dl>' +
       '<div class="row-wrap mt14">' + (Y.can('manage_settings') ? '<a class="btn btn-secondary btn-small" href="#/household/settings">Household settings</a>' : '') +
-      (Y.can('invite') ? '<a class="btn btn-primary btn-small" href="#/household/invites/new">Invite a member</a>' : '') + '</div></section>';
+      (Y.canInvite() ? '<a class="btn btn-primary btn-small" href="#/household/invites/new">Invite a member</a>' : '') + '</div></section>';
     var dir = '';
     if (Y.can('view_members')) {
       dir = '<section class="mt22"><div class="card-head"><h2 class="h-card-title">Members</h2>' + (Y.isOwner() ? '<a href="#/household/permissions">Permissions</a>' : '') + '</div>' +
-        '<div class="member-grid">' + members.map(function (m) {
+        '<div class="member-grid">' + members.filter(Y.activeMember).map(function (m) {
           var total = Y.PERMS.length, n = Y.permCount(m), part = Y.memberEntriesThisMonth(m.id), recent = Y.recentActivityFor(m.id);
           return '<article class="member-card"><header class="member-head">' + Y.memberAvatar(m, 'lg') +
             '<div class="list-main"><div class="member-name">' + E(m.name) + (m.id === Y.me().id ? ' <span class="muted small">(you)</span>' : '') + '</div>' +
@@ -103,7 +103,7 @@
         }).join('') + '</div></section>';
     }
     var quick = '<section class="mt22 quick-grid">' +
-      (Y.can('invite') || Y.isOwner() ? '<a class="action-tile" href="#/household/invites"><span class="action-title">Invitations</span><span class="small muted">Pending, accepted and drafts</span></a>' : '') +
+      (Y.canInvite() || Y.isOwner() ? '<a class="action-tile" href="#/household/invites"><span class="action-title">Invitations</span><span class="small muted">Pending, accepted and drafts</span></a>' : '') +
       (Y.can('view_activity') ? '<a class="action-tile" href="#/household/activity"><span class="action-title">Household activity</span><span class="small muted">Shared events you can see</span></a>' : '') +
       '<a class="action-tile" href="#/household/finance"><span class="action-title">Financial settings</span><span class="small muted">Master Currency and rates</span></a>' +
       (Y.isOwner() ? '<a class="action-tile" href="#/household/setup"><span class="action-title">Set up a new household</span><span class="small muted">Guided onboarding (demo)</span></a>' : '') +
@@ -192,11 +192,11 @@
         }).join('') || '<div class="empty"><p>Nothing here.</p></div>') + '</div></section>';
     }).join('');
     return '<div class="screen-head row"><div><p class="eyebrow"><a href="#/household">Household</a> / Invitations</p><h1 class="display">Invitations</h1><p>Nothing is sent to a real inbox in this demonstration.</p></div>' +
-      (Y.can('invite') ? '<a class="btn btn-primary btn-small" href="#/household/invites/new">New invitation</a>' : '') + '</div>' +
+      (Y.canInvite() ? '<a class="btn btn-primary btn-small" href="#/household/invites/new">New invitation</a>' : '') + '</div>' +
       Y.demoLabel() + body;
   };
   S.inviteNew = function () {
-    if (!Y.can('invite')) return Y.unavailable('Not available for your role', 'Only people the Owner allows can send invitations.');
+    if (!Y.canInvite()) return Y.unavailable('Not available for your role', 'Only people the Owner allows can send invitations.');
     var roles = Y.isOwner() ? ['Member', 'Viewer', 'Admin'] : ['Member', 'Viewer'];
     return '<div class="screen-head"><p class="eyebrow"><a href="#/household/invites">Invitations</a> / New</p><h1 class="display">Invite a member</h1><p>Tell them who you are inviting and what they can do. You can adjust permissions later.</p></div>' +
       Y.demoLabel() +
@@ -220,7 +220,7 @@
     if (i.revokedAt) timeline.push(['Revoked', i.revokedAt]);
     if (i.state === 'expired') timeline.push(['Expired', i.expiresAt]);
     var actions = '';
-    if (Y.can('invite')) {
+    if (Y.canInvite()) {
       if (i.state === 'draft') actions += '<button class="btn btn-primary btn-small" type="button" data-action="invite-send" data-id="' + E(id) + '">Send invitation (demo)</button>';
       if (i.state === 'expired' || i.state === 'revoked') actions += '<button class="btn btn-primary btn-small" type="button" data-action="invite-send" data-id="' + E(id) + '">Send again (demo)</button>';
       if (i.state === 'sent' || i.state === 'pending') actions += '<button class="btn btn-secondary btn-small" type="button" data-action="invite-revoke" data-id="' + E(id) + '">Cancel invitation</button>';
@@ -354,7 +354,7 @@
       toggleRow('notify', 'weeklySummary', 'Weekly household summary', 'Off by default.') + '</section>';
     var links = '<section class="card mt14"><h2 class="h-card-title">Manage</h2><div class="stack">' +
       '<a class="action-tile" href="#/household/members"><span class="action-title">Members and roles</span><span class="small muted">Profiles and assigned permissions</span></a>' +
-      (Y.can('invite') || Y.isOwner() ? '<a class="action-tile" href="#/household/invites"><span class="action-title">Invitation management</span><span class="small muted">Draft, pending, accepted, expired and revoked</span></a>' : '') +
+      (Y.canInvite() || Y.isOwner() ? '<a class="action-tile" href="#/household/invites"><span class="action-title">Invitation management</span><span class="small muted">Draft, pending, accepted, expired and revoked</span></a>' : '') +
       (Y.can('view_activity') ? '<a class="action-tile" href="#/household/activity"><span class="action-title">Household activity</span><span class="small muted">Visibility follows your permissions</span></a>' : '') + '</div></section>';
     var owner = Y.isOwner() ? '<section class="card mt14 danger-zone"><h2 class="h-card-title">Owner controls</h2><p class="small muted">These are the Owner’s alone. They are demonstrations here.</p><div class="row-wrap mt10">' +
       '<button class="btn btn-secondary btn-small" type="button" data-action="owner-open" data-id="transfer">Transfer ownership</button>' +
@@ -438,6 +438,7 @@
   };
 
   Y.submitInviteNew = function (form, submitter, message, setError) {
+    if (!Y.canInvite()) return message(form, 'error', 'Your role can’t send invitations.');
     var name = form.querySelector('#inv-name').value.trim(), email = form.querySelector('#inv-email').value.trim();
     var bad = false;
     if (!name) { setError(form, 'inv-name', 'Enter their name.'); bad = true; }
@@ -475,7 +476,7 @@
   };
 
   Y.submitHouseholdSettings = function (form, message, setError) {
-    if (!(Y.can('manage_settings') || Y.isOwner())) return message(form, 'error', 'Your role can’t change household settings.');
+    if (!Y.canEditSettings()) return message(form, 'error', 'Your role can’t change household settings.');
     var name = form.querySelector('#hs-name').value.trim(), ident = form.querySelector('#hs-ident').value.trim().toUpperCase();
     var pick = form.querySelector('input[name="avatar"]:checked');
     var bad = false;

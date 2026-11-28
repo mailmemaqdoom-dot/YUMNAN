@@ -187,7 +187,7 @@
     var r = Y.find(Y.state.data.planRequests, requestId);
     if (!r) return { error: 'That request isn’t in this household.' };
     if (r.status !== 'pending') return { error: 'This request has already been decided.' };
-    if (!Y.isOwner()) return { error: 'Only the Owner can decide spending requests.' };
+    if (!Y.canReviewRequests()) return { error: 'Your role can’t decide spending requests.' };
     if (decision === 'approve') {
       var acc = Y.find(Y.state.data.accounts, r.accountId);
       if (!acc || acc.status === 'archived') return { error: 'The account for this request is no longer active. Reject it or ask the member to resend.' };

@@ -47,7 +47,7 @@
   };
 
   S.householdPlans = function () {
-    if (!Y.isOwner()) return Y.unavailable('Spending plans are managed by the Owner', 'You can see your own plan under My spending plan.');
+    if (!Y.canManagePlans()) return Y.unavailable('Spending plans are managed by the Owner', 'You can see your own plan under My spending plan.');
     var d = Y.state.data, plans = d.plans;
     var pending = d.planRequests.filter(function (r) { return r.status === 'pending'; });
     var decided = d.planRequests.filter(function (r) { return r.status !== 'pending'; }).slice(0, 5);
@@ -102,7 +102,7 @@
 
   /* ---------- Owner: one plan ---------- */
   S.householdPlanDetail = function (id) {
-    if (!Y.isOwner()) return Y.unavailable('Spending plans are managed by the Owner', 'You can see your own plan under My spending plan.');
+    if (!Y.canManagePlans()) return Y.unavailable('Spending plans are managed by the Owner', 'You can see your own plan under My spending plan.');
     var p = Y.find(Y.state.data.plans, id);
     if (!p) return Y.unavailable('Not found', 'This plan isn’t in this household.');
     var m = member(p.memberId), L = Y.planLedger(p), c = L.current, terms = p.termsLog[p.termsLog.length - 1].terms, st = Y.planState(p, L);
@@ -179,7 +179,7 @@
     return planForm(p);
   };
   function planForm(p) {
-    if (!Y.isOwner()) return Y.unavailable('Only the Owner sets up spending plans', 'Ask the Owner if you need a change.');
+    if (!Y.canManagePlans()) return Y.unavailable('Only the Owner sets up spending plans', 'Ask the Owner if you need a change.');
     var v = planFormValues(p), cur = Y.cur();
     var members = Y.state.data.members.map(function (m) {
       return '<option value="' + E(m.id) + '"' + (m.id === v.memberId ? ' selected' : '') + '>' + E(m.name) + ' · ' + E(m.role) + '</option>';

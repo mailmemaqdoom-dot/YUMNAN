@@ -3,7 +3,7 @@
    Never caches: household or financial data, authentication responses, any cross-origin request,
    or any request carrying an Authorization header. Financial data is not available offline. */
 
-const BUILD = 'v13';
+const BUILD = 'v14';
 const SHELL_CACHE = 'yumnan-shell-' + BUILD;
 
 const SHELL_URLS = [
@@ -32,6 +32,8 @@ const SHELL_URLS = [
   '/app/screens-plans.js',
   '/app/ledger.js',
   '/app/screens-ledger.js',
+  '/app/governance.js',
+  '/app/screens-governance.js',
   '/app/screens-moments.js',
   '/app/screens-circle.js',
   '/app/screens-daily.js',
@@ -111,7 +113,7 @@ self.addEventListener('fetch', (event) => {
   var isCode = path === "/app/" || path === "/app/index.html" || path === "/app/app.js" ||
                path === "/app/tokens.css" || path === "/app/theme-init.js" ||
                path === "/app/core.js" || path === "/app/screens-money.js" || path === "/app/screens-account.js" || path === "/app/screens-household.js" || path === "/app/screens-exchange.js" || path === "/app/finance.js" || path === "/app/screens-finance.js" || path === "/app/screens-dashboard.js" || path === "/app/forms-finance.js" ||
-               path === "/app/app.css" || path === "/app/household.css" || path === "/app/finance.css" || path === "/app/engage.css" || path === "/app/responsive.css" || path === "/app/moments.js" || path === "/app/brand.js" || path === "/app/daily.js" || path === "/app/reference.js" || path === "/app/format.js" || path === "/app/households.js" || path === "/app/households.css" || path === "/app/plans.js" || path === "/app/plans.css" || path === "/app/screens-plans.js" || path === "/app/ledger.js" || path === "/app/screens-ledger.js" || path === "/app/screens-households.js" || path === "/app/screens-moments.js" || path === "/app/screens-circle.js" || path === "/app/screens-daily.js" || path === "/app/screens-onboarding.js" || path === "/app/forms-moments.js" || path === "/app/offline.html" || path === "/app/manifest.webmanifest";
+               path === "/app/app.css" || path === "/app/household.css" || path === "/app/finance.css" || path === "/app/engage.css" || path === "/app/responsive.css" || path === "/app/moments.js" || path === "/app/brand.js" || path === "/app/daily.js" || path === "/app/reference.js" || path === "/app/format.js" || path === "/app/households.js" || path === "/app/households.css" || path === "/app/plans.js" || path === "/app/plans.css" || path === "/app/screens-plans.js" || path === "/app/ledger.js" || path === "/app/screens-ledger.js" || path === "/app/governance.js" || path === "/app/screens-governance.js" || path === "/app/screens-households.js" || path === "/app/screens-moments.js" || path === "/app/screens-circle.js" || path === "/app/screens-daily.js" || path === "/app/screens-onboarding.js" || path === "/app/forms-moments.js" || path === "/app/offline.html" || path === "/app/manifest.webmanifest";
   if (isCode) {
     event.respondWith(
       fetch(request).then(function (response) {
