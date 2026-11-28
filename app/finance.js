@@ -64,7 +64,7 @@
     if (holiday) { holiday.name = 'Family Holiday'; holiday.icon = 'holiday'; holiday.description = 'Two weeks together next year.'; holiday.targetDate = '2027-06-30'; }
     var repairs = Y.find(d.goals, 'goal-repairs');
     if (repairs) { repairs.name = 'New Home'; repairs.icon = 'home'; repairs.description = 'Deposit and first repairs for the new flat.'; repairs.targetDate = '2028-03-31'; }
-    if (!Y.find(d.goals, 'goal-emergency')) {
+    if (!Y.find(d.goals, 'goal-emergency') && Y.find(d.accounts, 'acc-current')) {
       d.goals.push({ id: 'goal-emergency', name: 'Emergency Fund', description: 'Six months of everyday costs, kept safe and easy to reach.', icon: 'emergency', target: 30000000, currency: cur, status: 'active', targetDate: null, createdAt: '2026-02-03' });
       d.goals.push({ id: 'goal-education', name: 'Education', description: 'Next term’s fees and books, set aside early.', icon: 'education', target: 60000000, currency: cur, status: 'active', targetDate: '2027-01-15', createdAt: '2026-03-21' });
       d.goals.push({ id: 'goal-vehicle', name: 'Vehicle', description: 'A reliable car when the time is right. Paused while repairs come first.', icon: 'vehicle', target: 80000000, currency: cur, status: 'paused', targetDate: null, createdAt: '2026-05-10' });
@@ -79,7 +79,7 @@
       mk('x10', 'goal-personal', 4000000, Y.shiftMonth(cp, 1) + '-12');
     }
     if (!d.commitments) {
-      d.commitments = [
+      d.commitments = !Y.find(d.accounts, 'acc-current') ? [] : [
         { id: 'c1', name: 'Electricity', amount: 184000, currency: cur, accountId: 'acc-current', categoryId: 'cat-bills', day: 8, status: 'active', paidMonth: null, memberId: 'm1' },
         { id: 'c2', name: 'School term fees', amount: 1500000, currency: cur, accountId: 'acc-current', categoryId: 'cat-school', day: 12, status: 'active', paidMonth: null, memberId: 'm1' },
         { id: 'c3', name: 'School transport (Kenya)', amount: 1200000, currency: 'KES', accountId: 'acc-ke-bank', categoryId: 'cat-transport', day: 18, status: 'active', paidMonth: null, memberId: 'm2' },

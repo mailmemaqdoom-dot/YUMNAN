@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'start', 'start-household', 'start-owner', 'start-ready', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings'];
-  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings', 'household-new'];
+  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'household-new': 'household', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -127,7 +127,12 @@
     var options = Y.state.data.members.map(function (m) {
       return '<option value="' + E(m.id) + '"' + (m.id === Y.me().id ? ' selected' : '') + '>' + E(m.name) + ' · ' + E(m.role) + '</option>';
     }).join('');
-    var strip = '<div class="demo-strip" role="region" aria-label="Demonstration controls"><span>Sample household · <span class="strip-label">viewing as</span></span>' +
+    var hs = Y.householdSummary(Y.activeRecord()), hflag = Y.flagOf(Y.state.data.household.country);
+    var strip = '<div class="demo-strip" role="region" aria-label="Household and demonstration controls">' +
+      '<button class="hsw-switch" type="button" data-action="household-sheet" aria-haspopup="dialog"><span class="hsw-flag" aria-hidden="true">' + E(hflag) + '</span>' +
+      '<span class="hsw-text"><span class="hsw-label">Household</span><span class="hsw-name">' + E(hs.name) + '</span></span>' +
+      '<span class="hsw-meta">' + E(hs.role + ' · ' + hs.currency) + '</span><span class="hsw-caret" aria-hidden="true">▾</span><span class="sr">, switch household</span></button>' +
+      '<span class="strip-label">Viewing as</span>' +
       '<label class="sr" for="view-as">Choose the demo member to view as</label><select class="input input-small" id="view-as">' + options + '</select></div>';
     var themeBtn = '<button class="btn btn-secondary btn-icon" type="button" data-action="theme-sheet" aria-label="Appearance: ' + E(themeLabel()) + '">' + icon('theme') + '</button>';
     return '<div class="app-column">' +
@@ -165,6 +170,8 @@
     if (s.kind === 'theme') {
       var cur = document.documentElement.getAttribute('data-theme') || 'system';
       body = '<h2 class="sheet-title" id="sheet-title">Appearance</h2><p class="small muted">Choose how YUMNAN looks on this device.</p><div class="mt14">' + themeOptions(cur, 'sheet') + '</div>';
+    } else if (s.kind === 'households') {
+      body = Y.householdSheet();
     } else if (s.kind === 'perm-confirm') {
       body = Y.screens.permConfirm();
     } else if (s.kind === 'revoke') {
@@ -233,6 +240,7 @@
       if (b === 'member' && c) return { name: 'circle-member', id: c, params: params };
       return { name: 'circle-feed', params: params };
     }
+    if (a === 'households' && b === 'new') return { name: 'household-new', params: params };
     if (a === 'household' && b === 'permissions') return { name: 'household-permissions', params: params };
     if (a === 'household' && b === 'finance') return { name: 'household-finance', params: params };
     if (a === 'household' && b === 'members') return { name: 'household-members', params: params };
@@ -405,6 +413,7 @@
       case 'circle-daily-settings': return S.dailySettings();
       case 'household': return S.household();
       case 'household-permissions': return S.householdPermissions(r.params);
+      case 'household-new': return S.householdNew();
       case 'settings': return S.settings();
       case 'more': return S.more();
       case 'exchange': return S.exchange();
@@ -457,10 +466,7 @@
 
   /* ---------- demo lifecycle ---------- */
   function enterDemo() {
-    var saved = Y.restore();
-    state.data = saved ? saved.data : Y.seedDemo();
-    state.demo = true;
-    state.viewAs = saved ? saved.viewAs : 'm1';
+    Y.enterStore();
     state.permDraft = null; state.shareDraft = null; state.confirm = null; state.sheet = null;
     setBanner(null);
     // Skeleton while the demo loads, so the first paint never looks empty.
@@ -481,7 +487,7 @@
   }
   function clearDeviceData() {
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('yumnan.') === 0) localStorage.removeItem(k); }); } catch (err) { /* nothing stored */ }
-    state.data = null; state.demo = false;
+    Y.clearAllHouseholds(); state.demo = false;
     setBanner('info', 'YUMNAN data on this device has been cleared.');
     go('#/login');
   }
@@ -509,9 +515,10 @@
     input.value = Y.comboLabel(kind, value);
     list.hidden = true;
     input.setAttribute('aria-expanded', 'false');
+    if (kind === 'currency') input.setAttribute('data-touched', '1');
     if (kind === 'country' && Y.DEFAULT_CUR[value]) {
-      var cv = document.getElementById('reg-currency-value'), ci = document.getElementById('reg-currency');
-      if (cv && ci) { cv.value = Y.DEFAULT_CUR[value]; ci.value = Y.comboLabel('currency', cv.value); }
+      var cv = document.getElementById('nh-currency-value'), ci = document.getElementById('nh-currency');
+      if (cv && ci && ci.getAttribute('data-touched') !== '1') { cv.value = Y.DEFAULT_CUR[value]; ci.value = Y.comboLabel('currency', cv.value); cv.dispatchEvent(new Event('change', { bubbles: true })); }
     }
   }
   function comboKey(e) {
@@ -543,6 +550,13 @@
     switch (name) {
       case 'dismiss': setBanner(null); return;
       case 'nav-toggle': { setNavExpanded(!isNavExpanded()); return; }
+      case 'household-sheet': state.sheet = { kind: 'households' }; return route();
+      case 'household-new': state.sheet = null; return go('#/households/new');
+      case 'household-switch': {
+        state.sheet = null;
+        if (Y.switchHousehold(id)) { Y.flash('Now managing ' + Y.state.data.household.name + '.'); }
+        return go('#/home');
+      }
       case 'start-demo': return enterDemo();
       case 'unlock-dismiss': state.newUnlocks = []; return route();
       case 'toggle-circle': { Y.toggleCircle(el.getAttribute('data-group'), el.getAttribute('data-key')); return route(); }
@@ -582,7 +596,7 @@
       case 'goal-archive': state.sheet = { kind: 'confirm', title: 'Archive this goal?', text: 'Its progress and history stay on record. You can restore it later.', action: 'goal-archive-do', id: id, label: 'Archive goal' }; return route();
       case 'goal-archive-do': { var gar = Y.find(d.goals, id); if (gar) gar.status = 'archived'; state.sheet = null; showToast('Goal archived.'); return route(); }
       case 'goal-restore': { var grs = Y.find(d.goals, id); if (grs) grs.status = 'active'; showToast('Goal restored.'); return route(); }
-      case 'reset-demo': Y.resetDemo(); state.data = Y.seedDemo(); state.sheet = null; showToast('Demonstration data reset on this device.'); return go('#/home');
+      case 'reset-demo': Y.resetAllDemo(); state.sheet = null; showToast('Demonstration data reset on this device.'); return go('#/home');
       case 'swap-convert': {
         var cv = state.convert, tmp = cv.from; cv.from = cv.to; cv.to = tmp;
         return route();
@@ -719,6 +733,12 @@
     }
   }
 
+  /* ---------- new household form values (read by id, never through form properties) ---------- */
+  function householdValues(form) {
+    var n = form.querySelector('#nh-name'), c = form.querySelector('#nh-country-value'), k = form.querySelector('#nh-currency-value');
+    return { name: n ? n.value.trim() : '', country: c ? c.value : '', currency: k ? k.value : '' };
+  }
+
   /* ---------- form submissions (validation only; nothing is stored or sent) ---------- */
   function submit(form) {
     clearErrors(form);
@@ -796,6 +816,7 @@
     if (id === 'form-recognise') return Y.submitRecognise(form, message, setError);
     if (id === 'form-circle-invite') return Y.submitCircleInvite(form, message, setError);
     if (id === 'form-daily-prefs') return Y.submitDailyPrefs(form, message);
+    if (id === 'form-household-new') return Y.submitHouseholdNew(form, message, setError);
     if (id === 'form-daily-note') return Y.submitDailyNote(form);
 
   }
@@ -826,6 +847,11 @@
   }
   var LIVE_FORMS = ['form-entry', 'form-account', 'form-convert', 'form-actual', 'form-master', 'form-goal-move'];
   function liveRefresh(el) {
+    if (el && el.form && el.form.id === 'form-household-new') {
+      var rv = document.getElementById('hsw-review');
+      if (rv) rv.innerHTML = Y.householdReviewHtml(householdValues(el.form));
+      return;
+    }
     if (el && el.form && (el.form.id === 'form-post' || el.form.id === 'form-post-edit') && state.data) {
       var pv = document.getElementById('post-preview');
       if (pv) pv.innerHTML = Y.postPreviewHtml(el.form);

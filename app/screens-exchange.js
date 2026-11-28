@@ -4,7 +4,13 @@
   'use strict';
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens;
 
-  var PAIRS = [['KES', 'INR'], ['USD', 'INR'], ['USD', 'KES'], ['KES', 'USD'], ['AED', 'INR'], ['GBP', 'INR']];
+  // Rate rows follow this household: each foreign currency it holds, against its own Master Currency.
+  function pairs() {
+    var m = Y.cur(), cs = [];
+    Y.state.data.accounts.forEach(function (a) { if (a.currency !== m && cs.indexOf(a.currency) < 0) cs.push(a.currency); });
+    if (!cs.length) cs.push(m === 'USD' ? 'EUR' : 'USD');
+    return cs.map(function (c) { return [c, m]; });
+  }
 
   function fixed(n, d) { return n === null || n === undefined || isNaN(n) ? '—' : Number(n).toFixed(d); }
   function major(minor, code) { return minor / Math.pow(10, Y.digitsOf(code)); }
@@ -61,7 +67,7 @@
       }
     } else if (form.id === 'form-account-new') {
       var code = form.querySelector('#ac-currency-value').value;
-      var op = Y.parseAmountIn(form.querySelector('#ac-opening').value, code || 'INR');
+      var op = Y.parseAmountIn(form.querySelector('#ac-opening').value, code || Y.cur());
       if (!code) html = Y.liveNote('Choose the currency this account holds.');
       else if (op === null) html = Y.liveNote('Enter the opening balance in ' + code + ', or leave it empty.');
       else {
@@ -97,7 +103,7 @@
   /* ---------- converter ---------- */
   Y.convertResult = function (form) {
     var from = form.querySelector('#conv-from-value').value, to = form.querySelector('#conv-to-value').value;
-    var amt = Y.parseAmountIn(form.querySelector('#conv-amount').value, from || 'INR');
+    var amt = Y.parseAmountIn(form.querySelector('#conv-amount').value, from || Y.cur());
     if (!from || !to) return Y.liveNote('Choose both currencies.');
     if (amt === null) return Y.liveNote('Enter an amount in ' + from + '.');
     var r = Y.rate(from, to, Y.isoToday());
@@ -148,8 +154,8 @@
   S.actual = function () {
     return '<div class="screen-head"><p class="eyebrow"><a href="#/exchange">Exchange</a> / Agent rate</p><h1 class="display">Compare an actual transfer</h1><p>Enter what your bank or agent gave you. Nothing is sent or saved.</p></div>' +
       '<div class="sheet"><form id="form-actual" novalidate>' +
-      Y.comboHtml('ac-from', 'Sending currency', 'currency', 'KES', 'The currency you send.') +
-      Y.comboHtml('ac-to', 'Receiving currency', 'currency', 'INR', 'The currency the recipient gets.') +
+      Y.comboHtml('ac-from', 'Sending currency', 'currency', Y.cur() === 'USD' ? 'EUR' : 'USD', 'The currency you send.') +
+      Y.comboHtml('ac-to', 'Receiving currency', 'currency', Y.cur(), 'The currency the recipient gets.') +
       '<div class="field"><label for="ac-sent">Amount sent</label><input class="input" id="ac-sent" name="sent" type="text" inputmode="decimal" value="100000" autocomplete="off"></div>' +
       '<div class="field"><label for="ac-fee">Transfer fee (optional)</label><input class="input" id="ac-fee" name="fee" type="text" inputmode="decimal" value="500" autocomplete="off"><span class="hint">In the sending currency. Shown separately from the rate.</span></div>' +
       '<div class="field"><label for="ac-received">Amount received</label><input class="input" id="ac-received" name="received" type="text" inputmode="decimal" value="63000" autocomplete="off"></div>' +
@@ -162,15 +168,16 @@
   /* ---------- Exchange hub ---------- */
   S.exchange = function () {
     var when = Y.refreshedLabel();
-    var rows = PAIRS.filter(function (p) { return Y.rate(p[0], p[1]) !== null; }).map(function (p) {
+    var rows = pairs().filter(function (p) { return Y.rate(p[0], p[1]) !== null; }).map(function (p) {
       var r = Y.rate(p[0], p[1], Y.isoToday());
       return '<div class="list-item static"><div class="list-main"><div class="list-title">' + E(p[0]) + ' → ' + E(p[1]) + '</div><div class="list-sub">' + E(Y.RATE_PROVIDER) + ' · updated ' + E(when) + '</div></div>' +
         '<span class="amount">' + fixed(r, 4) + '</span></div>';
     }).join('');
-    var hist = ['KES', 'INR'];
+    var hp = pairs()[0];
+    var hist = hp;
     var months = Y.state.data.history.map(function (h) { return h.month; }).concat([Y.monthPrefix()]);
     var histRows = months.map(function (m) {
-      var r = Y.rate('KES', 'INR', m + '-15');
+      var r = Y.rate(hp[0], hp[1], m + '-15');
       return '<tr><td>' + E(Y.monthName(m)) + '</td><td class="num">' + fixed(r, 4) + '</td></tr>';
     }).join('');
     return '<div class="screen-head"><p class="eyebrow">More</p><h1 class="display">Exchange</h1><p>Rates, conversions and what actually arrives when money crosses borders.</p></div>' +
@@ -286,7 +293,8 @@
   S.masterConfirm = function (code) {
     var meta = Y.currencyMeta(code);
     return '<h2 class="sheet-title" id="sheet-title">Change to ' + E(meta.code) + '?</h2>' +
-      '<p class="small muted">Dashboard totals and plans will be shown in ' + E(meta.name) + '. Original transactions, balances and their recorded rates stay exactly as they are.</p>' +
+      '<p class="small muted">Household totals will be reported in ' + E(meta.name) + '. Your transactions, account balances and the rates they were recorded with stay exactly as they are.</p>' +
+      '<p class="small muted">Only plans change: budgets and savings targets are shown in ' + E(meta.code) + ' at today’s demonstration rate. This does not rewrite history.</p>' +
       '<div class="checkbox mt14"><input id="master-ack" type="checkbox"><div><label for="master-ack">I understand the household will be reported in ' + E(meta.code) + ' and originals stay unchanged.</label></div></div>' +
       '<div class="row-wrap mt14"><button class="btn btn-primary btn-small" type="button" data-action="master-confirm" data-id="' + E(code) + '">Change Master Currency</button><button class="btn btn-secondary btn-small" type="button" data-action="sheet-close">Keep ' + E(Y.cur()) + '</button></div>';
   };

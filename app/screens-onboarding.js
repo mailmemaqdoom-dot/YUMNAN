@@ -7,7 +7,7 @@
   var TIMEZONES = [['Asia/Kolkata', 'India (Asia/Kolkata)'], ['Africa/Nairobi', 'East Africa (Africa/Nairobi)'], ['Africa/Lusaka', 'Zambia (Africa/Lusaka)'], ['Asia/Dubai', 'Gulf (Asia/Dubai)'], ['Europe/London', 'United Kingdom (Europe/London)'], ['America/New_York', 'Eastern US (America/New_York)']];
 
   Y.onboard = function () {
-    if (!Y.state.onboard) Y.state.onboard = { household: '', country: 'IN', timezone: 'Asia/Kolkata', owner: { name: '', username: '', email: '' } };
+    if (!Y.state.onboard) Y.state.onboard = { household: '', country: '', timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), owner: { name: '', username: '', email: '' } };
     return Y.state.onboard;
   };
 

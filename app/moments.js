@@ -53,9 +53,9 @@
     if (!d.pointAwards) d.pointAwards = [];
     if (!d.badgeUnlocks) d.badgeUnlocks = {};
     if (!d.reviews) d.reviews = [];
-    if (!d.recognitions) d.recognitions = SEED_RECOG.map(function (r) { return Object.assign({}, r); });
+    if (!d.recognitions) d.recognitions = d.members.some(function (x) { return x.id === 'm2'; }) ? SEED_RECOG.map(function (r) { return Object.assign({}, r); }) : [];
     if (d.syncedOnce === undefined) d.syncedOnce = false;
-    d.transfers.forEach(function (x) { if (!x.by) x.by = 'm1'; });
+    d.transfers.forEach(function (x) { if (!x.by) x.by = d.members[0].id; });
     d.budgets.forEach(function (b) {
       if (b.createdBy === undefined) b.createdBy = null;
       if (b.id === 'bud-transport' && !b.memberId) b.memberId = 'm3';
@@ -141,7 +141,7 @@
     d.transfers.forEach(function (x) {
       if (x.to.type !== 'goal') return;
       var g = Y.find(d.goals, x.to.id);
-      award('contrib-' + x.id, x.by || 'm1', 'contribution', x.date, 'Contributed to ' + (g ? g.name : 'a savings goal'));
+      award('contrib-' + x.id, x.by || Y.state.data.members[0].id, 'contribution', x.date, 'Contributed to ' + (g ? g.name : 'a savings goal'));
     });
     d.goals.forEach(function (g) {
       if (!g.target) return;
@@ -191,8 +191,8 @@
     var own = d.transactions.filter(function (t) { return t.memberId === mid && (t.kind === 'income' || t.kind === 'expense'); });
     var ownExpenses = own.filter(function (t) { return t.kind === 'expense'; }).length;
     var ownDays = {}; own.forEach(function (t) { ownDays[t.date] = 1; });
-    var contribs = d.transfers.filter(function (x) { return x.to.type === 'goal' && (x.by || 'm1') === mid; });
-    var contributors = {}; d.transfers.forEach(function (x) { if (x.to.type === 'goal') contributors[x.by || 'm1'] = 1; });
+    var contribs = d.transfers.filter(function (x) { return x.to.type === 'goal' && (x.by || Y.state.data.members[0].id) === mid; });
+    var contributors = {}; d.transfers.forEach(function (x) { if (x.to.type === 'goal') contributors[x.by || Y.state.data.members[0].id] = 1; });
     var monthsMine = {}; d.reviews.forEach(function (r) { if (r.memberId === mid) monthsMine[r.month] = 1; });
     var awards = d.pointAwards;
     var consistencyMonths = awards.filter(function (a) { return a.memberId === mid && a.rule === 'consistency'; }).length;

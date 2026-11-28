@@ -1,0 +1,49 @@
+/* YUMNAN household switcher and creation (Phase 10). Tokens only; Light, Dark and System follow automatically. */
+
+/* ----- the active-household control in the top strip ----- */
+.demo-strip { flex-wrap: wrap; }
+.hsw-switch {
+  display: flex; align-items: center; gap: var(--s-3); min-height: 52px; min-width: 0; flex: 1 1 260px;
+  padding: 6px var(--s-4) 6px var(--s-3); border-radius: var(--r-lg); border: 1px solid var(--line-strong);
+  background: var(--surface-raised); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  box-shadow: var(--shadow-1); transition: box-shadow var(--dur) ease, transform var(--dur-fast) var(--ease);
+}
+.hsw-switch:hover { box-shadow: var(--shadow-2); }
+.hsw-switch:active { transform: scale(0.99); }
+.hsw-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.hsw-flag { font-size: 1.35rem; line-height: 1; flex: 0 0 auto; }
+.hsw-text { display: grid; min-width: 0; flex: 1 1 auto; }
+.hsw-label { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+.hsw-name { font-weight: 750; overflow-wrap: anywhere; line-height: 1.25; }
+.hsw-meta { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.hsw-caret { color: var(--text-muted); flex: 0 0 auto; }
+.demo-strip > .strip-label { align-self: center; }
+
+/* ----- the switcher sheet ----- */
+.hsw-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-2); }
+.hsw-option {
+  width: 100%; display: flex; align-items: center; gap: var(--s-3); min-height: 60px; padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.hsw-option:hover { border-color: var(--line-strong); }
+.hsw-option[aria-current="true"] { border-color: var(--accent); background: var(--strip); }
+.hsw-option:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.hsw-option .hsw-text { min-width: 0; }
+.hsw-go { color: var(--warm-text); font-weight: 700; font-size: var(--fs-sm); flex: 0 0 auto; }
+.hsw-option .chip { flex: 0 0 auto; }
+
+/* ----- the creation review ----- */
+.hsw-review { display: grid; gap: var(--s-3); margin: 0; }
+.hsw-review > div { display: grid; gap: 2px; min-width: 0; }
+.hsw-review dt { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 650; }
+.hsw-review dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+#hsw-review p { margin-top: var(--s-3); }
+
+@media (max-width: 380px) {
+  .hsw-meta { white-space: normal; }
+  .hsw-option { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hsw-switch, .hsw-option { transition: none !important; }
+}
