@@ -146,29 +146,48 @@
   };
 
   /* ---------- permissions ---------- */
+  Y.PERM_GROUPS = [
+    { id: 'money', title: 'Money', hint: 'Recording and viewing financial entries' },
+    { id: 'planning', title: 'Accounts, budgets and goals', hint: 'Plans and the places money is kept' },
+    { id: 'household', title: 'Household', hint: 'Members, invitations and shared activity' },
+    { id: 'admin', title: 'Administration', hint: 'Only for people the Owner trusts with it' }
+  ];
   Y.PERMS = [
-    { key: 'dash_household', label: 'View household dashboard', group: 'Dashboards' },
-    { key: 'fin_household', label: 'View household-wide financial information', group: 'Dashboards' },
-    { key: 'add_income', label: 'Add income', group: 'Money' },
-    { key: 'add_expense', label: 'Add expenses', group: 'Money' },
-    { key: 'view_tx', label: 'View all household transactions', group: 'Money' },
-    { key: 'edit_own', label: 'Edit own transactions', group: 'Money' },
-    { key: 'edit_others', label: 'Edit other members’ transactions', group: 'Money' },
-    { key: 'manage_accounts', label: 'Manage accounts', group: 'Planning' },
-    { key: 'manage_budgets', label: 'Manage budgets', group: 'Planning' },
-    { key: 'manage_goals', label: 'Manage savings goals', group: 'Planning' },
-    { key: 'view_activity', label: 'View household activity', group: 'Household' },
-    { key: 'invite', label: 'Invite members, if authorised', group: 'Household', sensitive: true },
-    { key: 'manage_functions', label: 'Manage selected household functions', group: 'Household', sensitive: true }
+    { key: 'dash_household', group: 'money', label: 'View household dashboard', desc: 'See the household overview on Home.' },
+    { key: 'fin_household', group: 'money', label: 'View household-wide balances and savings', desc: 'Totals across every account and goal.', sensitive: true },
+    { key: 'bal_own', group: 'money', label: 'View own account balances', desc: 'Balances of accounts assigned to you.' },
+    { key: 'add_income', group: 'money', label: 'Record income', desc: 'Add income entries.' },
+    { key: 'add_expense', group: 'money', label: 'Record expenses', desc: 'Add expense entries.' },
+    { key: 'view_tx', group: 'money', label: 'View other members\u2019 transactions', desc: 'See entries recorded by other people.', sensitive: true },
+    { key: 'edit_own', group: 'money', label: 'Edit own transactions', desc: 'Change notes and categories you recorded.' },
+    { key: 'delete_own', group: 'money', label: 'Delete own transactions', desc: 'Remove entries you recorded.' },
+    { key: 'edit_others', group: 'money', label: 'Edit other members\u2019 transactions', desc: 'Change entries recorded by others.', sensitive: true },
+    { key: 'view_accounts', group: 'planning', label: 'View household accounts', desc: 'The list of accounts and their currencies.' },
+    { key: 'manage_accounts', group: 'planning', label: 'Manage accounts', desc: 'Create and change accounts.' },
+    { key: 'view_budgets', group: 'planning', label: 'View budgets', desc: 'See planned amounts and progress.' },
+    { key: 'manage_budgets', group: 'planning', label: 'Create and edit budgets', desc: 'Change budget amounts.' },
+    { key: 'manage_goals', group: 'planning', label: 'Manage savings goals', desc: 'Create goals and move money in and out.' },
+    { key: 'participate_goals', group: 'planning', label: 'Take part in household goals', desc: 'Contribute to goals others set up.' },
+    { key: 'view_members', group: 'household', label: 'View the member directory', desc: 'Names, roles and usernames.' },
+    { key: 'view_activity', group: 'household', label: 'View household activity', desc: 'Shared events. Private entries never appear.' },
+    { key: 'invite', group: 'household', label: 'Send invitations', desc: 'Invite people, when the Owner allows it.', sensitive: true },
+    { key: 'manage_members', group: 'household', label: 'Manage selected members', desc: 'Change access for members the Owner chooses.', sensitive: true },
+    { key: 'manage_settings', group: 'household', label: 'Manage selected household settings', desc: 'Household name, avatar and privacy options.', sensitive: true },
+    { key: 'manage_categories', group: 'admin', label: 'Manage assigned categories', desc: 'Add or rename spending categories.' },
+    { key: 'view_reports', group: 'admin', label: 'Access permitted household reports', desc: 'Summary reports the Owner has allowed.' }
   ];
   var NONE = {};
   Y.PERMS.forEach(function (p) { NONE[p.key] = false; });
+  var ALL = Y.PERMS.reduce(function (o, p) { o[p.key] = true; return o; }, {});
   Y.ROLE_DEFAULTS = {
-    Owner: Y.PERMS.reduce(function (o, p) { o[p.key] = true; return o; }, {}),
-    Admin: Object.assign({}, NONE, { dash_household: true, add_income: true, add_expense: true, view_tx: true, edit_own: true, manage_accounts: true, manage_budgets: true, manage_goals: true, view_activity: true }),
-    Member: Object.assign({}, NONE, { add_expense: true, edit_own: true }),
-    Viewer: Object.assign({}, NONE, { dash_household: true })
+    Owner: ALL,
+    Admin: Object.assign({}, NONE, { dash_household: true, fin_household: true, bal_own: true, view_accounts: true, add_income: true, add_expense: true, view_tx: true, edit_own: true, delete_own: true, manage_accounts: true, view_budgets: true, manage_budgets: true, manage_goals: true, participate_goals: true, view_members: true, view_activity: true, manage_categories: true, view_reports: true }),
+    Member: Object.assign({}, NONE, { bal_own: true, add_expense: true, edit_own: true, delete_own: true, participate_goals: true, view_members: true }),
+    Viewer: Object.assign({}, NONE, { dash_household: true, view_budgets: true, view_members: true })
   };
+  // True when a permission still equals the role default (inherited); false when the Owner changed it for this person.
+  Y.isInherited = function (m, key) { return Y.ROLE_DEFAULTS[m.role] ? Y.ROLE_DEFAULTS[m.role][key] === !!m.perms[key] : false; };
+  Y.permCount = function (m) { return Y.PERMS.filter(function (p) { return m.role === 'Owner' || m.perms[p.key]; }).length; };
   Y.ROLE_BLURB = {
     Owner: 'Full household control, including ownership, the Master Currency and deleting the household.',
     Admin: 'Runs accounts, budgets and goals as they are assigned. Cannot change ownership or the Master Currency.',
@@ -314,18 +333,19 @@
   };
 
   /* ---------- seed: fictional household, multi-currency (in memory only) ---------- */
-  function member(id, name, username, role, overrides) {
-    return { id: id, name: name, username: username, role: role, perms: Object.assign({}, Y.ROLE_DEFAULTS[role], overrides || {}) };
+  function member(id, name, username, role, overrides, meta) {
+    meta = meta || {};
+    return { id: id, name: name, username: username, role: role, joined: meta.joined || '2026-01-14', avatar: meta.avatar || 'av-olive', perms: Object.assign({}, Y.ROLE_DEFAULTS[role], overrides || {}) };
   }
   Y.seedDemo = function () {
     var cp = Y.monthPrefix(), dd = Y.dayIn;
     return {
-      household: { name: 'The Maple Court household', identifier: 'MAPLE', country: 'IN', currency: 'INR', tz: 'Asia/Kolkata' },
+      household: { name: 'The Maple Court household', identifier: 'MAPLE', country: 'IN', currency: 'INR', tz: 'Asia/Kolkata', created: '2026-01-14', avatar: 'av-clay' },
       members: [
-        member('m1', 'Alex', 'alex.owner', 'Owner'),
-        member('m2', 'Sam', 'sam_m', 'Admin', { fin_household: true }),
-        member('m3', 'Riya', 'riya_d', 'Member'),
-        member('m4', 'Jordan', 'jordan.v', 'Viewer')
+        member('m1', 'Alex', 'alex.owner', 'Owner', {}, { joined: '2026-01-14', avatar: 'av-olive' }),
+        member('m2', 'Sam', 'sam_m', 'Admin', { fin_household: true }, { joined: '2026-02-03', avatar: 'av-moss' }),
+        member('m3', 'Riya', 'riya_d', 'Member', {}, { joined: '2026-03-21', avatar: 'av-sand' }),
+        member('m4', 'Jordan', 'jordan.v', 'Viewer', {}, { joined: '2026-10-04', avatar: 'av-rust' })
       ],
       accounts: [
         { id: 'acc-current', name: 'India current account', type: 'Bank', currency: 'INR', opening: 15000000 },
@@ -381,6 +401,25 @@
         { month: Y.shiftMonth(cp, 1), income: 9500000, expense: 7040000, total: 20680000 }
       ],
       reviewed: false,
+      invitations: [
+        { id: 'inv1', name: 'Priya Sharma', email: 'priya@example.com', role: 'Member', perms: null, message: 'Would love you to help with the household budget.', state: 'pending', createdAt: '2026-11-20', sentAt: '2026-11-20', expiresAt: '2026-12-20' },
+        { id: 'inv2', name: 'Jordan', email: 'jordan@example.com', role: 'Viewer', perms: null, message: 'Welcome to the household view.', state: 'accepted', createdAt: '2026-10-01', sentAt: '2026-10-02', acceptedAt: '2026-10-04', memberId: 'm4', expiresAt: '2026-11-01' },
+        { id: 'inv3', name: 'Kiran Patel', email: 'kiran@example.com', role: 'Admin', perms: null, message: '', state: 'expired', createdAt: '2026-09-01', sentAt: '2026-09-01', expiresAt: '2026-10-01' },
+        { id: 'inv4', name: 'Asha Mwangi', email: 'asha@example.com', role: 'Member', perms: null, message: '', state: 'revoked', createdAt: '2026-11-01', sentAt: '2026-11-01', revokedAt: '2026-11-05', expiresAt: '2026-12-01' },
+        { id: 'inv5', name: 'Tomas Berg', email: 'tomas@example.com', role: 'Viewer', perms: null, message: '', state: 'draft', createdAt: '2026-11-27', expiresAt: null }
+      ],
+      events: [
+        { id: 'e1', at: '2026-11-28', type: 'expense', actor: 'm2', scope: 'household', text: 'Sam recorded an expense' },
+        { id: 'e2', at: '2026-11-27', type: 'goal', actor: 'm1', scope: 'household', text: 'Alex updated the Holiday fund goal' },
+        { id: 'e3', at: '2026-11-26', type: 'budget', actor: 'm1', scope: 'household', text: 'Budgets were reviewed together' },
+        { id: 'e4', at: '2026-11-25', type: 'permission', actor: 'm1', scope: 'household', text: 'Alex changed Riya’s permissions' },
+        { id: 'e5', at: '2026-11-22', type: 'expense', actor: 'm3', scope: 'self', text: 'Riya recorded an expense' },
+        { id: 'e6', at: '2026-11-20', type: 'invite', actor: 'm1', scope: 'household', text: 'Alex invited Priya Sharma as a Member' },
+        { id: 'e7', at: '2026-11-16', type: 'achievement', actor: 'm3', scope: 'household', text: 'Riya unlocked First Step' },
+        { id: 'e8', at: '2026-10-04', type: 'joined', actor: 'm4', scope: 'household', text: 'Jordan joined the household as a Viewer' }
+      ],
+      privacy: { membersSeeActivity: true, membersSeeBalances: false, membersSeeOthersPermissions: false, circleAchievements: true, allowInvites: true, financeSummaryForAdmins: true },
+      notify: { invites: true, ownEntries: true, permissionChanges: true, weeklySummary: false },
       activity: [
         { when: 'Today', text: 'Sam recorded a grocery expense in Kenya' },
         { when: 'Yesterday', text: 'Alex updated the holiday fund goal' },

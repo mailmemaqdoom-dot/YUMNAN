@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'register', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new'];
-  var NAV_OF = { exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new'];
+  var NAV_OF = { 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -164,6 +164,12 @@
     if (s.kind === 'theme') {
       var cur = document.documentElement.getAttribute('data-theme') || 'system';
       body = '<h2 class="sheet-title" id="sheet-title">Appearance</h2><p class="small muted">Choose how YUMNAN looks on this device.</p><div class="mt14">' + themeOptions(cur, 'sheet') + '</div>';
+    } else if (s.kind === 'perm-confirm') {
+      body = Y.screens.permConfirm();
+    } else if (s.kind === 'revoke') {
+      body = Y.screens.inviteRevokeConfirm(s.id);
+    } else if (s.kind === 'owner') {
+      body = Y.screens.ownerConfirm(s.id);
     } else if (s.kind === 'master') {
       body = Y.screens.masterConfirm(s.code);
     } else if (s.kind === 'share') {
@@ -193,7 +199,7 @@
     var path = (qi >= 0 ? raw.slice(0, qi) : raw).split('/').filter(Boolean);
     var params = {};
     q.split('&').forEach(function (pair) { if (!pair) return; var kv = pair.split('='); params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || ''); });
-    var a = path[0] || 'home', b = path[1] || null, c = path[2] || null;
+    var a = path[0] || 'home', b = path[1] || null, c = path[2] || null, d = path[3] || null;
     if (a === 'demo' || a === 'demo-start') return { name: 'demo-start', params: params };
     if (a === 'money' && b === 'new') return { name: 'money-new', params: params };
     if (a === 'transaction' && b) return { name: 'transaction', id: b, params: params };
@@ -209,6 +215,16 @@
     }
     if (a === 'household' && b === 'permissions') return { name: 'household-permissions', params: params };
     if (a === 'household' && b === 'finance') return { name: 'household-finance', params: params };
+    if (a === 'household' && b === 'members') return { name: 'household-members', params: params };
+    if (a === 'household' && b === 'member' && c) return { name: 'household-member', id: c, params: params };
+    if (a === 'household' && b === 'invites' && c === 'new') return { name: 'household-invite-new', params: params };
+    if (a === 'household' && b === 'invites' && c && d === 'join') return { name: 'household-invite-preview', id: c, params: params };
+    if (a === 'household' && b === 'invites' && c && d === 'accept') return { name: 'household-invite-join', id: c, params: params };
+    if (a === 'household' && b === 'invites' && c) return { name: 'household-invite', id: c, params: params };
+    if (a === 'household' && b === 'invites') return { name: 'household-invites', params: params };
+    if (a === 'household' && b === 'activity') return { name: 'household-activity', params: params };
+    if (a === 'household' && b === 'settings') return { name: 'household-settings', params: params };
+    if (a === 'household' && b === 'setup') return { name: 'household-setup', params: params };
     if (a === 'account' && b === 'new') return { name: 'account-new', params: params };
     if (a === 'account' && b) return { name: 'account', id: b, params: params };
     if (a === 'exchange') {
@@ -331,7 +347,7 @@
       case 'circle-privacy': return S.circlePrivacy();
       case 'circle-member': return S.circleMember(r.id);
       case 'household': return S.household();
-      case 'household-permissions': return S.householdPermissions();
+      case 'household-permissions': return S.householdPermissions(r.params);
       case 'settings': return S.settings();
       case 'more': return S.more();
       case 'exchange': return S.exchange();
@@ -341,6 +357,16 @@
       case 'exchange-history': return S.remitHistory();
       case 'exchange-transfer': return S.remitDetail(r.id);
       case 'household-finance': return S.householdFinance();
+      case 'household-members': return S.household();
+      case 'household-member': return S.memberProfile(r.id);
+      case 'household-invites': return S.invites();
+      case 'household-invite-new': return S.inviteNew();
+      case 'household-invite': return S.inviteDetail(r.id);
+      case 'household-invite-preview': return S.inviteAccept(r.id);
+      case 'household-invite-join': return S.inviteJoin(r.id);
+      case 'household-activity': return S.activity(r.params);
+      case 'household-settings': return S.householdSettings();
+      case 'household-setup': if (!state.setup) Y.setupInit(); return S.setup();
       case 'account': return S.account(r.id);
       case 'account-new': return S.accountNew();
       default: return S.home();
@@ -528,11 +554,46 @@
       case 'decline-inv': c.invites = c.invites.filter(function (x) { return x.id !== id; }); return route();
       case 'toggle-priv': { var k = el.getAttribute('data-key'); c.privacy[k] = !c.privacy[k]; return route(); }
       case 'perm-focus': state.permFocus = id; return route();
+      case 'perm-review': {
+        if (!Y.permChanges().length) { showToast('No changes to review yet.'); return; }
+        state.sheet = { kind: 'perm-confirm' };
+        return route();
+      }
+      case 'perm-reset-role': {
+        var rm = Y.find(d.members, id);
+        if (rm && rm.role !== 'Owner') { state.permDraft = state.permDraft || JSON.parse(JSON.stringify(d.members)); Y.find(state.permDraft, id).perms = Object.assign({}, Y.ROLE_DEFAULTS[rm.role]); }
+        return route();
+      }
+      case 'toggle-setting': {
+        var grp = el.getAttribute('data-group'), skey = el.getAttribute('data-key');
+        d[grp][skey] = !d[grp][skey];
+        return route();
+      }
+      case 'owner-open': state.sheet = { kind: 'owner', id: id }; return route();
+      case 'owner-demo': showToast('Demonstration only. Nothing was transferred or deleted.'); return;
+      case 'invite-send': {
+        var iv = Y.find(d.invitations, id);
+        if (iv) { iv.state = 'sent'; iv.sentAt = Y.isoToday(); iv.expiresAt = Y.addDays(Y.isoToday(), 30); iv.revokedAt = null; }
+        showToast('Invitation sent in the demo. No email was sent.');
+        return route();
+      }
+      case 'invite-revoke': state.sheet = { kind: 'revoke', id: id }; return route();
+      case 'invite-revoke-confirm': {
+        var rv = Y.find(d.invitations, id);
+        if (rv) { rv.state = 'revoked'; rv.revokedAt = Y.isoToday(); }
+        state.sheet = null;
+        showToast('Invitation cancelled in the demo.');
+        return route();
+      }
       case 'perm-save': {
+        var pack = document.getElementById('perm-ack');
+        if (pack && !pack.checked) { showToast('Tick the box to confirm the changes.', true); return; }
+        state.sheet = null;
         var draft = JSON.parse(JSON.stringify(state.permDraft || d.members));
         draft.forEach(function (m) { if (m.role === 'Owner') m.perms = Y.ROLE_DEFAULTS.Owner; });
         d.members = draft;
         d.activity.unshift({ when: 'Just now', text: 'Owner updated permissions in this demo' });
+        d.events.unshift({ id: Y.uid('e'), at: Y.isoToday(), type: 'permission', actor: Y.me().id, scope: 'household', text: Y.me().name + ' changed household permissions' });
         state.permDraft = null;
         setBanner('info', 'Permissions saved in the demo only. Nothing is enforced by a server yet.');
         return route();
@@ -617,6 +678,10 @@
       return Y.submitGoalMove(form, message, setError);
     }
     if (id === 'form-account-new') return Y.submitAccount(form, message, setError);
+    if (id === 'form-invite-new') return Y.submitInviteNew(form, state.lastSubmitter, message, setError);
+    if (id === 'form-onboard') return Y.submitJoin(form, message, setError);
+    if (id === 'form-household-settings') return Y.submitHouseholdSettings(form, message, setError);
+    if (id === 'form-setup') return Y.submitSetup(form, state.lastSubmitter, message, setError);
     if (id === 'form-master') {
       var code = form.querySelector('#fin-master-value').value;
       if (!code) return message(form, 'error', 'Choose a currency from the list.');
@@ -720,6 +785,8 @@
       if (m && m.role !== 'Owner') m.perms[el.getAttribute('data-perm')] = el.checked;
       var sum = document.getElementById('perm-summary');
       if (sum) sum.innerHTML = Y.permSummaryHtml();
+      var any = Y.permChanges().length > 0;
+      document.querySelectorAll('[data-action="perm-review"], [data-action="perm-reset"]').forEach(function (b) { b.disabled = !any; });
       return;
     }
     if (el.hasAttribute('data-role')) {
@@ -731,6 +798,7 @@
   }
   function onSubmit(e) {
     e.preventDefault();
+    state.lastSubmitter = e.submitter || null;
     submit(e.target);
   }
   function onKeydown(e) {
