@@ -208,8 +208,8 @@
     var monthsTracked = d.history.length + 1;
     function row(id, cat, name, desc, criteria, cur, target, unit) { return { id: id, cat: cat, name: name, desc: desc, criteria: criteria, cur: cur, target: target, unit: unit || '' }; }
     return [
-      row('first-step', 'consistency', 'First Step', 'Your first recorded expense.', 'Record one expense.', Math.min(1, ownExpenses), 1),
-      row('getting-started', 'consistency', 'Getting Started', 'A few good days of records.', 'Record entries on five different days.', Object.keys(ownDays).length, 5, 'days'),
+      row('first-step', 'consistency', 'First Entry', 'Your first recorded expense.', 'Record one expense.', Math.min(1, ownExpenses), 1),
+      row('getting-started', 'consistency', 'First Steps', 'A few good days of records.', 'Record entries on five different days.', Object.keys(ownDays).length, 5, 'days'),
       row('steady-hands', 'consistency', 'Steady Hands', 'Steady, unhurried record keeping.', 'Record entries on ten different days.', Object.keys(ownDays).length, 10, 'days'),
       row('consistency-champion', 'consistency', 'Consistency Champion', 'Consistency that lasts across months.', 'Keep consistent records in three different months.', consistencyMonths, 3, 'months'),
       row('budget-planner', 'budget', 'Budget Planner', 'Your first plan, set with care.', 'Have at least one active budget plan.', Math.min(1, activeBudgets), 1),

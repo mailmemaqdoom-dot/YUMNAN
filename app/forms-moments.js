@@ -33,7 +33,7 @@
     if (!form.ack.checked) { setError(form, 'po-ack', 'Please confirm the post contains no financial information.'); bad = true; }
     if (kind === 'image' && (!pm || pm.kind !== 'image')) { setError(form, 'po-media', 'Choose a photo to share, or change the type.'); bad = true; }
     if (kind === 'video' && (!pm || pm.kind !== 'video')) { setError(form, 'po-media', 'Choose a video to share, or change the type.'); bad = true; }
-    if (bad) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad) return message(form, 'error', Y.COPY.invalid);
     var finalKind = pm ? pm.kind : kind;
     var id = Y.uid('p');
     d.circle.posts.unshift({ id: id, authorId: 'self', kind: finalKind, text: text, media: pm ? pm.name : undefined, mediaKind: pm ? pm.kind : undefined,
@@ -51,7 +51,7 @@
     if (text && Y.FINANCIAL_PATTERN.test(text)) { setError(form, 'po-text', 'This looks like financial information. Circle doesn’t allow it.'); bad = true; }
     if (vis === 'Selected people' && !aud.length) { setError(form, 'po-vis', 'Choose at least one person.'); bad = true; }
     if (!form.ack.checked) { setError(form, 'po-ack', 'Please confirm the post contains no financial information.'); bad = true; }
-    if (bad) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad) return message(form, 'error', Y.COPY.invalid);
     Object.assign(p, { text: text, visibility: vis, audience: vis === 'Selected people' ? aud : [], edited: true, kind: p.kind });
     Y.flash('Post updated.');
     return Y.go('#/circle/post/' + p.id);
@@ -59,7 +59,7 @@
 
   Y.submitCircleInvite = function (form, message, setError) {
     var c = Y.state.data.circle, u = form.username.value.trim().toLowerCase();
-    if (!/^[a-z0-9_.]{3,24}$/.test(u)) { setError(form, 'ci-user', 'Use 3 to 24 letters, numbers, dots or underscores.'); return message(form, 'error', 'Please check the highlighted field.'); }
+    if (!/^[a-z0-9_.]{3,24}$/.test(u)) { setError(form, 'ci-user', 'Use 3 to 24 letters, numbers, dots or underscores.'); return message(form, 'error', Y.COPY.invalid); }
     if (c.connections.some(function (x) { return x.username === u; })) return message(form, 'info', 'You are already connected with @' + u + '.');
     if (c.outgoing.some(function (x) { return x.username === u; })) return message(form, 'info', 'A request to @' + u + ' is already waiting.');
     c.outgoing.unshift({ id: Y.uid('o'), name: '@' + u, username: u, date: Y.isoToday() });
@@ -70,7 +70,7 @@
   Y.submitProfile = function (form, message, setError) {
     var m = Y.me(), name = form.name.value.trim(), bio = form.bio.value.trim().slice(0, 160);
     var pick = form.querySelector('input[name="avatar"]:checked');
-    if (name.length < 2) { setError(form, 'pf-name', 'Enter a display name.'); return message(form, 'error', 'Please check the highlighted field.'); }
+    if (name.length < 2) { setError(form, 'pf-name', 'Enter a display name.'); return message(form, 'error', Y.COPY.invalid); }
     Object.assign(m, { name: name.slice(0, 40), bio: bio, avatar: pick ? pick.value : m.avatar });
     Y.flash('Profile saved on this device.');
     return Y.route();
@@ -80,11 +80,11 @@
   Y.submitRecognise = function (form, message, setError) {
     if (!Y.canRecognise()) return message(form, 'error', 'Your role can’t send appreciation.');
     var msg = form.message.value.trim().slice(0, 200), to = form.to.value, kind = form.kind.value;
-    if (msg.length < 3) { setError(form, 'rc-msg', 'Write a short message.'); return message(form, 'error', 'Please check the highlighted field.'); }
-    if (Y.FINANCIAL_PATTERN.test(msg)) { setError(form, 'rc-msg', 'Please keep money details out of appreciation.'); return message(form, 'error', 'Please check the highlighted field.'); }
+    if (msg.length < 3) { setError(form, 'rc-msg', 'Write a short message.'); return message(form, 'error', Y.COPY.invalid); }
+    if (Y.FINANCIAL_PATTERN.test(msg)) { setError(form, 'rc-msg', 'Please keep money details out of appreciation.'); return message(form, 'error', Y.COPY.invalid); }
     if (to !== 'household' && to === Y.me().id) return message(form, 'error', 'Choose someone else.');
     Y.state.data.recognitions.unshift({ id: Y.uid('r'), from: Y.me().id, to: to, kind: kind, message: msg, date: Y.isoToday() });
-    Y.flash('Thank you sent. It means a lot.');
+    Y.flash(Y.COPY.recognitionSent);
     return Y.go('#/moments/recognition');
   };
 })();

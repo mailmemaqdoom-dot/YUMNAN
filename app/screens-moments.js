@@ -92,7 +92,7 @@
       return '<section class="mt18"><h2 class="h-card-title">' + E(c[1]) + ' <span class="muted small">' + items.filter(function (a) { return a.cur >= a.target; }).length + ' of ' + items.length + '</span></h2>' +
         '<div class="badge-grid">' + items.map(Y.badgeTile).join('') + '</div></section>';
     }).join('');
-    return '<div class="screen-head"><p class="eyebrow"><a href="#/moments">Moments</a> / Badges</p><h1 class="display">Badge collection</h1><p>' + done + ' of ' + all.length + ' earned. Badges recognise how you look after things, never how much you have.</p></div>' + groups;
+    return '<div class="screen-head"><p class="eyebrow"><a href="#/moments">Moments</a> / Badges</p><h1 class="display">Little wins</h1><p>' + done + ' of ' + all.length + ' earned. Badges recognise how you look after things, never how much you have.</p></div>' + groups;
   };
 
   /* ---------- badge detail ---------- */

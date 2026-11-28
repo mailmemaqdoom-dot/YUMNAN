@@ -95,7 +95,7 @@
           var total = Y.PERMS.length, n = Y.permCount(m), part = Y.memberEntriesThisMonth(m.id), recent = Y.recentActivityFor(m.id);
           return '<article class="member-card"><header class="member-head">' + Y.memberAvatar(m, 'lg') +
             '<div class="list-main"><div class="member-name">' + E(m.name) + (m.id === Y.me().id ? ' <span class="muted small">(you)</span>' : '') + '</div>' +
-            '<div class="small muted">@' + E(m.username) + '</div></div>' + Y.roleChip(m.role) + '</header>' +
+            '<div class="small muted">@' + E(m.username) + '</div>' + (Y.relationshipPhrase(m) ? '<div class="small rel">' + E(Y.relationshipPhrase(m)) + '</div>' : '') + '</div>' + Y.roleChip(m.role) + '</header>' +
             '<div class="perm-summary"><div class="small"><strong>' + n + '</strong> of ' + total + ' permissions</div>' + Y.progress(n * 100 / total) + '</div>' +
             (Y.can('view_activity') ? '<p class="small muted">Household participation: ' + part + ' entr' + (part === 1 ? 'y' : 'ies') + ' this month</p>' : '') +
             '<p class="small muted recent">' + (recent ? E(recent.text) + ' · ' + E(Y.dateLabel(recent.at)) : 'No shared activity yet') + '</p>' +
@@ -132,9 +132,9 @@
     return '<div class="screen-head"><p class="eyebrow"><a href="#/household">Household</a> / Member</p></div>' +
       '<section class="member-profile"><header class="mp-head">' + Y.memberAvatar(m, 'xl') + '<div class="list-main"><h1 class="display">' + E(m.name) + '</h1><p class="small muted">@' + E(m.username) + '</p></div>' + Y.roleChip(m.role) + '</header>' +
       '<p class="small mt10">' + E(Y.ROLE_BLURB[m.role]) + '</p>' +
-      '<dl class="facts mt14"><dt>Joined</dt><dd>' + E(Y.dateLabel(m.joined)) + '</dd><dt>Permissions</dt><dd>' + Y.permCount(m) + ' of ' + Y.PERMS.length + '</dd>' +
+      '<dl class="facts mt14">' + (Y.relationshipPhrase(m) ? '<dt>Relationship to Household Owner</dt><dd>' + E(Y.relationshipPhrase(m)) + '</dd>' : '') + '<dt>Joined</dt><dd>' + E(Y.dateLabel(m.joined)) + '</dd><dt>Permissions</dt><dd>' + Y.permCount(m) + ' of ' + Y.PERMS.length + '</dd>' +
       (Y.can('view_activity') ? '<dt>Entries this month</dt><dd>' + Y.memberEntriesThisMonth(m.id) + '</dd>' : '') + '</dl></section>' +
-      '<section class="card mt14"><div class="card-head"><h2 class="h-card-title">Assigned permissions</h2>' + (Y.isOwner() ? '<a href="#/household/permissions" data-focus="' + E(m.id) + '" class="small">Edit</a>' : '') + '</div>' +
+      (Y.isOwner() && m.role !== 'Owner' ? '<p class="small mt8"><a href="#/household/member/' + E(m.id) + '/edit">Edit this person’s details</a></p>' : '') + '<section class="card mt14"><div class="card-head"><h2 class="h-card-title">Assigned permissions</h2>' + (Y.isOwner() ? '<a href="#/household/permissions" data-focus="' + E(m.id) + '" class="small">Edit</a>' : '') + '</div>' +
       (m.role === 'Owner' ? '<p class="small muted">The Owner holds every permission.</p>' : '<p class="small muted">' + (Y.isOwner() ? 'Open this in Permissions to change anything.' : 'Only the Owner can change these.') + '</p>') +
       '<div class="perm-readonly">' + Y.permGroupsHtml(m, false) + '</div></section>' +
       '<section class="mt14"><h2 class="h-card-title">Recent shared activity</h2><div class="list">' +
@@ -205,7 +205,7 @@
       '<div class="field"><label for="inv-email">Email address</label><input class="input" id="inv-email" name="email" type="email" inputmode="email" autocapitalize="none" autocomplete="off" required><span class="hint">Used only to send the invitation. Not shown to other members.</span></div>' +
       '<div class="field"><label for="inv-role">Proposed role</label><select class="input" id="inv-role" name="role">' + roles.map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</select>' +
         '<span class="hint">' + (Y.isOwner() ? 'Only the Owner can appoint Admins.' : 'Admins can invite Members and Viewers.') + '</span></div>' +
-      '<div class="field"><label for="inv-msg">Personal message (optional)</label><textarea class="input textarea" id="inv-msg" name="message" rows="3" maxlength="300"></textarea></div>' +
+      '<div class="field"><label for="inv-rel">Relationship to Household Owner (optional)</label><select class="input" id="inv-rel" name="relationship"><option value="">Prefer not to say</option>' + Y.RELATIONSHIPS.map(function (r) { return '<option>' + E(r) + '</option>'; }).join('') + '</select><span class="hint">For context only. It never sets permissions.</span></div>' + '<div class="field"><label for="inv-msg">Personal message (optional)</label><textarea class="input textarea" id="inv-msg" name="message" rows="3" maxlength="300"></textarea></div>' +
       '<div class="notice"><p class="small">Starting permissions follow the role. Nothing beyond the role is granted until the Owner sets it.</p></div>' +
       '<div id="form-message" aria-live="polite" class="mt10"></div>' +
       '<div class="row-wrap mt14"><button class="btn btn-secondary" type="submit" name="intent" value="draft">Save as draft</button>' +
@@ -266,6 +266,34 @@
       '<div class="checkbox"><input id="ob-terms" name="terms" type="checkbox" required><div><label for="ob-terms">I accept the household’s rules and the <a href="#/privacy">privacy notice</a>.</label></div></div>' +
       '<div id="form-message" aria-live="polite"></div>' +
       '<button class="btn btn-primary btn-block" type="submit">Join household (demo)</button></form></div>';
+  };
+
+  /* ---------- member details: relationship is optional and never changes permissions ---------- */
+  S.memberEdit = function (id) {
+    var m = Y.find(Y.state.data.members, id);
+    if (!m || !Y.isOwner()) return Y.unavailable('Only the Owner can edit this', 'Member details are managed by the Owner.');
+    if (m.role === 'Owner') return Y.unavailable('The Owner’s details', 'Your own details are edited in Settings.');
+    var cur = m.relationship || '';
+    var known = Y.RELATIONSHIPS.indexOf(cur) >= 0;
+    var opts = '<option value="">Prefer not to say</option>' + Y.RELATIONSHIPS.map(function (r) { return '<option' + ((known && cur === r) || (!known && cur && r === 'Other') ? ' selected' : '') + '>' + E(r) + '</option>'; }).join('');
+    return '<div class="screen-head"><p class="eyebrow"><a href="#/household/member/' + E(m.id) + '">' + E(m.name) + '</a> / Details</p><h1 class="display">' + E(m.name) + '</h1><p>Only you, as the Owner, can see and change this. It describes the relationship. It never changes what someone can do.</p></div>' +
+      '<div class="sheet"><form id="form-member-edit" data-id="' + E(m.id) + '" novalidate>' +
+      '<div class="field"><label for="me-rel">Relationship to Household Owner</label><select class="input" id="me-rel" name="relationship">' + opts + '</select><span class="hint">Optional. Choose “Other” to describe it in your own words.</span></div>' +
+      '<div class="field" id="me-note-wrap"><label for="me-note">Your own description (optional)</label><input class="input" id="me-note" name="note" type="text" maxlength="40" value="' + E(m.relationshipNote || (known ? '' : cur)) + '" placeholder="For example: Godmother"></div>' +
+      '<div class="notice"><p class="small">Permissions are set separately, under Permissions and roles. Relationship is never used to decide access.</p></div>' +
+      '<div id="form-message" aria-live="polite"></div><div class="row-wrap mt12"><button class="btn btn-primary" type="submit">Save details</button><a class="btn btn-secondary" href="#/household/member/' + E(m.id) + '">Cancel</a></div></form></div>';
+  };
+  Y.submitMemberEdit = function (form, message) {
+    if (!Y.isOwner()) return message(form, 'error', 'Only the Owner can change this.');
+    var m = Y.find(Y.state.data.members, form.getAttribute('data-id'));
+    if (!m || m.role === 'Owner') return message(form, 'error', 'This person can’t be changed here.');
+    var rel = form.relationship.value, note = form.note.value.trim().slice(0, 40);
+    if (rel === 'Other' && !note) return message(form, 'error', 'Add a short description, or choose another option.');
+    m.relationship = rel || null;
+    m.relationshipNote = rel === 'Other' ? note : null;
+    Y.state.data.activity.unshift({ when: 'Just now', text: 'Owner updated ' + m.name + '’s details' });
+    Y.flash(Y.COPY.updated);
+    return Y.go('#/household/member/' + m.id);
   };
 
   /* ---------- activity ---------- */
@@ -378,23 +406,23 @@
     var st = Y.state.setup, intent = submitter && submitter.value;
     if (st.step === 1) {
       var n = form.querySelector('#su-name') ? form.querySelector('#su-name').value.trim() : '';
-      if (n.length < 2) { setError(form, 'su-name', 'Give the household a name.'); return message(form, 'error', 'Please check the highlighted field.'); }
+      if (n.length < 2) { setError(form, 'su-name', 'Give the household a name.'); return message(form, 'error', Y.COPY.invalid); }
       st.name = n.slice(0, 40);
       if (!st.identifier) st.identifier = st.name.replace(/^The /i, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 8);
     } else if (st.step === 2) {
       var c = form.querySelector('#su-country-value').value;
-      if (!c) { setError(form, 'su-country', 'Choose a country from the list.'); return message(form, 'error', 'Please check the highlighted field.'); }
+      if (!c) { setError(form, 'su-country', 'Choose a country from the list.'); return message(form, 'error', Y.COPY.invalid); }
       st.country = c;
     } else if (st.step === 3) {
       var pick = form.querySelector('input[name="avatar"]:checked');
       st.avatar = pick ? pick.value : st.avatar;
     } else if (st.step === 4) {
       var id = form.querySelector('#su-ident').value.trim().toUpperCase();
-      if (!/^[A-Z0-9]{3,12}$/.test(id)) { setError(form, 'su-ident', 'Use 3 to 12 letters or numbers.'); return message(form, 'error', 'Please check the highlighted field.'); }
+      if (!/^[A-Z0-9]{3,12}$/.test(id)) { setError(form, 'su-ident', 'Use 3 to 12 letters or numbers.'); return message(form, 'error', Y.COPY.invalid); }
       st.identifier = id;
     } else if (st.step === 5) {
       var cur = form.querySelector('#su-currency-value').value;
-      if (!cur) { setError(form, 'su-currency', 'Choose a currency from the list.'); return message(form, 'error', 'Please check the highlighted field.'); }
+      if (!cur) { setError(form, 'su-currency', 'Choose a currency from the list.'); return message(form, 'error', Y.COPY.invalid); }
       st.currency = cur;
     }
     if (intent === 'create' || (st.step === 6 && intent !== 'next')) {
@@ -414,12 +442,12 @@
     var bad = false;
     if (!name) { setError(form, 'inv-name', 'Enter their name.'); bad = true; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setError(form, 'inv-email', 'Enter a valid email address.'); bad = true; }
-    if (bad) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad) return message(form, 'error', Y.COPY.invalid);
     var role = form.querySelector('#inv-role').value;
     if (role === 'Admin' && !Y.isOwner()) return message(form, 'error', 'Only the Owner can appoint Admins.');
     var send = submitter && submitter.value === 'send';
     var today = Y.isoToday();
-    Y.state.data.invitations.unshift({ id: Y.uid('inv'), name: name.slice(0, 60), email: email, role: role, perms: null, message: form.querySelector('#inv-msg').value.trim().slice(0, 300),
+    Y.state.data.invitations.unshift({ id: Y.uid('inv'), name: name.slice(0, 60), email: email, role: role, perms: null, relationship: (form.querySelector('#inv-rel') || { value: '' }).value || null, message: form.querySelector('#inv-msg').value.trim().slice(0, 300),
       state: send ? 'sent' : 'draft', createdAt: today, sentAt: send ? today : null, expiresAt: send ? Y.addDays(today, 30) : null });
     Y.flash(send ? 'Invitation sent in the demo. No email was sent.' : 'Draft saved. Nothing was sent.');
     return Y.go('#/household/invites');
@@ -434,11 +462,11 @@
     if (!/^[a-z0-9_.]{3,24}$/.test(user)) { setError(form, 'ob-user', 'Use 3 to 24 letters, numbers, dots or underscores.'); bad = true; }
     else if (d.members.some(function (m) { return m.username === user; })) { setError(form, 'ob-user', 'That username is already taken in this household.'); bad = true; }
     if (!form.querySelector('#ob-terms').checked) { setError(form, 'ob-terms', 'Please accept to continue.'); bad = true; }
-    if (bad || !inv) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad || !inv) return message(form, 'error', Y.COPY.invalid);
     var pick = form.querySelector('input[name="avatar"]:checked');
     var perms = Object.assign({}, Y.ROLE_DEFAULTS[inv.role]);
     var mid = Y.uid('m');
-    d.members.push({ id: mid, name: name.slice(0, 60), username: user, role: inv.role, joined: Y.isoToday(), avatar: pick ? pick.value : 'av-sand', perms: perms });
+    d.members.push({ id: mid, name: name.slice(0, 60), username: user, role: inv.role, joined: Y.isoToday(), avatar: pick ? pick.value : 'av-sand', perms: perms, relationship: inv.relationship || null });
     inv.state = 'accepted'; inv.acceptedAt = Y.isoToday(); inv.memberId = mid;
     d.events.unshift({ id: Y.uid('e'), at: Y.isoToday(), type: 'joined', actor: mid, scope: 'household', text: name.slice(0, 60) + ' joined the household as ' + inv.role });
     Y.state.viewAs = mid;
@@ -453,7 +481,7 @@
     var bad = false;
     if (name.length < 2) { setError(form, 'hs-name', 'Enter a household name.'); bad = true; }
     if (!/^[A-Z0-9]{3,12}$/.test(ident)) { setError(form, 'hs-ident', 'Use 3 to 12 letters or numbers.'); bad = true; }
-    if (bad) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad) return message(form, 'error', Y.COPY.invalid);
     var h = Y.state.data.household;
     h.name = name.slice(0, 40); h.identifier = ident; if (pick) h.avatar = pick.value;
     Y.flash('Household identity saved in the demo.');

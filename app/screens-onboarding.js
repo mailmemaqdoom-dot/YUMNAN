@@ -65,8 +65,8 @@
 
   Y.submitStartHousehold = function (form, message, setError) {
     var name = form.household.value.trim(), c = form.querySelector('#sh-country-value').value, tz = form.timezone.value;
-    if (name.length < 2) { setError(form, 'sh-name', 'Give your household a name, for example The Maple Court household.'); return message(form, 'error', 'Please check the highlighted field.'); }
-    if (!c) { setError(form, 'sh-country', 'Choose a country from the list.'); return message(form, 'error', 'Please check the highlighted field.'); }
+    if (name.length < 2) { setError(form, 'sh-name', 'Give your household a name, for example The Maple Court household.'); return message(form, 'error', Y.COPY.invalid); }
+    if (!c) { setError(form, 'sh-country', 'Choose a country from the list.'); return message(form, 'error', Y.COPY.invalid); }
     var o = Y.onboard(); o.household = name.slice(0, 40); o.country = c; o.timezone = tz;
     return Y.go('#/start/owner');
   };
@@ -78,7 +78,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setError(form, 'so-email', 'Enter a valid email address.'); bad = true; }
     if (!form.age.checked) { setError(form, 'so-age', 'YUMNAN is for adults. Please confirm you are 18 or older.'); bad = true; }
     if (!form.terms.checked) { setError(form, 'so-terms', 'Please accept to continue.'); bad = true; }
-    if (bad) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad) return message(form, 'error', Y.COPY.invalid);
     var o = Y.onboard(); o.owner = { name: name.slice(0, 60), username: user, email: email };
     return Y.go('#/start/ready');
   };

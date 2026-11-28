@@ -28,7 +28,7 @@
       var mode = (form.querySelector('input[name="ratemode"]:checked') || { value: 'reference' }).value;
       var agentRate = mode === 'agent' ? parseFloat(form.agentrate.value) : null;
       if (mode === 'agent' && !(agentRate > 0)) { setError(form, 'new-agentrate', 'Enter the rate your bank or agent gave you, for example 0.6300.'); bad = true; }
-      if (bad || !from || !to || sent === null) return message(form, 'error', 'Please check the highlighted fields.');
+      if (bad || !from || !to || sent === null) return message(form, 'error', Y.COPY.invalid);
       var recvCur = toGoal ? to.currency : to.currency;
       var c = Y.transferCalc({ sentCur: from.currency, recvCur: recvCur, amountMinor: sent + (fee || 0), feeMinor: fee || 0, mode: mode, agentRate: agentRate, date: date });
       if (c.recvAmount === null) return message(form, 'error', 'There is no demonstration rate for this pair, so this transfer can’t be converted yet.');
@@ -44,7 +44,7 @@
     if (!acc || acc.status === 'archived') { setError(form, 'new-account', 'Choose an active account.'); bad = true; }
     var amount = acc ? Y.parseAmountIn(form.amount.value, acc.currency) : null;
     if (amount === null) { setError(form, 'new-amount', 'Enter an amount greater than zero, in ' + (acc ? acc.currency : 'the account’s currency') + '.'); bad = true; }
-    if (bad) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad) return message(form, 'error', Y.COPY.invalid);
     var dir = type === 'out' ? 'out' : type === 'adjust' ? form.direction.value : 'in';
     var categoryId = type === 'adjust' ? 'cat-other' : form.category.value;
     d.transactions.push({
@@ -79,7 +79,7 @@
     if (!code) { setError(form, 'ac-currency', 'Choose a currency from the list.'); bad = true; }
     var opening = 0;
     if (form.opening.value.trim()) { opening = code ? Y.parseAmountIn(form.opening.value, code) : null; if (opening === null) { setError(form, 'ac-opening', 'Enter the opening balance as an amount, or leave it empty.'); bad = true; } }
-    if (bad) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad) return message(form, 'error', Y.COPY.invalid);
     var fields = { name: name, type: form.querySelector('#ac-type').value, owner: form.querySelector('#ac-owner').value, notes: form.notes.value.trim().slice(0, 300), currency: code, opening: opening || 0 };
     if (a) { Object.assign(a, fields); Y.flash('Account updated on this device.'); return Y.go('#/account/' + a.id); }
     var nid = Y.uid('acc-');
@@ -91,7 +91,7 @@
   Y.submitBudget = function (form, id, message, setError) {
     var d = Y.state.data, b = id ? Y.find(d.budgets, id) : null;
     var amount = Y.parseAmount(form.amount.value);
-    if (amount === null) { setError(form, 'bd-amount', 'Enter an amount greater than zero.'); return message(form, 'error', 'Please check the highlighted field.'); }
+    if (amount === null) { setError(form, 'bd-amount', 'Enter an amount greater than zero.'); return message(form, 'error', Y.COPY.invalid); }
     var member = form.member.value || null, recurring = !!form.recurring.checked;
     if (b) {
       Object.assign(b, { amount: amount, memberId: member, recurring: recurring });
@@ -118,7 +118,7 @@
     if (raw) { target = code ? Y.parseAmountIn(raw, code) : null; if (target === null) { setError(form, 'gf-target', 'Enter a target greater than zero, or leave it empty.'); bad = true; } }
     var date = form.querySelector('#gf-date').value || null;
     if (date && date < Y.isoToday()) { setError(form, 'gf-date', 'Choose today or a later date.'); bad = true; }
-    if (bad) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad) return message(form, 'error', Y.COPY.invalid);
     var fields = { name: name, description: form.querySelector('#gf-desc').value.trim().slice(0, 200), icon: form.querySelector('#gf-icon').value, currency: code, target: target, targetDate: date };
     if (g) { Object.assign(g, fields); Y.flash('Goal updated on this device.'); return Y.go('#/savings/' + g.id); }
     var nid = Y.uid('goal-');
@@ -138,7 +138,7 @@
     if (!date || date > Y.isoToday()) { setError(form, 'gm-date', 'Choose today or an earlier date.'); bad = true; }
     if (!acc || acc.status === 'archived') { setError(form, 'gm-acc', 'Choose an active account.'); bad = true; }
     if (!bad && form.direction.value === 'withdraw' && amt > Y.goalProgressIn(gid)) { setError(form, 'gm-amount', 'That is more than is saved in this goal.'); bad = true; }
-    if (bad) return message(form, 'error', 'Please check the highlighted fields.');
+    if (bad) return message(form, 'error', Y.COPY.invalid);
     var other = Y.convert(amt, g.currency, acc.currency, date);
     if (other === null) return message(form, 'error', 'No demonstration rate is available between these currencies.');
     var acct = { type: 'account', id: acc.id }, goal = { type: 'goal', id: gid };
@@ -149,7 +149,7 @@
       d.transfers.push({ id: Y.uid('x'), date: date, from: goal, to: acct, sentCur: g.currency, sentAmount: amt, recvCur: acc.currency, recvAmount: other, fee: 0, rate: null, src: 'reference', note: 'Taken out of ' + g.name });
       Y.flash('Withdrawal saved on this device.');
     }
-    if (g.status === 'active' && g.target && Y.goalProgressIn(gid) >= g.target) { g.status = 'completed'; g.completedAt = Y.isoToday(); Y.flash('You reached ' + g.name + '. Well done.'); }
+    if (g.status === 'active' && g.target && Y.goalProgressIn(gid) >= g.target) { g.status = 'completed'; g.completedAt = Y.isoToday(); Y.flash('' + Y.COPY.goalReached + ''); }
     return Y.route();
   };
 

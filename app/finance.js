@@ -212,9 +212,10 @@
     return { budgeted: budgeted, spent: spent, available: available, pct: budgeted ? Math.round(spent * 100 / budgeted) : 0 };
   };
   Y.budgetHealth = function (pct) {
-    if (pct > 100) return { key: 'over', label: 'Above plan this month', note: 'It happens. Take a look at what changed.' };
-    if (pct >= 80) return { key: 'near', label: 'Getting close', note: 'A little room left for the rest of the month.' };
-    return { key: 'ok', label: 'On track', note: 'Comfortably within the plan.' };
+    var note = Y.budgetWords(pct);
+    if (pct > 100) return { key: 'over', label: 'Above plan this month', note: note };
+    if (pct >= 80) return { key: 'near', label: 'Getting close', note: note };
+    return { key: 'ok', label: 'On track', note: note };
   };
 
   /* ---------- commitments (bills and regular payments) ---------- */

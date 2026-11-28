@@ -107,7 +107,7 @@
       : '<p class="small muted">Posting is turned off for your role or in household settings. You can still read and react where allowed.</p>';
     return '<div class="screen-head"><p class="eyebrow">Circle</p><h1 class="display">A kind corner of YUMNAN</h1><p>Private by default. You only see people you have connected with, and nothing financial is ever posted.</p></div>' +
       tabs('feed') + composer + '<div class="chip-scroll mt14">' + chips + '</div>' +
-      '<div class="stack mt14">' + (posts.map(function (p) { return Y.postCard(p); }).join('') || Y.empty('Nothing here yet', 'Connect with people you trust to see their updates.')) + '</div>';
+      '<div class="stack mt14">' + (posts.map(function (p) { return Y.postCard(p); }).join('') || Y.empty('Nothing here yet', Y.COPY.noCircle)) + '</div>';
   };
 
   S.circlePost = function (id) {

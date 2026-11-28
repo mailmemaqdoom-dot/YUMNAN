@@ -79,7 +79,7 @@
       accounts +
       '<details class="filters"' + (rows.length !== Y.visibleTx().length || f.q || f.acc || f.cat || f.from || f.to ? ' open' : '') + '><summary>Search and filters</summary>' + form + '</details>' +
       '<div class="chip-scroll mt14" role="navigation" aria-label="Transaction type">' + types + '</div>' + summary +
-      '<div class="list mt10">' + (list || Y.empty(f.q || f.acc || f.cat || f.from || f.to || f.type !== 'all' ? 'No matches' : 'No transactions yet', f.q || f.acc || f.cat || f.from || f.to || f.type !== 'all' ? 'Try clearing a filter.' : 'Add income or an expense to get started.')) + '</div>' +
+      '<div class="list mt10">' + (list || Y.empty(f.q || f.acc || f.cat || f.from || f.to || f.type !== 'all' ? 'No matches' : 'No transactions yet', f.q || f.acc || f.cat || f.from || f.to || f.type !== 'all' ? 'Try clearing a filter.' : Y.COPY.firstEntry)) + '</div>' +
       (fin ? '<p class="small muted mt10">Transfers between accounts and into savings are shown for reference. They are never counted as income or spending.</p>' : '');
   };
   function qs(f, over) {
@@ -220,7 +220,7 @@
       '<section class="card"><div class="grid-2">' + Y.ring(sum.pct, 'Plans used', sum.pct > 100 ? 'out' : 'olive') + '<div class="budget-totals">' +
       (fin ? '<div><span class="eyebrow">Planned</span><div class="amount h-card">' + E(Y.money(sum.budgeted)) + '</div></div><div><span class="eyebrow">Still available</span><div class="amount h-card">' + E(Y.money(sum.available)) + '</div></div>' : '<p class="small muted">Amounts aren’t part of your view.</p>') +
       '</div></div></section><div class="chip-scroll mt14">' + tabs + '</div>' +
-      '<div class="list mt10">' + (rows || Y.empty(tab === 'active' ? 'No active plans' : 'Nothing here', tab === 'active' ? 'Create a monthly plan for a category to see how it’s going.' : 'Plans you pause or archive appear here.')) + '</div>' + (compare ? '<div class="mt14">' + compare + '</div>' : '');
+      '<div class="list mt10">' + (rows || Y.empty(tab === 'active' ? 'No active plans' : 'Nothing here', tab === 'active' ? Y.COPY.noBudgets : 'Plans you pause or archive appear here.')) + '</div>' + (compare ? '<div class="mt14">' + compare + '</div>' : '');
   };
   S.budget = function (id) {
     var b = Y.find(Y.state.data.budgets, id);

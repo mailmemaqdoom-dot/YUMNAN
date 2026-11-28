@@ -36,15 +36,16 @@
     if (near) out.push(Y.categoryName(near.b.categoryId) + ' has used ' + Math.round(near.pct) + '% of its plan. The rest of the month can stay comfortable.');
     var g = Y.state.data.goals.filter(function (x) { return x.status === 'active' && x.target; }).map(function (x) { return { g: x, pct: Y.goalProgress(x.id) * 100 / Y.goalTargetMaster(x) }; }).sort(function (a, b) { return b.pct - a.pct; })[0];
     if (g && g.pct > 0) out.push(g.g.name + ' is ' + Math.round(g.pct) + '% of the way there.');
+    if (!out.length) out.push(Y.companionLine(null));
     return out.slice(0, 2);
   }
 
   S.home = function () {
     var me = Y.me(), fin = Y.can('fin_household'), data = Y.state.data;
-    var head = '<div class="screen-head dash-head"><div><p class="eyebrow">' + E(Y.greeting()) + ', ' + E(me.name) + '</p><h1 class="display">' + E(data.household.name) + '</h1></div>' +
+    var head = '<div class="screen-head dash-head"><div><p class="eyebrow">' + E(Y.VOCAB.home) + ' · ' + E(Y.greetingFor(me.name)) + '</p><h1 class="display">' + E(data.household.name) + '</h1></div>' +
       Y.masterChip() + '</div>';
     if (!data.transactions.length) {
-      return head + Y.empty('A fresh start', 'Add your first income or expense and this overview will come alive.') +
+      return head + Y.empty('Let’s begin', Y.COPY.firstEntry) +
         '<div class="row-wrap mt14"><a class="btn btn-primary" href="#/money/new?type=in">Add income</a><a class="btn btn-secondary" href="#/money/new?type=out">Add expense</a></div>';
     }
     if (!fin && !Y.can('dash_household')) return head + S.homeMemberV4();
@@ -114,7 +115,7 @@
       var pct = Y.goalProgress(g.id) * 100 / Y.goalTargetMaster(g);
       return '<a class="split-row" href="#/savings/' + E(g.id) + '"><div class="split-label"><span>' + Y.goalIcon(g.icon) + ' ' + E(g.name) + '</span><span class="muted small">' + Math.round(pct) + '%</span></div>' + Y.progress(pct) + '</a>';
     }).join('');
-    return (rows || Y.empty('No goals yet', 'Name something you are saving for.')) + '<a class="small" href="#/savings">All savings</a>';
+    return (rows || Y.empty('No goals yet', Y.COPY.noGoals)) + '<a class="small" href="#/savings">All savings</a>';
   };
 
   S.homeViewerV4 = function () {
@@ -123,7 +124,7 @@
       return '<div class="split-row"><div class="split-label"><span>' + E(Y.categoryName(b.categoryId)) + '</span><span class="muted small">' + E(h.label) + '</span></div>' + Y.progress(pct, h.key === 'over' ? 'over' : '') + '</div>';
     }).join('');
     return periodControl() + Y.notice('Amounts and balances aren’t part of your view. You can see how the household’s plans are progressing.') +
-      '<div class="dash-two mt14">' + Y.card('Budget health', bud || Y.empty('No active budgets', 'Plans appear here.')) + Y.card('Savings goals', S.savingsListPct()) + '</div>';
+      '<div class="dash-two mt14">' + Y.card('Budget health', bud || Y.empty('No active budgets', 'Plans appear here.')) + Y.card('Things that matter', S.savingsListPct()) + '</div>';
   };
   S.savingsListPct = function () {
     return Y.state.data.goals.filter(function (g) { return g.status !== 'archived' && g.target; }).map(function (g) {

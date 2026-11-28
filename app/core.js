@@ -315,8 +315,8 @@
     var best = 0;
     d.goals.forEach(function (g) { if (g.target) best = Math.max(best, Math.round(Y.goalProgress(g.id) * 100 / g.target)); });
     return [
-      { id: 'first-step', name: 'First Step', desc: 'Record your first expense.', points: 10, cur: Math.min(1, outs.length), target: 1 },
-      { id: 'getting-started', name: 'Getting Started', desc: 'Complete your first month of tracking.', points: 25, cur: Math.min(1, d.history.length), target: 1 },
+      { id: 'first-step', name: 'First Entry', desc: 'Record your first expense.', points: 10, cur: Math.min(1, outs.length), target: 1 },
+      { id: 'getting-started', name: 'First Steps', desc: 'Complete your first month of tracking.', points: 25, cur: Math.min(1, d.history.length), target: 1 },
       { id: 'dream-builder', name: 'Dream Builder', desc: 'Create a savings goal.', points: 15, cur: Math.min(1, d.goals.length), target: 1 },
       { id: 'progress-maker', name: 'Progress Maker', desc: 'Reach a quarter of a savings goal.', points: 20, cur: Math.min(25, best), target: 25, unit: '%' },
       { id: 'money-mindful', name: 'Money Mindful', desc: 'Review this month’s budgets together.', points: 15, cur: d.reviewed ? 1 : 0, target: 1 },
@@ -444,7 +444,7 @@
           { id: 'p1', authorId: 'c1', kind: 'text', text: 'Finally got our weekend meal plan into a routine. Small steps add up.', when: '2 hours ago', visibility: 'Connections', reactions: { love: 5, well: 3, inspired: 1 }, mine: {}, comments: [{ by: 'Tom Reyes', text: 'This is the push I needed.' }], reported: false },
           { id: 'p2', authorId: 'c2', kind: 'image', text: 'Sunday market finds', media: 'Illustrative photo: a basket of vegetables', when: 'Yesterday', visibility: 'Connections', reactions: { love: 2, well: 4, inspired: 0 }, mine: {}, comments: [], reported: false },
           { id: 'p3', authorId: 'c3', kind: 'video', text: 'How we run our monthly family check-in', media: 'Video preview. Video uploads are not part of this demonstration.', when: '2 days ago', visibility: 'Connections', reactions: { love: 6, well: 1, inspired: 3 }, mine: {}, comments: [], reported: false },
-          { id: 'p4', authorId: 'c1', kind: 'achievement', text: 'Earned Getting Started', badge: { name: 'Getting Started', desc: 'Complete your first month of tracking.' }, when: '3 days ago', visibility: 'Connections', reactions: { love: 2, well: 2, inspired: 0 }, mine: {}, comments: [], reported: false }
+          { id: 'p4', authorId: 'c1', kind: 'achievement', text: 'Earned Getting Started', badge: { name: 'First Steps', desc: 'Complete your first month of tracking.' }, when: '3 days ago', visibility: 'Connections', reactions: { love: 2, well: 2, inspired: 0 }, mine: {}, comments: [], reported: false }
         ]
       }
     };

@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'start', 'start-household', 'start-owner', 'start-ready', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile'];
-  var NAV_OF = { moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-post': 'circle', 'circle-edit': 'circle', 'circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile'];
+  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-post': 'circle', 'circle-edit': 'circle', 'circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -231,6 +231,7 @@
     if (a === 'household' && b === 'permissions') return { name: 'household-permissions', params: params };
     if (a === 'household' && b === 'finance') return { name: 'household-finance', params: params };
     if (a === 'household' && b === 'members') return { name: 'household-members', params: params };
+    if (a === 'household' && b === 'member' && c && d === 'edit') return { name: 'household-member-edit', id: c, params: params };
     if (a === 'household' && b === 'member' && c) return { name: 'household-member', id: c, params: params };
     if (a === 'household' && b === 'invites' && c === 'new') return { name: 'household-invite-new', params: params };
     if (a === 'household' && b === 'invites' && c && d === 'join') return { name: 'household-invite-preview', id: c, params: params };
@@ -386,6 +387,7 @@
       case 'household-finance': return S.householdFinance();
       case 'household-members': return S.household();
       case 'household-member': return S.memberProfile(r.id);
+      case 'household-member-edit': return S.memberEdit(r.id);
       case 'household-invites': return S.invites();
       case 'household-invite-new': return S.inviteNew();
       case 'household-invite': return S.inviteDetail(r.id);
@@ -442,7 +444,7 @@
       '<div class="skeleton skeleton-line" aria-hidden="true"></div>' +
       '<div class="skeleton skeleton-card" aria-hidden="true"></div>' +
       '<div class="skeleton skeleton-card" aria-hidden="true"></div>' +
-      '<p class="sr" role="status">Loading the demonstration household…</p>';
+      '<p class="sr" role="status">' + Y.COPY.loading + '</p>';
   }
   function exitDemo() {
     state.data = null; state.demo = false; state.confirm = null;
@@ -664,7 +666,7 @@
         d.activity.unshift({ when: 'Just now', text: 'Owner updated permissions in this demo' });
         d.events.unshift({ id: Y.uid('e'), at: Y.isoToday(), type: 'permission', actor: Y.me().id, scope: 'household', text: Y.me().name + ' changed household permissions' });
         state.permDraft = null;
-        setBanner('info', 'Permissions saved in the demo only. Nothing is enforced by a server yet.');
+        setBanner('info', Y.COPY.permissionsSaved);
         return route();
       }
       case 'perm-reset': state.permDraft = null; return route();
@@ -689,19 +691,19 @@
       if (!emailOk(form.email.value.trim())) { setError(form, 'login-email', 'Enter an email address, for example name@example.com.'); ok = false; }
       if (!form.password.value) { setError(form, 'login-password', 'Enter your password.'); ok = false; }
       clearPasswords(form);
-      if (!ok) return message(form, 'error', 'Please check the highlighted fields.');
+      if (!ok) return message(form, 'error', Y.COPY.invalid);
       return message(form, 'info', 'Sign-in isn’t available in this preview. Nothing was sent. Explore the demo to see the app.');
     }
     if (id === 'form-start-household') return Y.submitStartHousehold(form, message, setError);
     if (id === 'form-start-owner') return Y.submitStartOwner(form, message, setError);
     if (id === 'form-forgot') {
-      if (!emailOk(form.email.value.trim())) { setError(form, 'forgot-email', 'Enter a valid email address.'); return message(form, 'error', 'Please check the highlighted field.'); }
+      if (!emailOk(form.email.value.trim())) { setError(form, 'forgot-email', 'Enter a valid email address.'); return message(form, 'error', Y.COPY.invalid); }
       return go('#/forgot-sent');
     }
     if (id === 'form-reset') {
       var p1 = form.querySelector('#reset-password').value;
       clearPasswords(form);
-      if (p1.length < 12) { setError(form, 'reset-password', 'Use at least 12 characters.'); return message(form, 'error', 'Please check the highlighted field.'); }
+      if (p1.length < 12) { setError(form, 'reset-password', 'Use at least 12 characters.'); return message(form, 'error', Y.COPY.invalid); }
       return message(form, 'info', 'Password reset isn’t available in this preview. Nothing was changed.');
     }
     var d = state.data;
@@ -723,6 +725,7 @@
     if (id === 'form-dash-range') return Y.submitDashRange(form);
     if (id === 'form-invite-new') return Y.submitInviteNew(form, state.lastSubmitter, message, setError);
     if (id === 'form-onboard') return Y.submitJoin(form, message, setError);
+    if (id === 'form-member-edit') return Y.submitMemberEdit(form, message, setError);
     if (id === 'form-household-settings') return Y.submitHouseholdSettings(form, message, setError);
     if (id === 'form-setup') return Y.submitSetup(form, state.lastSubmitter, message, setError);
     if (id === 'form-master') {
@@ -735,7 +738,7 @@
     if (id === 'form-goal') return Y.submitGoal(form, form.getAttribute('data-id') || null, message, setError);
     if (id === 'form-invite') {
       if (!Y.can('invite')) return message(form, 'error', 'Your role can’t invite members.');
-      if (!emailOk(form.email.value.trim())) { setError(form, 'inv-email', 'Enter a valid email address.'); return message(form, 'error', 'Please check the highlighted field.'); }
+      if (!emailOk(form.email.value.trim())) { setError(form, 'inv-email', 'Enter a valid email address.'); return message(form, 'error', Y.COPY.invalid); }
       return message(form, 'info', 'Invitations aren’t sent in this demonstration. Nothing was sent to that address.');
     }
     if (id === 'form-comment') {
