@@ -19,7 +19,7 @@
       if (done && shared) actions = '<p class="small muted">Shared to your Circle feed</p>';
       if (!done && a.id === 'money-mindful') actions = '<button class="btn btn-secondary btn-small" type="button" data-action="review-budgets">Mark budgets reviewed</button>';
       return '<article class="badge ' + (done ? 'is-earned' : '') + '"><div class="badge-mark" aria-hidden="true">' + (done ? '✦' : '○') + '</div>' +
-        '<h3>' + E(a.name) + '</h3><p class="small muted">' + E(a.desc) + '</p>' +
+        '<h3><a href="#/moments/' + a.id + '">' + E(a.name) + '</a></h3><p class="small muted">' + E(a.desc) + '</p>' +
         '<div class="mt10">' + Y.progress(pct) + '</div><p class="small muted mt8">' + (done ? 'Earned · ' + a.points + ' points' : (a.unit === '%' ? Math.round(a.cur) + '% of 25%' : a.cur + ' of ' + a.target) + ' · ' + a.points + ' points') + '</p>' +
         (actions ? '<div class="mt10">' + actions + '</div>' : '') + '</article>';
     }).join('');
@@ -39,6 +39,35 @@
       '<h2 class="h-card-title mt22">Badge collection</h2><div class="badge-grid">' + tiles + '</div>' +
       '<section class="mt22"><h2 class="h-card-title">Recent achievements</h2><div class="list">' + (recent || Y.empty('Nothing yet', 'Milestones you reach will appear here.')) + '</div></section>' +
       '<p class="small muted mt14">Signed in as the demonstration member ' + E(me.name) + '. Moments are private by default.</p>';
+  };
+  function peopleChoices(selected) {
+    var cs = Y.state.data.circle.connections;
+    return '<fieldset class="field fieldset people-pick" data-people hidden><legend>Choose who can see it</legend>' + (cs.length ? cs.map(function (c) {
+      return '<label class="radio"><input type="checkbox" name="people" value="' + E(c.id) + '"' + (selected.indexOf(c.id) >= 0 ? ' checked' : '') + '> ' + E(c.name) + ' <span class="small muted">@' + E(c.username) + '</span></label>';
+    }).join('') : '<p class="small muted">Connect with someone first, then choose them here.</p>') + '</fieldset>';
+  }
+  Y.peopleChoices = peopleChoices;
+  function audienceForm(p) {
+    var opts = ['Connections', 'Selected people', 'Only me'].map(function (o) { return '<option' + (o === p.visibility ? ' selected' : '') + '>' + o + '</option>'; }).join('');
+    return '<details class="sub"><summary>Change who can see this</summary><form id="form-post-vis" data-id="' + p.id + '" novalidate><label class="sr" for="pv-' + p.id + '">Visibility</label><select class="input" id="pv-' + p.id + '" name="visibility" data-audience-select>' + opts + '</select>' +
+      peopleChoices(p.audience || []).replace('data-people hidden', p.visibility === 'Selected people' ? 'data-people' : 'data-people hidden') + '<button class="btn btn-secondary btn-small mt8" type="submit">Save visibility</button></form></details>';
+  }
+  // Badge detail: how it is earned, progress, history and sharing.
+  Y.momentDetail = function (id) {
+    var a = Y.achievements().filter(function (x) { return x.id === id; })[0];
+    if (!a) return Y.unavailable('Not found', 'That badge isn\u2019t in your collection.');
+    var done = a.cur >= a.target, pct = Math.min(100, Math.round(a.cur * 100 / a.target));
+    var history = Y.state.data.moments.filter(function (m) { return m.text.indexOf(a.name) >= 0; });
+    var shared = Y.state.data.circle.posts.some(function (p) { return p.kind === 'achievement' && p.badge && p.badge.name === a.name && p.authorId === 'self'; });
+    var share = done && !shared ? '<button class="btn btn-secondary btn-small" type="button" data-action="share-open" data-id="' + a.id + '">Share to Circle</button>' : (done ? '<p class="small muted">Shared with your connections.</p>' : '');
+    return '<div class="screen-head"><p class="eyebrow"><a href="#/moments">Moments</a> / Badge</p><h1 class="display">' + E(a.name) + '</h1><p>' + E(a.desc) + '</p></div>' +
+      '<section class="card badge-detail ' + (done ? 'is-earned' : '') + '"><div class="badge-mark" aria-hidden="true">' + (done ? '✦' : '○') + '</div>' +
+      '<p class="mt10"><strong>' + (done ? 'Earned' : 'In progress') + '</strong> · ' + a.points + ' points</p>' + Y.progress(pct) +
+      '<p class="small muted mt8">' + (a.unit === '%' ? Math.round(a.cur) + '% of ' + a.target + '%' : a.cur + ' of ' + a.target) + '</p>' +
+      '<div class="mt14">' + share + '</div></section>' +
+      '<section class="card mt14"><h2 class="h-card-title">How it is earned</h2><p class="small muted">' + E(a.desc) + ' Points come from milestones and from recording your own entries. They never come from spending less.</p></section>' +
+      '<section class="mt14"><h2 class="h-card-title">History</h2><div class="list">' + (history.length ? history.map(function (m) { return '<div class="list-item static"><div class="list-main"><div class="list-title">' + E(m.text) + '</div><div class="list-sub">' + E(m.when) + '</div></div></div>'; }).join('') : Y.empty('No history yet', 'Progress on this badge will be recorded here.')) + '</div></section>' +
+      '<p class="mt14 row-wrap"><a class="btn btn-secondary btn-small" href="#/moments">Back to Moments</a></p>';
   };
   Y.momentsTeaser = function () {
     var info = Y.pointsInfo();
@@ -87,7 +116,7 @@
           '<form class="comment-form" id="form-comment" data-id="' + p.id + '" novalidate><label class="sr" for="cm-' + p.id + '">Write a comment</label><input class="input" id="cm-' + p.id + '" name="comment" maxlength="200" placeholder="Write a comment"><button class="btn btn-secondary btn-small" type="submit">Post</button></form></details>';
     }
     var menu = '<details class="post-menu"><summary aria-label="More options for this post">More</summary><div class="menu-body">' +
-      (mine ? '<button class="btn btn-secondary btn-small" type="button" data-action="delete-post" data-id="' + p.id + '">Delete my post</button>'
+      (mine ? audienceForm(p) + '<button class="btn btn-secondary btn-small" type="button" data-action="delete-post" data-id="' + p.id + '">Delete my post</button>'
         : '<details class="sub"><summary>Report this post</summary><form id="form-report" data-id="' + p.id + '" novalidate><label class="sr" for="rp-' + p.id + '">Reason</label><select class="input" id="rp-' + p.id + '" name="reason">' + Y.REPORT_REASONS.map(function (r) { return '<option>' + E(r) + '</option>'; }).join('') + '</select><button class="btn btn-secondary btn-small mt8" type="submit">Send report</button></form></details>' +
           '<button class="btn btn-secondary btn-small" type="button" data-action="block" data-id="' + a.id + '">Block ' + E(a.name) + '</button>') +
       '</div></details>';
@@ -105,7 +134,8 @@
       '<div class="sheet"><form id="form-post" novalidate>' +
       '<div class="field"><label for="po-kind">Type</label><select class="input" id="po-kind" name="kind"><option value="text">Text</option><option value="image">Photo (placeholder in this demo)</option><option value="video">Video (placeholder in this demo)</option></select></div>' +
       '<div class="field"><label for="po-text">Your update</label><textarea class="input textarea" id="po-text" name="text" rows="4" maxlength="500" required aria-describedby="po-text-hint"></textarea><span class="hint" id="po-text-hint">Share what you are proud of, learning or planning. Keep money details out.</span></div>' +
-      '<div class="field"><label for="po-vis">Who can see it</label><select class="input" id="po-vis" name="visibility"><option value="Connections">My connections</option><option value="Only me">Only me</option></select></div>' +
+      '<div class="field"><label for="po-vis">Who can see it</label><select class="input" id="po-vis" name="visibility" data-audience-select><option value="Connections">My connections</option><option value="Selected people">Selected people</option><option value="Only me">Only me</option></select></div>' +
+      peopleChoices([]) +
       '<div class="checkbox"><input id="po-ack" name="ack" type="checkbox" required><div><label for="po-ack">This post contains no bank balances, salaries, expenses, transactions, savings or household reports.</label></div></div>' +
       '<div id="form-message" aria-live="polite"></div>' +
       '<div class="row-wrap"><button class="btn btn-primary" type="submit">Post to Circle</button><a class="btn btn-secondary" href="#/circle">Cancel</a></div></form></div>';

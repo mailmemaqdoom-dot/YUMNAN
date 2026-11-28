@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'register', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit'];
-  var NAV_OF = { 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment'];
+  var NAV_OF = { moment: 'moments', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -204,6 +204,7 @@
     var a = path[0] || 'home', b = path[1] || null, c = path[2] || null, d = path[3] || null;
     if (a === 'demo' || a === 'demo-start') return { name: 'demo-start', params: params };
     if (a === 'money' && b === 'new') return { name: 'money-new', params: params };
+    if (a === 'moments' && b) return { name: 'moment', id: b, params: params };
     if (a === 'budgets' && b === 'new') return { name: 'budget-new', params: params };
     if (a === 'budgets' && b && c === 'edit') return { name: 'budget-edit', id: b, params: params };
     if (a === 'savings' && b && c === 'edit') return { name: 'goal-edit', id: b, params: params };
@@ -351,6 +352,7 @@
       case 'goal-new': return S.goalForm();
       case 'goal-edit': return S.goalForm(r.id);
       case 'moments': return S.moments();
+      case 'moment': return Y.momentDetail(r.id);
       case 'circle-feed': return S.circleFeed();
       case 'circle-new': return S.circleNew();
       case 'circle-connections': return S.circleConnections();
@@ -556,6 +558,7 @@
       case 'share-open': state.sheet = { kind: 'share', id: id }; return route();
       case 'share-confirm': {
         var ack = document.getElementById('share-ack');
+        if (!d.privacy.circleAchievements) { showToast('Badge sharing is turned off in household settings.', true); state.sheet = null; return route(); }
         if (!ack || !ack.checked) { showToast('Tick the box to confirm what gets shared.', true); return; }
         state.sheet = null;
         var ach = Y.achievements().filter(function (a) { return a.id === id; })[0];
@@ -737,9 +740,20 @@
       if (text && Y.FINANCIAL_PATTERN.test(text)) { setError(form, 'po-text', 'This looks like financial information. Circle doesn’t allow it.'); pb = true; }
       if (!form.ack.checked) { setError(form, 'po-ack', 'Please confirm the post contains no financial information.'); pb = true; }
       if (pb) return message(form, 'error', 'Please check the highlighted fields.');
-      state.data.circle.posts.unshift({ id: Y.uid('p'), authorId: 'self', kind: kind, text: text, media: kind === 'image' ? 'Illustrative photo placeholder' : kind === 'video' ? 'Video preview placeholder. Uploads aren’t part of this demonstration.' : undefined, when: 'Just now', visibility: form.visibility.value, reactions: { love: 0, well: 0, inspired: 0 }, mine: {}, comments: [], reported: false });
+      var vis = form.visibility.value, aud = [].slice.call(form.querySelectorAll('input[name="people"]:checked')).map(function (x) { return x.value; });
+      if (vis === 'Selected people' && !aud.length) return message(form, 'error', 'Choose at least one person, or pick another option.');
+      state.data.circle.posts.unshift({ id: Y.uid('p'), authorId: 'self', kind: kind, text: text, media: kind === 'image' ? 'Illustrative photo placeholder' : kind === 'video' ? 'Video preview placeholder. Uploads aren’t part of this demonstration.' : undefined, when: 'Just now', visibility: vis, audience: vis === 'Selected people' ? aud : [], reactions: { love: 0, well: 0, inspired: 0 }, mine: {}, comments: [], reported: false });
       setBanner('info', 'Posted to your Circle in the demo.');
       return go('#/circle');
+    }
+    if (id === 'form-post-vis') {
+      var pv = Y.find(d.circle.posts, form.getAttribute('data-id'));
+      var pvis = form.visibility.value, paud = [].slice.call(form.querySelectorAll('input[name="people"]:checked')).map(function (x) { return x.value; });
+      if (!pv || pv.authorId !== 'self') return message(form, 'error', 'Only your own posts can change.');
+      if (pvis === 'Selected people' && !paud.length) return message(form, 'error', 'Choose at least one person.');
+      pv.visibility = pvis; pv.audience = pvis === 'Selected people' ? paud : [];
+      setBanner('info', 'Visibility updated on this device.');
+      return route();
     }
     if (id === 'form-circle-invite') {
       var un = form.username.value.trim().toLowerCase();
@@ -783,6 +797,7 @@
   function onChange(e) {
     var el = e.target;
     liveRefresh(el);
+    if (el.hasAttribute && el.hasAttribute('data-audience-select') && el.form) { var pf = el.form.querySelector('[data-people]'); if (pf) pf.hidden = el.value !== 'Selected people'; }
     if (el.id === 'new-from' && el.form) { /* transfer: account currency drives the amount label and preview */ }
     if (el.id === 'view-as') {
       state.viewAs = el.value;
