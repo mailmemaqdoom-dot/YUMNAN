@@ -446,6 +446,18 @@ h3 { font-size: 1.05rem; font-weight: 650; }
 .mb10 { margin-bottom: 10px; }
 .mb8 { margin-bottom: 8px; }
 .swatch.seg-0 { background: var(--seg-0); }
+
+/* ---------- household dashboard (Phase 12 refinement) ---------- */
+.plain { list-style: none; margin: var(--s-2) 0; padding: 0; display: grid; gap: var(--s-2); }
+.plain li { line-height: 1.45; }
+.dash-periods { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-3) 0; }
+.dash-periods .chip-btn { min-height: 44px; }
+.dash-periods [aria-current="page"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.dash-empty p { margin: var(--s-2) 0; }
+.dash-empty .btn { min-height: 48px; }
+.check { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; font-size: var(--fs-sm); }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); flex: 0 0 auto; }
+#form-dash-custom .field { max-width: 320px; }
 @media (min-width: 900px) {
   .cmp-grid { grid-template-columns: repeat(3, 1fr); }
   .cmp-card:first-child { grid-column: auto; }

@@ -155,7 +155,7 @@
     items.sort(function (a, b) { return order[a.level] - order[b.level]; });
     return '<ul class="plain">' + items.map(function (it) {
       var label = it.level === 'needs' ? 'Needs attention' : it.level === 'coming' ? 'Coming up' : 'For information';
-      var btn = it.dismissable ? ' <button class="btn btn-quiet" type="button" data-action="dash-dismiss" data-key="' + esc(it.key) + '" data-id="' + esc(hid) + '">Dismiss</button>' : '';
+      var btn = it.dismissable ? ' <button class="btn btn-secondary btn-small" type="button" data-action="dash-dismiss" data-key="' + esc(it.key) + '" data-id="' + esc(hid) + '">Dismiss</button>' : '';
       return '<li><strong>' + esc(label) + '</strong> · ' + esc(it.text) + btn + '</li>';
     }).join('') + '</ul><p class="small muted">Overdue items cannot be dismissed.</p>';
   }
@@ -185,14 +185,14 @@
     if (!st || st.key !== key) st = load(hid, key, prefs, custom);
 
     var back = '<p class="small"><a href="#/cloud/household/' + esc(hid) + '">← Household</a></p>';
-    var nav = '<nav class="chip-row" aria-label="Period">' + D.PERIODS.filter(function (p) { return p[0] !== 'custom'; }).map(function (p) {
-      return '<a class="chip" href="#/cloud/household/' + esc(hid) + '/dashboard?period=' + esc(p[0]) + '"' + (prefs.period === p[0] ? ' aria-current="page"' : '') + '>' + esc(p[1]) + '</a>';
+    var nav = '<nav class="dash-periods" aria-label="Period">' + D.PERIODS.filter(function (p) { return p[0] !== 'custom'; }).map(function (p) {
+      return '<a class="chip-btn" href="#/cloud/household/' + esc(hid) + '/dashboard?period=' + esc(p[0]) + '"' + (prefs.period === p[0] ? ' aria-current="page"' : '') + '>' + esc(p[1]) + '</a>';
     }).join('') + '</nav>';
     var today = Y.isoToday();
     var customForm = '<form id="form-dash-custom" data-household="' + esc(hid) + '" class="mt8" novalidate>' +
       '<div class="field"><label for="dash-from">From</label><input class="input" type="date" id="dash-from" name="from" max="' + esc(today) + '" value="' + esc(params.from || '') + '"></div>' +
       '<div class="field"><label for="dash-to">To</label><input class="input" type="date" id="dash-to" name="to" max="' + esc(today) + '" value="' + esc(params.to || '') + '"></div>' +
-      '<p class="form-message" id="form-message" role="status"></p><button class="btn btn-quiet" type="submit">Show custom period</button></form>';
+      '<p class="form-message" id="form-message" role="status"></p><button class="btn btn-secondary" type="submit">Show custom period</button></form>';
     var head = back + '<h1 class="display">Household dashboard</h1>' +
       '<p class="lede">Every figure is worked out from your records. Totals are kept per currency, and nothing is converted.</p>' + nav +
       '<details class="mt8"><summary>Custom period</summary>' + customForm + '</details>';
@@ -201,6 +201,14 @@
     if (st.error) return head + '<p class="error" role="alert">' + esc(st.error) + '</p>';
 
     var sum = st.summary, per = st.period;
+    var hasRecords = (sum.flows || []).length || (sum.accounts || []).length || (sum.assets || []).length ||
+      (sum.liabilities || []).length || (sum.goals || []).length || (sum.reminders || []).length;
+    if (!hasRecords) {
+      return head + '<section class="card dash-empty" aria-labelledby="dash-empty-h"><h2 id="dash-empty-h" class="h-card-title">Your household overview</h2>' +
+        '<p>This page brings together money coming in and going out, what you have saved, and your household records. It fills in as you add them.</p>' +
+        '<p class="small muted">Start with an account, then record a transaction. Nothing here is required, and you can come back at any time.</p>' +
+        '<p><a class="btn btn-primary" href="#/cloud/household/' + esc(hid) + '">Add an account or transaction</a></p></section>';
+    }
     var rec = D.reconcile(sum);
     var out = head + '<p class="small muted">Period: ' + esc(per.label) + ' (' + esc(per.from) + ' to ' + esc(per.to) + ', ' + esc(sum.timezone) + ' time).</p>';
     out += rec.ok ? '<p class="small">Category totals agree with the ledger.</p>' :
