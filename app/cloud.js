@@ -61,6 +61,11 @@
     }
   }
   function failure(status, data) {
+    // Database rules raise plain-language messages with code P0001; they are written for people and safe to show.
+    if (data && data.code === 'P0001' && typeof data.message === 'string' && data.message) {
+      return { code: 'P0001', status: status, message: data.message };
+    }
+    if (data && data.code === '42501') return { code: '42501', status: status, message: 'You do not have permission to do that.' };
     var code = (data && (data.error_code || data.code)) || '';
     if (!code && data && typeof data.msg === 'string' && /rate/i.test(data.msg)) code = 'over_request_rate_limit';
     if (!code) code = status === 401 || status === 403 ? 'session_not_found' : 'http_' + status;

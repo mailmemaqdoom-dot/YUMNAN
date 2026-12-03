@@ -223,6 +223,7 @@
     if (a === 'demo' || a === 'demo-start') return { name: 'demo-start', params: params };
     if (a === 'cloud') {
       if (b === 'household' && c === 'new') return { name: 'cloud-household-new', params: params };
+      if (b === 'household' && c) return { name: 'cloud-household', id: c, params: params };
       return { name: 'cloud-' + (b || 'home'), params: params };
     }
     if (a === 'start' || a === 'register') return { name: b === 'household' ? 'start-household' : b === 'owner' ? 'start-owner' : b === 'ready' ? 'start-ready' : 'start', params: params };
@@ -351,12 +352,12 @@
   }
 
   /* Real accounts. Signed-out visitors can only reach the sign-in, sign-up and recovery screens. */
-  var CLOUD_SIGNED_IN = ['cloud-home', 'cloud-household-new'];
+  var CLOUD_SIGNED_IN = ['cloud-home', 'cloud-household-new', 'cloud-household'];
   function renderCloud(r) {
     if (CLOUD_SIGNED_IN.indexOf(r.name) >= 0 && !Y.cloud.isSignedIn()) { location.hash = '#/cloud/sign-in'; return; }
     if (Y.cloudScreenNames.indexOf(r.name) < 0) { location.hash = Y.cloud.isSignedIn() ? '#/cloud/home' : '#/cloud/sign-in'; return; }
     var root = document.getElementById('app');
-    root.innerHTML = publicLayout(Y.cloudScreenFor(r.name));
+    root.innerHTML = publicLayout(Y.cloudScreenFor(r.name, r));
     applyMotion(root);
     placeIndicators();
     syncChrome();

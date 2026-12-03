@@ -105,7 +105,7 @@
     else if (!st.households.length) list = '<div class="card"><h2 class="h-card-title">No household yet</h2><p class="small muted mt8">Create a household to start. You’ll be its Owner.</p><p class="mt12"><a class="btn btn-primary btn-small" href="#/cloud/household/new">Create a household</a></p></div>';
     else list = st.households.map(function (r) {
       var h = r.households;
-      return '<section class="card mt12"><h2 class="h-card-title">' + E(h.name) + '</h2><p class="small muted mt8">' + E(r.role) + ' · ' + E(h.master_currency) + (h.country_code ? ' · ' + E(COUNTRIES[h.country_code] || h.country_code) : '') + '</p></section>';
+      return '<section class="card mt12"><h2 class="h-card-title"><a href="#/cloud/household/' + E(h.id) + '">' + E(h.name) + '</a></h2><p class="small muted mt8">' + E(r.role) + ' · ' + E(h.master_currency) + (h.country_code ? ' · ' + E(COUNTRIES[h.country_code] || h.country_code) : '') + '</p></section>';
     }).join('');
     var user = Y.cloud.user();
     var who = user && user.user_metadata && user.user_metadata.display_name ? user.user_metadata.display_name : (user && user.email) || '';
@@ -127,6 +127,78 @@
       '<p class="muted mt18"><a href="#/cloud/home">Back to your households</a></p>';
   };
 
+  /* ---------- household money: accounts, categories and transactions, read and written through RLS-protected functions ---------- */
+  var KINDS = { bank: 'Bank', cash: 'Cash', wallet: 'Wallet', card: 'Card', investment: 'Investment', other: 'Other' };
+  var MONEY = /^\d{1,12}(\.\d{1,2})?$/;
+
+  function loadDetail(id) {
+    var d = { id: id, loading: true, ready: false, error: '', accounts: [], categories: [], transactions: [] };
+    Y.cloudState.detail = d;
+    var q = 'household_id=eq.' + encodeURIComponent(id);
+    Promise.all([
+      Y.cloud.select('accounts?select=id,name,kind,currency,opening_balance,archived&' + q + '&order=created_at.asc'),
+      Y.cloud.select('categories?select=id,name,kind&' + q + '&archived=eq.false&order=name.asc'),
+      Y.cloud.select('transactions?select=id,kind,amount,currency,occurred_on,memo,account_id,category_id&' + q + '&order=occurred_on.desc,created_at.desc&limit=50')
+    ]).then(function (r) {
+      d.accounts = r[0] || []; d.categories = r[1] || []; d.transactions = r[2] || [];
+    }, function (err) {
+      d.error = (err && err.message) || 'Could not load this household.';
+    }).then(function () { d.loading = false; d.ready = true; Y.route(); });
+  }
+
+  function money(amount, cur) {
+    var n = Number(amount);
+    return E(cur) + ' ' + (isFinite(n) ? n.toFixed(2) : '—');
+  }
+
+  function today() {
+    var t = new Date();
+    return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  }
+
+  S.cloudHousehold = function (ctx) {
+    var id = ctx && ctx.id;
+    if (!id) return '<p>That household was not found.</p>';
+    var d = Y.cloudState.detail;
+    if (!d || d.id !== id) { loadDetail(id); d = Y.cloudState.detail; }
+    if (!d.ready) return '<p class="muted" role="status">Loading household money…</p>';
+    if (d.error) return '<div class="notice is-warning" role="alert"><p>' + E(d.error) + '</p></div><p class="mt12"><a href="#/cloud/home">Back to your households</a></p>';
+
+    var hid = E(id);
+    var accounts = d.accounts.filter(function (a) { return !a.archived; });
+    var accountList = accounts.length ? accounts.map(function (a) {
+      return '<li><strong>' + E(a.name) + '</strong> · ' + E(KINDS[a.kind] || a.kind) + ' · ' + E(a.currency) + ' · opening ' + money(a.opening_balance, a.currency) + '</li>';
+    }).join('') : '<li class="muted">No accounts yet.</li>';
+    var catOptions = d.categories.map(function (c) { return '<option value="' + E(c.id) + '">' + E(c.name) + ' (' + E(c.kind) + ')</option>'; }).join('');
+    var accOptions = accounts.map(function (a) { return '<option value="' + E(a.id) + '">' + E(a.name) + ' · ' + E(a.currency) + '</option>'; }).join('');
+    var txList = d.transactions.length ? '<ul class="list-plain">' + d.transactions.map(function (t) {
+      var acc = d.accounts.filter(function (a) { return a.id === t.account_id; })[0];
+      return '<li>' + E(t.occurred_on) + ' · ' + (t.kind === 'income' ? 'In' : 'Out') + ' ' + money(t.amount, t.currency) + (acc ? ' · ' + E(acc.name) : '') + (t.memo ? ' · ' + E(t.memo) : '') + '</li>';
+    }).join('') + '</ul>' : '<p class="muted">No transactions recorded yet.</p>';
+
+    return '<h1 class="display">Household money</h1>' +
+      '<section class="card mt12"><h2 class="h-card-title">Accounts</h2><ul class="list-plain">' + accountList + '</ul></section>' +
+      '<section class="card mt12"><h2 class="h-card-title">Add an account</h2>' +
+      '<form id="form-cloud-account" data-household="' + hid + '" novalidate>' +
+      '<div class="field"><label for="cloud-acc-name">Account name</label><input class="input" id="cloud-acc-name" name="name" maxlength="80" required></div>' +
+      '<div class="field"><label for="cloud-acc-kind">Type</label><select class="input" id="cloud-acc-kind" name="kind">' + Object.keys(KINDS).map(function (k) { return '<option value="' + k + '">' + KINDS[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="cloud-acc-currency">Currency</label><select class="input" id="cloud-acc-currency" name="currency">' + options(CURRENCIES, 'INR') + '</select></div>' +
+      '<div class="field"><label for="cloud-acc-opening">Opening balance</label><input class="input" id="cloud-acc-opening" name="opening" inputmode="decimal" value="0"></div>' +
+      '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Add account</button></form></section>' +
+      '<section class="card mt12"><h2 class="h-card-title">Record a transaction</h2>' +
+      (accounts.length ? '<form id="form-cloud-tx" data-household="' + hid + '" novalidate>' +
+        '<div class="field"><label for="cloud-tx-kind">Type</label><select class="input" id="cloud-tx-kind" name="kind"><option value="expense">Expense</option><option value="income">Income</option></select></div>' +
+        '<div class="field"><label for="cloud-tx-account">Account</label><select class="input" id="cloud-tx-account" name="account">' + accOptions + '</select></div>' +
+        '<div class="field"><label for="cloud-tx-category">Category (optional)</label><select class="input" id="cloud-tx-category" name="category"><option value="">No category</option>' + catOptions + '</select></div>' +
+        '<div class="field"><label for="cloud-tx-amount">Amount</label><input class="input" id="cloud-tx-amount" name="amount" inputmode="decimal" required><p class="small muted">In the account’s currency.</p></div>' +
+        '<div class="field"><label for="cloud-tx-date">Date</label><input class="input" id="cloud-tx-date" name="occurred" type="date" value="' + today() + '" required></div>' +
+        '<div class="field"><label for="cloud-tx-memo">Note (optional)</label><input class="input" id="cloud-tx-memo" name="memo" maxlength="200"></div>' +
+        '<div id="form-message" aria-live="polite"></div><button class="btn btn-primary btn-small" type="submit">Record transaction</button></form>'
+        : '<p class="muted">Add an account first.</p>') + '</section>' +
+      '<section class="card mt12"><h2 class="h-card-title">Recent transactions</h2>' + txList + '</section>' +
+      '<p class="mt18"><a href="#/cloud/home">Back to your households</a></p>';
+  };
+
   var SCREENS = {
     'cloud-sign-in': S.cloudSignIn,
     'cloud-sign-up': S.cloudSignUp,
@@ -134,12 +206,15 @@
     'cloud-forgot': S.cloudForgot,
     'cloud-reset': S.cloudReset,
     'cloud-home': S.cloudHome,
-    'cloud-household-new': S.cloudHouseholdNew
+    'cloud-household-new': S.cloudHouseholdNew,
+    'cloud-household': S.cloudHousehold
   };
-  Y.cloudScreenFor = function (name) { return SCREENS[name] ? SCREENS[name]() : ''; };
+  Y.cloudScreenFor = function (name, ctx) { return SCREENS[name] ? SCREENS[name](ctx) : ''; };
   Y.cloudScreenNames = Object.keys(SCREENS);
 
   /* ---------- submissions ---------- */
+  /* form.name is the form’s own property, so named controls are read through form.elements. */
+  function fld(form, n) { return form.elements && form.elements.namedItem ? form.elements.namedItem(n) : form[n]; }
   function busy(form, on) {
     var b = form.querySelector('button[type="submit"]');
     if (b) { b.disabled = on; b.setAttribute('aria-busy', String(on)); }
@@ -163,7 +238,7 @@
       });
     }
     if (id === 'form-cloud-signup') {
-      var name = form.name.value.trim(), em = form.email.value.trim().toLowerCase(), p = form.password.value;
+      var name = fld(form, 'name').value.trim(), em = form.email.value.trim().toLowerCase(), p = form.password.value;
       if (!name) { setError(form, 'cloud-signup-name', 'Enter your name.'); return; }
       if (!emailOk(em)) { setError(form, 'cloud-signup-email', 'Enter a valid email address.'); return; }
       if (p.length < MIN_PASSWORD) { setError(form, 'cloud-signup-password', 'Use at least ' + MIN_PASSWORD + ' characters.'); return; }
@@ -204,7 +279,7 @@
       }, function (err) { clearPasswords(form); busy(form, false); message(form, 'error', err.message); });
     }
     if (id === 'form-cloud-household') {
-      var hn = form.name.value.trim(), cur = form.currency.value, country = form.country.value, tz = form.timezone.value.trim();
+      var hn = fld(form, 'name').value.trim(), cur = form.currency.value, country = form.country.value, tz = form.timezone.value.trim();
       if (hn.length < 2 || hn.length > 60) { setError(form, 'cloud-hh-name', 'Use between 2 and 60 characters.'); return; }
       if (!CURRENCIES[cur]) { setError(form, 'cloud-hh-currency', 'Choose a currency from the list.'); return; }
       if (!COUNTRIES[country]) { setError(form, 'cloud-hh-country', 'Choose a country from the list.'); return; }
@@ -213,6 +288,29 @@
       return Y.cloud.rpc('create_household', { p_name: hn, p_currency: cur, p_country: country, p_timezone: tz }).then(function () {
         Y.cloudState.households = null;
         Y.go('#/cloud/home');
+      }, function (err) { busy(form, false); message(form, 'error', err.message); });
+    }
+    if (id === 'form-cloud-account') {
+      var ah = form.getAttribute('data-household');
+      var an = fld(form, 'name').value.trim(), ak = form.kind.value, ac = form.currency.value, ao = form.opening.value.trim() || '0';
+      if (an.length < 1 || an.length > 80) { setError(form, 'cloud-acc-name', 'Use 1 to 80 characters.'); return; }
+      if (!KINDS[ak]) { setError(form, 'cloud-acc-kind', 'Choose a type from the list.'); return; }
+      if (!CURRENCIES[ac]) { setError(form, 'cloud-acc-currency', 'Choose a currency from the list.'); return; }
+      if (!MONEY.test(ao)) { setError(form, 'cloud-acc-opening', 'Enter an amount such as 1500 or 1500.50.'); return; }
+      busy(form, true);
+      return Y.cloud.rpc('create_account', { p_household: ah, p_name: an, p_kind: ak, p_currency: ac, p_opening: ao }).then(function () {
+        Y.cloudState.detail = null; Y.route();
+      }, function (err) { busy(form, false); message(form, 'error', err.message); });
+    }
+    if (id === 'form-cloud-tx') {
+      var th = form.getAttribute('data-household');
+      var tk = form.kind.value, ta = form.amount.value.trim(), tdt = form.occurred.value, tacc = form.account.value, tcat = form.category.value || null, tm = form.memo.value.trim();
+      if (!MONEY.test(ta) || Number(ta) <= 0) { setError(form, 'cloud-tx-amount', 'Enter an amount greater than zero, such as 250 or 250.50.'); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tdt)) { setError(form, 'cloud-tx-date', 'Choose a date.'); return; }
+      if (!tacc) { setError(form, 'cloud-tx-account', 'Choose an account.'); return; }
+      busy(form, true);
+      return Y.cloud.rpc('record_transaction', { p_household: th, p_account: tacc, p_category: tcat, p_kind: tk, p_amount: ta, p_occurred: tdt, p_memo: tm || null }).then(function () {
+        Y.cloudState.detail = null; Y.route();
       }, function (err) { busy(form, false); message(form, 'error', err.message); });
     }
     return null;

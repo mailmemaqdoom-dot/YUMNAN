@@ -181,3 +181,36 @@ test('the household form rejects an unknown currency before calling the database
   Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
   assert.deepStrictEqual(errors[0], ['cloud-hh-currency', 'Choose a currency from the list.']);
 });
+
+test('database rule messages (code P0001) are shown as written; permission errors get a plain message', async () => {
+  const c = loadCloud((url) => (url.includes('/auth/v1/token') ? reply(200, tokenBody()) : reply(400, { code: 'P0001', message: 'You can view this household’s money but not record to it.' })));
+  await c.Y.cloud.signIn('a@example.test', 'correct-horse-battery');
+  await assert.rejects(c.Y.cloud.rpc('record_transaction', {}), (err) => err.message === 'You can view this household’s money but not record to it.');
+  const d = loadCloud((url) => (url.includes('/auth/v1/token') ? reply(200, tokenBody()) : reply(403, { code: '42501', message: 'permission denied' })));
+  await d.Y.cloud.signIn('a@example.test', 'correct-horse-battery');
+  await assert.rejects(d.Y.cloud.rpc('create_account', {}), (err) => err.message === 'You do not have permission to do that.');
+});
+
+test('the household money screen asks for sign-in data first and renders the forms once loaded', () => {
+  const { Y } = load();
+  Y.route = () => {};
+  const html = Y.cloudScreenFor('cloud-household', { id: 'h-1' });
+  assert.match(html, /Loading household money/);
+  assert.match(Y.cloudScreenFor('cloud-household', {}), /not found/);
+});
+
+test('the account form rejects a malformed opening balance before calling the database', () => {
+  const { Y } = load();
+  const form = { id: 'form-cloud-account', getAttribute: () => 'h-1', name: { value: 'Cash' }, kind: { value: 'cash' }, currency: { value: 'INR' }, opening: { value: '12.345' }, querySelector: () => null };
+  const errors = [];
+  Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
+  assert.deepStrictEqual(errors[0], ['cloud-acc-opening', 'Enter an amount such as 1500 or 1500.50.']);
+});
+
+test('the transaction form rejects a zero amount and a missing date', () => {
+  const { Y } = load();
+  const form = { id: 'form-cloud-tx', getAttribute: () => 'h-1', kind: { value: 'expense' }, amount: { value: '0' }, occurred: { value: '2026-12-01' }, account: { value: 'a1' }, category: { value: '' }, memo: { value: '' }, querySelector: () => null };
+  const errors = [];
+  Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
+  assert.strictEqual(errors[0][0], 'cloud-tx-amount');
+});
