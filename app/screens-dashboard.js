@@ -43,7 +43,7 @@
   S.home = function () {
     var me = Y.me(), fin = Y.can('fin_household'), data = Y.state.data;
     var head = '<div class="screen-head dash-head"><div><p class="eyebrow">' + E(Y.VOCAB.home) + ' · ' + E(Y.greetingFor(me.name)) + '</p><h1 class="display">' + E(data.household.name) + '</h1></div>' +
-      Y.masterChip() + '</div>' + (Y.dailyTeaser ? Y.dailyTeaser() : '');
+      Y.masterChip() + '</div>' + (Y.dailyTeaser ? Y.dailyTeaser() : '') + Y.declDashboardHtml();
     if (!data.transactions.length) {
       return head + Y.empty('Let’s begin', Y.COPY.firstEntry) +
         '<div class="row-wrap mt14"><a class="btn btn-primary" href="#/money/new?type=in">Add income</a><a class="btn btn-secondary" href="#/money/new?type=out">Add expense</a></div>';

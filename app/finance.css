@@ -98,3 +98,33 @@
 .chip-btn:hover, .chip-btn:focus-visible { background: var(--strip); }
 .cat-row-actions { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) { .cat-hit, .chip-btn { transition: none; } }
+
+/* ----- financial declaration and opening position (Phase 2). Tokens only. ----- */
+.decl-progress { margin: 0 0 var(--s-4); }
+.decl-progress ol { display: flex; gap: var(--s-2); list-style: none; margin: 0 0 var(--s-2); padding: 0; flex-wrap: wrap; }
+.decl-step a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-decoration: none; color: var(--text-muted); }
+.decl-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-strong); background: transparent; display: block; }
+.decl-step.is-done .decl-dot { background: var(--olive-muted, var(--accent)); border-color: var(--accent); }
+.decl-step.is-current .decl-dot { width: 16px; height: 16px; background: var(--warm); border-color: var(--warm); }
+.decl-step a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-pill); }
+.decl-welcome .stack { margin: var(--s-3) 0; padding-left: var(--s-4); }
+.decl-kinds { margin: 0 0 var(--s-3); }
+.decl-kinds .chip-btn.is-on { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.decl-own .decl-own-member, .decl-own .decl-own-joint { display: none; }
+.decl-own[data-own="member"] .decl-own-member { display: block; margin-top: var(--s-3); }
+.decl-own[data-own="joint"] .decl-own-joint { display: block; margin-top: var(--s-3); }
+.decl-joint-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--touch); }
+.decl-joint-row .input { width: 96px; }
+.decl-check { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--touch); }
+.decl-check input { width: 22px; height: 22px; accent-color: var(--accent); }
+.decl-row .row-actions { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.list-value { font-family: var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.decl-prompt { display: grid; gap: var(--s-3); margin-bottom: var(--s-3); background: var(--gradient-warm); }
+.decl-dash { margin-bottom: var(--s-3); }
+.decl-dash .kpi-value { font-size: 1.25rem; }
+.is-focus { box-shadow: 0 0 0 2px var(--warm); }
+.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th, .table td { text-align: right; padding: var(--s-2) var(--s-2); border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+.table th:first-child, .table td:first-child, .table tbody th { text-align: left; font-weight: 600; }
+.table thead th { border-top: 0; color: var(--text-muted); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .kpi-link:hover, .kpi-link:active { transform: none; } }
