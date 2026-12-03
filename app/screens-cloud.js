@@ -132,15 +132,23 @@
   var MONEY = /^\d{1,12}(\.\d{1,2})?$/;
 
   function loadDetail(id) {
-    var d = { id: id, loading: true, ready: false, error: '', accounts: [], categories: [], transactions: [] };
+    var d = { id: id, loading: true, ready: false, error: '', accounts: [], categories: [], transactions: [], income: [], assets: [], liabilities: [], goals: [], declarations: [], requests: [] };
     Y.cloudState.detail = d;
     var q = 'household_id=eq.' + encodeURIComponent(id);
     Promise.all([
       Y.cloud.select('accounts?select=id,name,kind,currency,opening_balance,archived&' + q + '&order=created_at.asc'),
       Y.cloud.select('categories?select=id,name,kind&' + q + '&archived=eq.false&order=name.asc'),
-      Y.cloud.select('transactions?select=id,kind,amount,currency,occurred_on,memo,account_id,category_id&' + q + '&order=occurred_on.desc,created_at.desc&limit=50')
+      Y.cloud.select('transactions?select=id,kind,amount,currency,occurred_on,memo,account_id,category_id&' + q + '&order=occurred_on.desc,created_at.desc&limit=50'),
+      Y.cloud.select('income_sources?select=id,name,kind,currency,monthly_amount&' + q + '&order=created_at.asc'),
+      Y.cloud.select('assets?select=id,name,kind,currency,value&' + q + '&order=created_at.asc'),
+      Y.cloud.select('liabilities?select=id,name,kind,currency,balance&' + q + '&order=created_at.asc'),
+      Y.cloud.select('savings_goals?select=id,name,currency,target_amount,saved_amount&' + q + '&order=created_at.asc'),
+      Y.cloud.select('declarations?select=id,period,currency,monthly_income,total_assets,total_liabilities,net_worth&' + q + '&order=period.desc'),
+      Y.cloud.select('money_requests?select=id,amount,currency,purpose,status,requested_by,decision_note,created_at&' + q + '&order=created_at.desc&limit=30')
     ]).then(function (r) {
       d.accounts = r[0] || []; d.categories = r[1] || []; d.transactions = r[2] || [];
+      d.income = r[3] || []; d.assets = r[4] || []; d.liabilities = r[5] || []; d.goals = r[6] || [];
+      d.declarations = r[7] || []; d.requests = r[8] || [];
     }, function (err) {
       d.error = (err && err.message) || 'Could not load this household.';
     }).then(function () { d.loading = false; d.ready = true; Y.route(); });
@@ -154,6 +162,95 @@
   function today() {
     var t = new Date();
     return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  }
+
+  var INCOME_KINDS = { salary: 'Salary', business: 'Business', other: 'Other' };
+  var ASSET_KINDS = { property: 'Property', vehicle: 'Vehicle', investment: 'Investment', cash_equivalent: 'Cash equivalent', other: 'Other' };
+  var LIAB_KINDS = { loan: 'Loan', card: 'Credit card', other: 'Other' };
+
+  function lastMonth() {
+    var t = new Date();
+    t.setMonth(t.getMonth() - 1);
+    return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0');
+  }
+
+  function kindSelect(id, map) {
+    return '<select class="input" id="' + id + '" name="kind">' + Object.keys(map).map(function (k) { return '<option value="' + k + '">' + E(map[k]) + '</option>'; }).join('') + '</select>';
+  }
+
+  function listOf(rows, render) { return rows.length ? rows.map(render).join('') : '<li class="muted">None yet.</li>'; }
+
+  function modulesHtml(d, hid) {
+    var me = Y.cloud.user();
+    var mine = me ? me.id : '';
+    var goalOptions = d.goals.map(function (g) { return '<option value="' + E(g.id) + '">' + E(g.name) + '</option>'; }).join('');
+    var decls = d.declarations.length ? '<ul class="list-plain">' + d.declarations.map(function (x) {
+      return '<li><strong>' + E(x.period) + '</strong> · net worth ' + money(x.net_worth, x.currency) + ' · assets ' + money(x.total_assets, x.currency) + ' · liabilities ' + money(x.total_liabilities, x.currency) + ' · monthly income ' + money(x.monthly_income, x.currency) + '</li>';
+    }).join('') + '</ul>' : '<p class="muted">No declarations confirmed yet.</p>';
+    var reqs = d.requests.length ? '<ul class="list-plain">' + d.requests.map(function (r) {
+      var mineReq = r.requested_by === mine;
+      var status = r.status === 'pending' ? 'Waiting for a decision' : (r.status === 'approved' ? 'Approved' : 'Declined');
+      var actions = (r.status === 'pending' && !mineReq)
+        ? '<p class="row-wrap mt8"><button class="btn btn-primary btn-small" type="button" data-action="cloud-decide" data-id="' + E(r.id) + '" data-decision="approved">Approve</button> <button class="btn btn-secondary btn-small" type="button" data-action="cloud-decide" data-id="' + E(r.id) + '" data-decision="declined">Decline</button></p>'
+        : '';
+      return '<li><strong>' + money(r.amount, r.currency) + '</strong> for ' + E(r.purpose) + ' · ' + (mineReq ? 'Your request' : 'Requested by a member') + ' · ' + status + (r.decision_note ? ' · “' + E(r.decision_note) + '”' : '') + actions + '</li>';
+    }).join('') + '</ul>' : '<p class="muted">No requests yet.</p>';
+
+    return '<section class="card mt12"><h2 class="h-card-title">Income</h2><ul class="list-plain">' + listOf(d.income, function (x) {
+        return '<li>' + E(x.name) + ' · ' + E(INCOME_KINDS[x.kind] || x.kind) + ' · ' + money(x.monthly_amount, x.currency) + ' a month</li>';
+      }) + '</ul>' +
+      '<form id="form-cloud-income" data-household="' + hid + '" novalidate>' +
+      '<div class="field"><label for="cloud-inc-name">Source name</label><input class="input" id="cloud-inc-name" name="name" maxlength="80" required></div>' +
+      '<div class="field"><label for="cloud-inc-kind">Type</label>' + kindSelect('cloud-inc-kind', INCOME_KINDS) + '</div>' +
+      '<div class="field"><label for="cloud-inc-currency">Currency</label><select class="input" id="cloud-inc-currency" name="currency">' + options(CURRENCIES, 'INR') + '</select></div>' +
+      '<div class="field"><label for="cloud-inc-monthly">Monthly amount</label><input class="input" id="cloud-inc-monthly" name="monthly" inputmode="decimal" required></div>' +
+      '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Add income</button></form></section>' +
+
+      '<section class="card mt12"><h2 class="h-card-title">Assets</h2><ul class="list-plain">' + listOf(d.assets, function (x) {
+        return '<li>' + E(x.name) + ' · ' + E(ASSET_KINDS[x.kind] || x.kind) + ' · ' + money(x.value, x.currency) + '</li>';
+      }) + '</ul>' +
+      '<form id="form-cloud-asset" data-household="' + hid + '" novalidate>' +
+      '<div class="field"><label for="cloud-ast-name">Asset name</label><input class="input" id="cloud-ast-name" name="name" maxlength="80" required></div>' +
+      '<div class="field"><label for="cloud-ast-kind">Type</label>' + kindSelect('cloud-ast-kind', ASSET_KINDS) + '</div>' +
+      '<div class="field"><label for="cloud-ast-currency">Currency</label><select class="input" id="cloud-ast-currency" name="currency">' + options(CURRENCIES, 'INR') + '</select></div>' +
+      '<div class="field"><label for="cloud-ast-value">Current value</label><input class="input" id="cloud-ast-value" name="value" inputmode="decimal" required></div>' +
+      '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Add asset</button></form></section>' +
+
+      '<section class="card mt12"><h2 class="h-card-title">Liabilities</h2><ul class="list-plain">' + listOf(d.liabilities, function (x) {
+        return '<li>' + E(x.name) + ' · ' + E(LIAB_KINDS[x.kind] || x.kind) + ' · owed ' + money(x.balance, x.currency) + '</li>';
+      }) + '</ul>' +
+      '<form id="form-cloud-liability" data-household="' + hid + '" novalidate>' +
+      '<div class="field"><label for="cloud-liab-name">Name</label><input class="input" id="cloud-liab-name" name="name" maxlength="80" required></div>' +
+      '<div class="field"><label for="cloud-liab-kind">Type</label>' + kindSelect('cloud-liab-kind', LIAB_KINDS) + '</div>' +
+      '<div class="field"><label for="cloud-liab-currency">Currency</label><select class="input" id="cloud-liab-currency" name="currency">' + options(CURRENCIES, 'INR') + '</select></div>' +
+      '<div class="field"><label for="cloud-liab-balance">Amount owed</label><input class="input" id="cloud-liab-balance" name="balance" inputmode="decimal" required></div>' +
+      '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Add liability</button></form></section>' +
+
+      '<section class="card mt12"><h2 class="h-card-title">Savings goals</h2><ul class="list-plain">' + listOf(d.goals, function (g) {
+        var left = Number(g.target_amount) - Number(g.saved_amount);
+        return '<li><strong>' + E(g.name) + '</strong>: ' + money(g.saved_amount, g.currency) + ' of ' + money(g.target_amount, g.currency) + (left > 0 ? ' · ' + money(left, g.currency) + ' to go' : ' · reached') + '</li>';
+      }) + '</ul>' +
+      '<form id="form-cloud-goal" data-household="' + hid + '" novalidate>' +
+      '<div class="field"><label for="cloud-goal-name">New goal</label><input class="input" id="cloud-goal-name" name="name" maxlength="80" required></div>' +
+      '<div class="field"><label for="cloud-goal-currency">Currency</label><select class="input" id="cloud-goal-currency" name="currency">' + options(CURRENCIES, 'INR') + '</select></div>' +
+      '<div class="field"><label for="cloud-goal-target">Target</label><input class="input" id="cloud-goal-target" name="target" inputmode="decimal" required></div>' +
+      '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Create goal</button></form>' +
+      (d.goals.length ? '<form id="form-cloud-goal-add" data-household="' + hid + '" novalidate class="mt12">' +
+        '<div class="field"><label for="cloud-goal-pick">Add to a goal</label><select class="input" id="cloud-goal-pick" name="goal">' + goalOptions + '</select></div>' +
+        '<div class="field"><label for="cloud-goal-amount">Amount</label><input class="input" id="cloud-goal-amount" name="amount" inputmode="decimal" required></div>' +
+        '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Add to goal</button></form>' : '') + '</section>' +
+
+      '<section class="card mt12"><h2 class="h-card-title">Monthly declaration</h2>' + decls +
+      '<form id="form-cloud-declare" data-household="' + hid + '" novalidate>' +
+      '<div class="field"><label for="cloud-decl-period">Month (YYYY-MM)</label><input class="input" id="cloud-decl-period" name="period" value="' + lastMonth() + '" pattern="[0-9]{4}-(0[1-9]|1[0-2])" required><p class="small muted">Confirming freezes this month. Income, assets and liabilities in other currencies must be removed first.</p></div>' +
+      '<div id="form-message" aria-live="polite"></div><button class="btn btn-primary btn-small" type="submit">Confirm declaration</button></form></section>' +
+
+      '<section class="card mt12"><h2 class="h-card-title">Money requests</h2>' + reqs +
+      '<form id="form-cloud-request" data-household="' + hid + '" novalidate>' +
+      '<div class="field"><label for="cloud-req-amount">Amount</label><input class="input" id="cloud-req-amount" name="amount" inputmode="decimal" required></div>' +
+      '<div class="field"><label for="cloud-req-currency">Currency</label><select class="input" id="cloud-req-currency" name="currency">' + options(CURRENCIES, 'INR') + '</select></div>' +
+      '<div class="field"><label for="cloud-req-purpose">What is it for?</label><input class="input" id="cloud-req-purpose" name="purpose" maxlength="200" required></div>' +
+      '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Raise request</button></form></section>';
   }
 
   S.cloudHousehold = function (ctx) {
@@ -196,6 +293,7 @@
         '<div id="form-message" aria-live="polite"></div><button class="btn btn-primary btn-small" type="submit">Record transaction</button></form>'
         : '<p class="muted">Add an account first.</p>') + '</section>' +
       '<section class="card mt12"><h2 class="h-card-title">Recent transactions</h2>' + txList + '</section>' +
+      modulesHtml(d, hid) +
       '<p class="mt18"><a href="#/cloud/home">Back to your households</a></p>';
   };
 
@@ -313,6 +411,78 @@
         Y.cloudState.detail = null; Y.route();
       }, function (err) { busy(form, false); message(form, 'error', err.message); });
     }
+    if (id.indexOf('form-cloud-') === 0 && MODULE_FORMS[id]) return MODULE_FORMS[id](form, message, setError);
     return null;
+  };
+
+  /* Each module form validates first, then calls one database function. Success reloads the household. */
+  function callFn(form, message, fn, args) {
+    busy(form, true);
+    return Y.cloud.rpc(fn, args).then(function () {
+      Y.cloudState.detail = null; Y.route();
+    }, function (err) { busy(form, false); message(form, 'error', err.message); });
+  }
+  function reject(setError, form, field, text) { setError(form, field, text); return null; }
+  function moneyOk(v) { return MONEY.test(v) && Number(v) > 0; }
+  function moneyOrZero(v) { return MONEY.test(v); }
+  function name80(v) { return v.length >= 1 && v.length <= 80; }
+
+  var MODULE_FORMS = {
+    'form-cloud-income': function (form, message, setError) {
+      var hid = form.getAttribute('data-household'), n = fld(form, 'name').value.trim(), k = form.kind.value, c = form.currency.value, m = form.monthly.value.trim();
+      if (!name80(n)) return reject(setError, form, 'cloud-inc-name', 'Use 1 to 80 characters.');
+      if (!INCOME_KINDS[k]) return reject(setError, form, 'cloud-inc-kind', 'Choose a type.');
+      if (!CURRENCIES[c]) return reject(setError, form, 'cloud-inc-currency', 'Choose a currency.');
+      if (!moneyOrZero(m)) return reject(setError, form, 'cloud-inc-monthly', 'Enter an amount such as 80000 or 80000.50.');
+      return callFn(form, message, 'add_income_source', { p_household: hid, p_name: n, p_kind: k, p_currency: c, p_monthly: m });
+    },
+    'form-cloud-asset': function (form, message, setError) {
+      var hid = form.getAttribute('data-household'), n = fld(form, 'name').value.trim(), k = form.kind.value, c = form.currency.value, v = form.value.value.trim();
+      if (!name80(n)) return reject(setError, form, 'cloud-ast-name', 'Use 1 to 80 characters.');
+      if (!ASSET_KINDS[k]) return reject(setError, form, 'cloud-ast-kind', 'Choose a type.');
+      if (!CURRENCIES[c]) return reject(setError, form, 'cloud-ast-currency', 'Choose a currency.');
+      if (!moneyOrZero(v)) return reject(setError, form, 'cloud-ast-value', 'Enter an amount such as 5000000.');
+      return callFn(form, message, 'add_asset', { p_household: hid, p_name: n, p_kind: k, p_currency: c, p_value: v });
+    },
+    'form-cloud-liability': function (form, message, setError) {
+      var hid = form.getAttribute('data-household'), n = fld(form, 'name').value.trim(), k = form.kind.value, c = form.currency.value, b = form.balance.value.trim();
+      if (!name80(n)) return reject(setError, form, 'cloud-liab-name', 'Use 1 to 80 characters.');
+      if (!LIAB_KINDS[k]) return reject(setError, form, 'cloud-liab-kind', 'Choose a type.');
+      if (!CURRENCIES[c]) return reject(setError, form, 'cloud-liab-currency', 'Choose a currency.');
+      if (!moneyOrZero(b)) return reject(setError, form, 'cloud-liab-balance', 'Enter an amount such as 2000000.');
+      return callFn(form, message, 'add_liability', { p_household: hid, p_name: n, p_kind: k, p_currency: c, p_balance: b });
+    },
+    'form-cloud-goal': function (form, message, setError) {
+      var hid = form.getAttribute('data-household'), n = fld(form, 'name').value.trim(), c = form.currency.value, t = form.target.value.trim();
+      if (!name80(n)) return reject(setError, form, 'cloud-goal-name', 'Use 1 to 80 characters.');
+      if (!CURRENCIES[c]) return reject(setError, form, 'cloud-goal-currency', 'Choose a currency.');
+      if (!moneyOk(t)) return reject(setError, form, 'cloud-goal-target', 'Enter a target greater than zero.');
+      return callFn(form, message, 'create_savings_goal', { p_household: hid, p_name: n, p_currency: c, p_target: t });
+    },
+    'form-cloud-goal-add': function (form, message, setError) {
+      var g = form.goal.value, a = form.amount.value.trim();
+      if (!g) return reject(setError, form, 'cloud-goal-pick', 'Choose a goal.');
+      if (!moneyOk(a)) return reject(setError, form, 'cloud-goal-amount', 'Enter an amount greater than zero.');
+      return callFn(form, message, 'add_to_savings_goal', { p_goal: g, p_amount: a });
+    },
+    'form-cloud-declare': function (form, message, setError) {
+      var hid = form.getAttribute('data-household'), p = form.period.value.trim();
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(p)) return reject(setError, form, 'cloud-decl-period', 'Use the form YYYY-MM, such as 2026-11.');
+      return callFn(form, message, 'confirm_declaration', { p_household: hid, p_period: p });
+    },
+    'form-cloud-request': function (form, message, setError) {
+      var hid = form.getAttribute('data-household'), a = form.amount.value.trim(), c = form.currency.value, p = form.purpose.value.trim();
+      if (!moneyOk(a)) return reject(setError, form, 'cloud-req-amount', 'Enter an amount greater than zero.');
+      if (!CURRENCIES[c]) return reject(setError, form, 'cloud-req-currency', 'Choose a currency.');
+      if (!p) return reject(setError, form, 'cloud-req-purpose', 'Say what the money is for.');
+      return callFn(form, message, 'raise_money_request', { p_household: hid, p_amount: a, p_currency: c, p_purpose: p });
+    }
+  };
+
+  /* Approve or decline a request from its button. Errors from the database are shown in the banner. */
+  Y.cloudDecide = function (requestId, decision) {
+    return Y.cloud.rpc('decide_money_request', { p_request: requestId, p_decision: decision, p_note: null }).then(function () {
+      Y.cloudState.detail = null; Y.route();
+    }, function (err) { Y.flash(err.message); });
   };
 })();

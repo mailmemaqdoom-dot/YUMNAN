@@ -662,6 +662,7 @@
     var id = el.getAttribute('data-id'), d = state.data, c = d && d.circle;
     switch (name) {
       case 'dismiss': setBanner(null); return;
+      case 'cloud-decide': { Y.cloudDecide(id, el.getAttribute('data-decision')); return; }
       case 'cloud-sign-out': {
         Y.cloud.signOut().then(function () { Y.cloudState.households = null; Y.cloudState.pendingEmail = ''; go('#/cloud/sign-in'); });
         return;

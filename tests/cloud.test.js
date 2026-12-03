@@ -214,3 +214,27 @@ test('the transaction form rejects a zero amount and a missing date', () => {
   Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
   assert.strictEqual(errors[0][0], 'cloud-tx-amount');
 });
+
+test('income form rejects a malformed monthly amount before calling the database', () => {
+  const { Y } = load();
+  const form = { id: 'form-cloud-income', getAttribute: () => 'h-1', name: { value: 'Salary' }, kind: { value: 'salary' }, currency: { value: 'INR' }, monthly: { value: '80000.505' }, querySelector: () => null };
+  const errors = [];
+  Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
+  assert.strictEqual(errors[0][0], 'cloud-inc-monthly');
+});
+
+test('goal contribution rejects zero before calling the database', () => {
+  const { Y } = load();
+  const form = { id: 'form-cloud-goal-add', getAttribute: () => 'h-1', goal: { value: 'g1' }, amount: { value: '0' }, querySelector: () => null };
+  const errors = [];
+  Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
+  assert.strictEqual(errors[0][0], 'cloud-goal-amount');
+});
+
+test('declaration month must be YYYY-MM', () => {
+  const { Y } = load();
+  const form = { id: 'form-cloud-declare', getAttribute: () => 'h-1', period: { value: '2026/11' }, querySelector: () => null };
+  const errors = [];
+  Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
+  assert.strictEqual(errors[0][0], 'cloud-decl-period');
+});
