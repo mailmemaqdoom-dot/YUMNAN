@@ -37,6 +37,7 @@
     confirm: 'Confirming freezes this declaration. Later changes go into a new declaration, and this one stays as it was.'
   };
 
+  var ADD_LABEL = { cash: 'Add cash', bank: 'Add a bank account', fd: 'Add a fixed deposit', rd: 'Add a recurring deposit', gold: 'Add gold or a precious metal', inv: 'Add an investment', other: 'Add a property or other asset', loan: 'Add a loan', card: 'Add a credit card', borrow: 'Add a borrowing', liab: 'Add another liability' };
   var OWN_TYPES = [['personal', 'Personally owned by me'], ['member', 'Owned by another member'], ['joint', 'Jointly owned'], ['household', 'Household-owned']];
   var PURITY = ['24K', '22K', '18K', 'Custom'];
   var GROUP_LABEL = { cash: 'Cash', bank: 'Bank accounts', deposits: 'Fixed and recurring deposits', gold: 'Gold and jewellery', investments: 'Investments', property: 'Property and other assets', loans: 'Loans', borrowings: 'Borrowings', otherLiab: 'Other liabilities', cards: 'Credit cards' };
@@ -514,7 +515,7 @@
           return '<a class="chip-btn' + (k === pick ? ' is-on' : '') + '" href="#/declare/' + E(def.key) + '?kind=' + E(k) + '"' + (k === pick ? ' aria-current="true"' : '') + '>' + E(KIND[k].label) + '</a>';
         }).join('') + '</div>';
       }
-      var head = (editing ? 'Edit this ' : 'Add ') + (editing ? KIND[pick].label.toLowerCase() : 'a ' + KIND[pick].label.toLowerCase());
+      var head = editing ? 'Edit this ' + KIND[pick].label.toLowerCase() : ADD_LABEL[pick];
       formCard = '<section class="card mt14" aria-labelledby="decl-form-title"><h2 class="h-card-title" id="decl-form-title">' + E(head) + '</h2>' +
         itemFormHtml(pick, item, draft, def.key, lead) + '</section>';
     }
