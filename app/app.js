@@ -221,6 +221,10 @@
     q.split('&').forEach(function (pair) { if (!pair) return; var kv = pair.split('='); params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || ''); });
     var a = path[0] || 'home', b = path[1] || null, c = path[2] || null, d = path[3] || null;
     if (a === 'demo' || a === 'demo-start') return { name: 'demo-start', params: params };
+    if (a === 'cloud') {
+      if (b === 'household' && c === 'new') return { name: 'cloud-household-new', params: params };
+      return { name: 'cloud-' + (b || 'home'), params: params };
+    }
     if (a === 'start' || a === 'register') return { name: b === 'household' ? 'start-household' : b === 'owner' ? 'start-owner' : b === 'ready' ? 'start-ready' : 'start', params: params };
     if (a === 'money' && b === 'new') return { name: 'money-new', params: params };
     if (a === 'categories') return { name: 'categories', params: params };
@@ -334,6 +338,7 @@
     var r = parseRoute();
     if (r.name === 'demo-start') { enterDemo(); return; }
     if (r.name === 'login' && state.preview) { location.hash = '#/home'; return; }
+    if (r.name.indexOf('cloud-') === 0) { renderCloud(r); return; }
     if (PUBLIC.indexOf(r.name) < 0 && PROTECTED.indexOf(r.name) < 0) r = { name: 'home', params: {} };
     if (PROTECTED.indexOf(r.name) >= 0 && !state.demo) {
       setBanner('warning', 'Sign-in isn’t available in this preview yet. You can explore the demo instead.');
@@ -343,6 +348,21 @@
     if (r.name !== 'household-permissions') state.permDraft = null;
     if (state.demo) { Y.processGovernance(); Y.syncMoments(); Y.persist(); }
     render(r);
+  }
+
+  /* Real accounts. Signed-out visitors can only reach the sign-in, sign-up and recovery screens. */
+  var CLOUD_SIGNED_IN = ['cloud-home', 'cloud-household-new'];
+  function renderCloud(r) {
+    if (CLOUD_SIGNED_IN.indexOf(r.name) >= 0 && !Y.cloud.isSignedIn()) { location.hash = '#/cloud/sign-in'; return; }
+    if (Y.cloudScreenNames.indexOf(r.name) < 0) { location.hash = Y.cloud.isSignedIn() ? '#/cloud/home' : '#/cloud/sign-in'; return; }
+    var root = document.getElementById('app');
+    root.innerHTML = publicLayout(Y.cloudScreenFor(r.name));
+    applyMotion(root);
+    placeIndicators();
+    syncChrome();
+    var main = document.getElementById('main');
+    if (main) main.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
 
   function render(r) {
@@ -641,6 +661,10 @@
     var id = el.getAttribute('data-id'), d = state.data, c = d && d.circle;
     switch (name) {
       case 'dismiss': setBanner(null); return;
+      case 'cloud-sign-out': {
+        Y.cloud.signOut().then(function () { Y.cloudState.households = null; Y.cloudState.pendingEmail = ''; go('#/cloud/sign-in'); });
+        return;
+      }
       case 'nav-toggle': { setNavExpanded(!isNavExpanded()); return; }
       case 'household-sheet': state.sheet = { kind: 'households' }; return route();
       case 'household-new': state.sheet = null; return go('#/households/new');
@@ -969,6 +993,7 @@
   function submit(form) {
     clearErrors(form);
     var id = form.id;
+    if (id.indexOf('form-cloud-') === 0) return Y.submitCloud(form, message, setError);
     if (id === 'form-login') {
       var ok = true;
       if (!emailOk(form.email.value.trim())) { setError(form, 'login-email', 'Enter an email address, for example name@example.com.'); ok = false; }
