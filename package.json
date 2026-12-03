@@ -1,6 +1,6 @@
 {
   "name": "yumnan-frontend",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "private": true,
   "description": "YUMNAN frontend (static site and demonstration application). No backend dependencies.",
   "scripts": {
