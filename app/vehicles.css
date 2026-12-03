@@ -90,6 +90,21 @@
   .veh-fields { grid-template-columns: 1fr 1fr; }
 }
 
+/* Fuel: entry feedback, summary cards, price table and trend line. */
+.veh-cards { display: grid; gap: var(--s-2); padding: 0; margin: var(--s-2) 0; }
+.veh-card { border: 1px solid var(--line); border-radius: 12px; padding: var(--s-3); background: var(--surface-raised); }
+.veh-card p { margin: var(--s-1) 0 0; }
+.veh-fields .wide { grid-column: 1 / -1; }
+.veh-fields .check { display: flex; gap: var(--s-2); align-items: flex-start; }
+.veh-fields .check input { width: auto; margin-top: 3px; }
+.live-total strong { font-variant-numeric: tabular-nums; }
+.fuel-warn { min-height: 1.4em; margin: var(--s-2) 0 0; color: var(--warn-text); font-size: var(--fs-sm); }
+.fuel-warn:empty { display: none; }
+.veh-table-wrap { overflow-x: auto; margin: var(--s-2) 0; }
+.veh-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.veh-table th, .veh-table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 1px solid var(--line); }
+.fuel-spark { display: block; width: 100%; height: 60px; color: var(--text-muted); margin: var(--s-2) 0 var(--s-1); }
+
 @media (prefers-reduced-motion: reduce) {
   .veh-tab, .veh-section > summary { transition: none; }
 }

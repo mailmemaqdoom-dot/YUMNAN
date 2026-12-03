@@ -226,6 +226,7 @@
       if (b === 'household' && c && d === 'vehicles' && path[4] === 'new') return { name: 'cloud-vehicle-new', id: c, params: params };
       if (b === 'household' && c && d === 'vehicles' && path[4]) return { name: 'cloud-vehicle', id: c, vid: path[4], tab: path[5] || 'overview', params: params };
       if (b === 'household' && c && d === 'vehicles') return { name: 'cloud-vehicles', id: c, params: params };
+      if (b === 'household' && c && d === 'fuel') return { name: 'cloud-fuel', id: c, params: params };
       if (b === 'household' && c) return { name: 'cloud-household', id: c, params: params };
       return { name: 'cloud-' + (b || 'home'), params: params };
     }
@@ -355,7 +356,7 @@
   }
 
   /* Real accounts. Signed-out visitors can only reach the sign-in, sign-up and recovery screens. */
-  var CLOUD_SIGNED_IN = ['cloud-home', 'cloud-household-new', 'cloud-household', 'cloud-vehicles', 'cloud-vehicle-new', 'cloud-vehicle'];
+  var CLOUD_SIGNED_IN = ['cloud-home', 'cloud-household-new', 'cloud-household', 'cloud-vehicles', 'cloud-vehicle-new', 'cloud-vehicle', 'cloud-fuel'];
   function renderCloud(r) {
     if (CLOUD_SIGNED_IN.indexOf(r.name) >= 0 && !Y.cloud.isSignedIn()) { location.hash = '#/cloud/sign-in'; return; }
     if (Y.cloudScreenNames.indexOf(r.name) < 0) { location.hash = Y.cloud.isSignedIn() ? '#/cloud/home' : '#/cloud/sign-in'; return; }
@@ -663,6 +664,7 @@
   function post(id) { return Y.find(state.data.circle.posts, id); }
   function act(name, el) {
     if (name.indexOf('veh-') === 0) { Y.vehicleAction(name, el); return; }
+    if (name.indexOf('fuel-') === 0) { Y.fuelAction(name, el); return; }
     var id = el.getAttribute('data-id'), d = state.data, c = d && d.circle;
     switch (name) {
       case 'dismiss': setBanner(null); return;
@@ -1003,6 +1005,7 @@
     var id = form.id;
     if (id.indexOf('form-cloud-') === 0) return Y.submitCloud(form, message, setError);
     if (id.indexOf('form-veh-') === 0) return Y.submitVehicle(form, message, setError);
+    if (id.indexOf('form-fuel-') === 0) return Y.submitFuel(form, message, setError);
     if (id === 'form-login') {
       var ok = true;
       if (!emailOk(form.email.value.trim())) { setError(form, 'login-email', 'Enter an email address, for example name@example.com.'); ok = false; }
@@ -1161,6 +1164,8 @@
     if (e.target.hasAttribute && e.target.hasAttribute('data-cat-search')) Y.categorySearch(e.target);
     if (e.target.hasAttribute && e.target.hasAttribute('data-cloud-cat-search')) Y.cloudCategorySearch(e.target);
     if (e.target.hasAttribute && e.target.hasAttribute('data-veh-search')) Y.vehicleSearch(e.target);
+    if (e.target.hasAttribute && e.target.hasAttribute('data-fuel-search')) Y.fuelSearch(e.target);
+    if (e.target.form && e.target.form.hasAttribute('data-fuel-form')) Y.fuelLive(e.target.form);
     liveRefresh(e.target);
   }
   function onChange(e) {
@@ -1168,6 +1173,8 @@
     if (el.hasAttribute && el.hasAttribute('data-backup-input')) { Y.readBackupFile(el.files && el.files[0]); return; }
     if (el.form && el.form.id === 'form-cloud-tx') { Y.cloudTxChanged(el.form); return; }
     if (el.hasAttribute && el.hasAttribute('data-veh-filter')) { Y.vehicleSearch(el); return; }
+    if (el.hasAttribute && el.hasAttribute('data-fuel-filter')) { Y.fuelSearch(el); return; }
+    if (el.form && el.form.hasAttribute('data-fuel-form')) Y.fuelLive(el.form);
     liveRefresh(el);
     if (el.hasAttribute && el.hasAttribute('data-media-input')) {
       var rec = Y.readMediaFile(el.files && el.files[0]), mm = document.getElementById('media-msg');

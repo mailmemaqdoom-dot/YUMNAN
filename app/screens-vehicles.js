@@ -6,7 +6,7 @@
   var Y = window.YUMNAN, E = Y.esc, V = Y.vehicles;
   var S = (Y.screens = Y.screens || {});
 
-  var TABS = [['overview', 'Overview'], ['maintenance', 'Maintenance history'], ['documents', 'Documents'], ['reminders', 'Reminders'], ['expenses', 'Expenses']];
+  var TABS = [['overview', 'Overview'], ['fuel', 'Fuel'], ['maintenance', 'Maintenance history'], ['documents', 'Documents'], ['reminders', 'Reminders'], ['expenses', 'Expenses']];
   var TAB_KEYS = TABS.map(function (t) { return t[0]; });
   /* Search and filter choices survive re-rendering, so typing never loses what someone has entered. */
   var UI = { list: { q: '', status: 'active' }, maint: { q: '', category: '' }, docs: { q: '' }, rem: { q: '', status: '' } };
@@ -56,14 +56,14 @@
     var q = 'household_id=eq.' + encodeURIComponent(hid);
     var st = Y.vehicleState = { hid: hid, loading: true, ready: false, error: '', household: null, accounts: [], vehicles: [], documents: [], records: [], reminders: [], links: [], transactions: [], totals: [], maintCategoryId: null };
     Promise.all([
-      Y.cloud.select('households?select=id,name,master_currency&id=eq.' + encodeURIComponent(hid)),
+      Y.cloud.select('households?select=id,name,master_currency,timezone&id=eq.' + encodeURIComponent(hid)),
       Y.cloud.select('accounts?select=id,name,currency,archived&' + q + '&order=created_at.asc'),
       Y.cloud.select('vehicles?select=*&' + q + '&order=created_at.asc'),
       Y.cloud.select('vehicle_documents?select=*&' + q + '&order=created_at.desc'),
       Y.cloud.select('maintenance_records?select=*&' + q + '&order=service_on.desc,created_at.desc'),
       Y.cloud.select('service_reminders?select=*&' + q + '&order=created_at.asc'),
       Y.cloud.select('vehicle_expenses?select=*&' + q + '&order=created_at.desc'),
-      Y.cloud.select('transactions?select=id,kind,amount,currency,occurred_on,merchant,description,account_id&' + q + '&kind=eq.expense&order=occurred_on.desc,created_at.desc&limit=300'),
+      Y.cloud.select('transactions?select=id,kind,amount,currency,occurred_on,merchant,description,account_id,category_id&' + q + '&kind=eq.expense&order=occurred_on.desc,created_at.desc&limit=300'),
       Y.cloud.select('categories?select=id,name&is_system=eq.true&name=eq.Vehicle%20Maintenance'),
       Y.cloud.rpc('vehicle_cost_totals', { p_household: hid }).catch(function () { return []; })
     ]).then(function (r) {
@@ -75,7 +75,7 @@
       st.totals = r[9] || [];
     }, function (err) {
       st.error = (err && err.message) || 'Could not load the vehicles for this household.';
-    }).then(function () { st.loading = false; st.ready = true; Y.route(); });
+    }).then(function () { return Y.fuelLoad(hid, st); }).then(function () { st.loading = false; st.ready = true; Y.route(); });
   }
   function ensure(hid) {
     var st = Y.vehicleState;
@@ -84,6 +84,7 @@
   }
   /* Called after every change, so the next draw reloads the household from the database. */
   function resetVehicles() { Y.vehicleState = null; }
+  Y.ensureVehicles = ensure;
   function vehicleById(st, id) { return st.vehicles.filter(function (v) { return v.id === id; })[0] || null; }
   function linkedTransactionIds(st) {
     var ids = {};
@@ -401,6 +402,7 @@
   }
   var PANELS = {
     overview: function (st, v, hid) { return overviewPanel(st, v, hid); },
+    fuel: function (st, v, hid) { return S.fuelPanel(st, v, hid); },
     maintenance: function (st, v) { return maintenancePanel(st, v); },
     documents: function (st, v) { return documentsPanel(st, v); },
     reminders: function (st, v) { return remindersPanel(st, v); },

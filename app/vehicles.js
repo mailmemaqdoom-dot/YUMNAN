@@ -20,7 +20,7 @@
   V.DOC_TYPES = { registration: 'Registration certificate', insurance: 'Insurance', puc: 'Pollution certificate', driving: 'Driving licence', warranty: 'Warranty', service_invoice: 'Service invoice', purchase_invoice: 'Purchase invoice', loan: 'Loan papers', other: 'Other' };
   V.MAINT_CATEGORIES = { periodic_service: 'Periodic service', engine_oil: 'Engine oil', oil_filter: 'Oil filter', air_filter: 'Air filter', ac_service: 'AC service', brake_service: 'Brake service', brake_pads: 'Brake pads', tyre_replacement: 'Tyre replacement', tyre_rotation: 'Tyre rotation', alignment_balancing: 'Alignment and balancing', battery: 'Battery', suspension: 'Suspension', clutch: 'Clutch', electrical_repair: 'Electrical repair', mechanical_repair: 'Mechanical repair', accident_repair: 'Accident repair', washing_detailing: 'Washing and detailing', inspection: 'Inspection', other: 'Other' };
   V.REMINDER_TYPES = { service: 'Service', oil_change: 'Oil change', tyre: 'Tyre', brake: 'Brake', custom: 'Custom' };
-  V.EXPENSE_ROLES = { insurance: 'Insurance', registration: 'Registration', parking: 'Parking', toll: 'Toll', washing: 'Washing', fuel: 'Fuel', other: 'Other' };
+  V.EXPENSE_ROLES = { insurance: 'Insurance', registration: 'Registration', parking: 'Parking', toll: 'Toll', washing: 'Washing', other: 'Other' };
   V.PAYMENTS = { cash: 'Cash', upi: 'UPI', debit_card: 'Debit card', credit_card: 'Credit card', bank_transfer: 'Bank transfer', other: 'Other' };
   V.EXPIRY_FIELDS = [['insurance_expires', 'Insurance'], ['registration_expires', 'Registration'], ['puc_expires', 'Pollution certificate'], ['warranty_expires', 'Warranty']];
   V.STATUS_LABEL = STATUS_LABEL;
