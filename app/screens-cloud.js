@@ -450,6 +450,7 @@
       '<div class="field"><label for="cloud-acc-currency">Currency</label><select class="input" id="cloud-acc-currency" name="currency">' + options(CURRENCIES, 'INR') + '</select></div>' +
       '<div class="field"><label for="cloud-acc-opening">Opening balance</label><input class="input" id="cloud-acc-opening" name="opening" inputmode="decimal" value="0"></div>' +
       '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Add account</button></form></section>' +
+      '<p class="mt12"><a href="#/cloud/household/' + hid + '/vehicles">Vehicles and maintenance</a></p>' +
       '<section class="card mt12"><h2 class="h-card-title">Record a transaction</h2>' +
       (accounts.length ? txFormHtml(d, hid, accounts) : '<p class="muted">Add an account first.</p>') + '</section>' +
       '<section class="card mt12"><h2 class="h-card-title">This month by category</h2>' + totalsHtml(d) + '</section>' +
@@ -467,7 +468,11 @@
     'cloud-reset': S.cloudReset,
     'cloud-home': S.cloudHome,
     'cloud-household-new': S.cloudHouseholdNew,
-    'cloud-household': S.cloudHousehold
+    'cloud-household': S.cloudHousehold,
+    /* Defined in screens-vehicles.js, which loads after this file; resolved when a page is drawn. */
+    'cloud-vehicles': function (c) { return S.cloudVehicles(c); },
+    'cloud-vehicle-new': function (c) { return S.cloudVehicleNew(c); },
+    'cloud-vehicle': function (c) { return S.cloudVehicle(c); }
   };
   Y.cloudScreenFor = function (name, ctx) { return SCREENS[name] ? SCREENS[name](ctx) : ''; };
   Y.cloudScreenNames = Object.keys(SCREENS);

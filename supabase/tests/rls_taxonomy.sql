@@ -4,7 +4,7 @@ do $t$
 declare
   a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); c uuid := gen_random_uuid(); d uuid := gen_random_uuid();
   h1 uuid; h2 uuid; acc_inr uuid; acc_usd uuid; tok text; bm uuid; cm uuid; n bigint; checks int := 0;
-  petrol uuid; groceries uuid; lpg uuid; transport uuid; maint uuid; cust_main uuid; cust_sub uuid; cust_sub2 uuid; invest uuid; tx1 uuid; tx2 uuid; tx3 uuid; t_id uuid; rec record;
+  petrol uuid; groceries uuid; lpg uuid; transport uuid; maint uuid; cust_main uuid; cust_sub uuid; cust_sub2 uuid; invest uuid; tx1 uuid; tx2 uuid; tx3 uuid; t_id uuid; rec record; vid uuid;
   ea text := 'tax.owner@example.test'; eb text := 'tax.member@example.test'; ec text := 'tax.viewer@example.test'; ed text := 'tax.outsider@example.test';
 begin
   insert into auth.users (id, email, email_confirmed_at, aud, role, raw_user_meta_data, instance_id, encrypted_password, created_at, updated_at) values
@@ -92,7 +92,9 @@ begin
   tx2 := public.record_transaction(h1, acc_inr, lpg, 'expense', 1150, current_date, null, 'upi', 'Bharat Gas', null, true, jsonb_build_object('cylinder_kg', 14.2, 'refill_price', 1100, 'delivery_charge', 50), null);
   n := pg_temp.cnt(format('select id from public.transactions where id = %L and recurring and merchant = %L', tx2, 'Bharat Gas')); if n <> 1 then raise exception 'FAIL recurring or merchant not stored'; end if; checks := checks + 1;
   if not pg_temp.denied(format('select public.record_transaction(%L,%L,%L,%L,%s,%L,%L,null,null,null,false,%L::jsonb,null)', h1, acc_inr, maint, 'expense', 300, current_date, null, '{"vehicle_id":"not-a-uuid"}')) then raise exception 'FAIL free-text vehicle reference accepted'; end if; checks := checks + 1;
-  tx1 := public.record_transaction(h1, acc_inr, maint, 'expense', 300, current_date, null, null, null, null, false, '{"vehicle_id":"6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b"}'::jsonb, null);
+  if not pg_temp.denied(format('select public.record_transaction(%L,%L,%L,%L,%s,%L,%L,null,null,null,false,%L::jsonb,null)', h1, acc_inr, maint, 'expense', 300, current_date, null, '{"vehicle_id":"6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b"}')) then raise exception 'FAIL vehicle reference to a vehicle that does not exist was accepted'; end if; checks := checks + 1;
+  vid := public.create_vehicle(h1, '{"name":"Test car","vehicle_type":"car","registration_number":"KA01TEST1"}'::jsonb);
+  tx1 := public.record_transaction(h1, acc_inr, maint, 'expense', 300, current_date, null, null, null, null, false, jsonb_build_object('vehicle_id', vid), null);
   if tx1 is null then raise exception 'FAIL well-formed vehicle reference rejected'; end if; checks := checks + 1;
   if not pg_temp.denied(format('select public.record_transaction(%L,%L,%L,%L,%s,%L,%L)', h1, acc_inr, transport, 'expense', 100, current_date, null)) then raise exception 'FAIL main category accepted for a transaction'; end if; checks := checks + 1;
   tx3 := public.record_transaction(h1, acc_inr, groceries, 'expense', 220, current_date, 'Weekly', 'upi', 'Local shop', null, false, '{}'::jsonb, 'cafe0000-0000-0000-0000-00000000aaaa');

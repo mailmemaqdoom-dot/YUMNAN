@@ -1,0 +1,95 @@
+/* Vehicle screens. Mobile first. Colours come from tokens.css, so light, dark and system themes apply without extra rules. */
+
+.veh-tabs {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  margin-top: var(--s-4);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.veh-tab {
+  flex: 0 0 auto;
+  min-height: var(--touch);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.veh-tab[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.veh-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.veh-panel { margin-top: var(--s-2); }
+
+.veh-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-3);
+  margin: 0;
+}
+.veh-facts > div { margin: 0; }
+.veh-facts dt { font-size: var(--fs-sm); color: var(--text-muted); }
+.veh-facts dd { margin: 0; color: var(--text); }
+
+.veh-fields { display: grid; gap: var(--s-3); }
+.veh-section { margin-top: var(--s-3); }
+.veh-section > summary {
+  min-height: var(--touch);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+.veh-section[open] > summary { margin-bottom: var(--s-2); }
+.veh-section > form,
+.veh-section > p { padding-bottom: var(--s-2); }
+
+.veh-filters {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.veh-row {
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.veh-row:last-child { border-bottom: 0; }
+.veh-cards > li { list-style: none; }
+
+.veh-badge {
+  display: inline-block;
+  margin-left: var(--s-1);
+  padding: 2px var(--s-2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  background: var(--strip);
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+.veh-badge.is-overdue { background: var(--warn-bg); color: var(--warn-text); }
+.veh-badge.is-due_soon { background: var(--clay-tint, var(--warn-bg)); color: var(--warm-text); }
+.veh-badge.is-upcoming { background: var(--strip); color: var(--text); }
+.veh-badge.is-completed { background: var(--surface-raised); color: var(--text-muted); border: 1px solid var(--line); }
+
+.veh-panel form .btn { margin-top: var(--s-2); }
+
+[hidden] { display: none !important; }
+
+@media (min-width: 600px) {
+  .veh-facts { grid-template-columns: 1fr 1fr; }
+  .veh-filters { grid-template-columns: 2fr 1fr; align-items: end; }
+  .veh-fields { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veh-tab, .veh-section > summary { transition: none; }
+}
