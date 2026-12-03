@@ -128,3 +128,11 @@
 .table th:first-child, .table td:first-child, .table tbody th { text-align: left; font-weight: 600; }
 .table thead th { border-top: 0; color: var(--text-muted); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .kpi-link:hover, .kpi-link:active { transform: none; } }
+
+/* Phase 3: income, salary and payroll */
+.income-nav { gap: var(--s-2); }
+.income-nav .chip-btn.is-on { background: var(--strip); border-color: var(--accent); font-weight: 650; }
+.trend-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.trend-bars li { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: var(--s-2); align-items: center; }
+.trend-bar { display: block; height: 10px; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--chart-a), var(--chart-a)); min-width: 2px; }
+.kpis .kpi { min-width: 0; }
