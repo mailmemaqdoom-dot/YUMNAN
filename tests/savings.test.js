@@ -457,3 +457,13 @@ test('the Savings & Insights screens render with data and show no undefined or N
   assert.ok(pages.overview.indexOf('How these numbers are worked out') >= 0);
   assert.ok(cur.length > 0);
 });
+
+test('the report month is the last complete month when it has records, otherwise the current month, marked provisional', () => {
+  const { Y } = env();
+  const cp = Y.monthPrefix();
+  addTx(Y, { kind: 'income', amount: 5000000, date: DAY(cp, 1) });
+  assert.equal(Y.guideReportMonth(), cp, 'only this month has records');
+  assert.ok(Y.guideHealth(cp).completeness.some((c) => /provisional/.test(c)), 'a partial month is labelled provisional');
+  addTx(Y, { kind: 'income', amount: 5000000, date: DAY(lastMonth(Y), 1) });
+  assert.equal(Y.guideReportMonth(), lastMonth(Y), 'a complete month with records is preferred');
+});

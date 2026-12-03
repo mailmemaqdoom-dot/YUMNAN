@@ -118,6 +118,11 @@
   };
 
   /* ---------- health: the transparent set of numbers ---------- */
+  // The report month is the last complete month when it has records, otherwise the current month (marked provisional).
+  Y.guideReportMonth = function () {
+    var cp = Y.monthPrefix(), last = Y.shiftMonth(cp, 1);
+    return Y.guideMonth(last).txCount > 0 ? last : cp;
+  };
   // Available surplus = actual income received − actual spending − financial commitments (debt, fees, commitments).
   // Savings rate = confirmed savings contributions ÷ actual income received × 100.
   Y.guideHealth = function (month) {
@@ -128,6 +133,7 @@
     var surplus = m.income - spending - commitments;
     var liquid = Y.guideLiquid(), netWorth = Y.guideNetWorth();
     var completeness = [];
+    if (month === Y.monthPrefix()) completeness.unshift('Only part of ' + Y.monthName(month) + ' is recorded so far, so these figures are provisional.');
     if (m.incomeCount === 0) completeness.push('No income is recorded for ' + Y.monthName(month) + ', so the savings rate and surplus cannot be worked out.');
     if (m.txCount === 0) completeness.push('No spending is recorded for ' + Y.monthName(month) + '.');
     if (netWorth === null) completeness.push('No financial declaration is confirmed yet, so net worth and loan details are missing.');
@@ -299,8 +305,8 @@
   // Each rule returns a plain object: key, kind, title, noticed, why, action, low, high (minor units or null), method,
   // frequency, confidence, category, suggestedHabit (optional).
   Y.guideRecommendations = function (h) {
-    var out = [], u = unit(), cp = Y.monthPrefix(), last = Y.shiftMonth(cp, 1);
-    var lastM = Y.guideMonth(last), prior = [2, 3, 4].map(function (k) { return Y.guideMonth(Y.shiftMonth(cp, k)); });
+    var out = [], u = unit(), last = h.month;
+    var lastM = Y.guideMonth(last), prior = [1, 2, 3].map(function (k) { return Y.guideMonth(Y.shiftMonth(last, k)); });
     var canSave = h.surplusKnown && h.surplus > 0;
     var cur = Y.cur(), fmt = function (v) { return Y.moneyIn(v, cur); };
     var monthName = Y.monthName(last);
@@ -371,12 +377,12 @@
     });
 
     // Recurring subscriptions: the monthly average of recurring entries in the last three complete months.
-    var subs = [0, 1, 2].map(function (k) { return Y.guideMonth(Y.shiftMonth(cp, k + 1)).list.filter(function (x) { return Y.categoryName(x.categoryId) === 'Streaming subscriptions' || x.recurring; }); });
+    var subs = [0, 1, 2].map(function (k) { return Y.guideMonth(Y.shiftMonth(last, k)).list.filter(function (x) { return Y.categoryName(x.categoryId) === 'Streaming subscriptions' || x.recurring; }); });
     var subTotal = subs.reduce(function (s, l) { return s + l.reduce(function (a, x) { return a + x.value; }, 0); }, 0);
     if (subTotal > 0) out.push({ key: 'subscriptions', kind: 'saving', title: 'Review your regular subscriptions',
       noticed: 'Recurring subscriptions came to about ' + fmt(Math.round(subTotal / 3)) + ' a month over the last three months.',
       why: 'Subscriptions are easy to keep after they stop being used.', action: 'Look at each one and keep those you use. Cancelling is your decision.',
-      low: 0, high: Math.round(subTotal / 3), method: 'Average monthly recurring entries over the last three complete months.',
+      low: 0, high: Math.round(subTotal / 3), method: 'Average monthly recurring entries over the report month and the two months before it.',
       frequency: 'monthly', confidence: 'medium', category: 'Streaming subscriptions' });
 
     // Debt: higher-rate loans first, card balances paid in full, with no rate assumed.
@@ -453,7 +459,7 @@
 
   /* ---------- top-level snapshot used by the screens ---------- */
   Y.guideSnapshot = function () {
-    var cp = Y.monthPrefix(), h = Y.guideHealth(Y.shiftMonth(cp, 1));
+    var h = Y.guideHealth(Y.guideReportMonth());
     var recs = Y.guideRecommendations(h);
     return { health: h, recs: recs, visible: Y.guideVisible(recs), insight: Y.guideDailyInsight(h, recs) };
   };

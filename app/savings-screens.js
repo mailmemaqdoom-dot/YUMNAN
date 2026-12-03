@@ -118,7 +118,7 @@
     var edit = params && params.edit ? Y.find(st.habits, params.edit) : null;
     var fromRec = null;
     if (params && params.new && params.new !== '1') {
-      var rec = Y.guideRecommendations(Y.guideHealth(Y.shiftMonth(Y.monthPrefix(), 1))).filter(function (r) { return r.key === params.new; })[0];
+      var rec = Y.guideSnapshot().recs.filter(function (r) { return r.key === params.new; })[0];
       fromRec = rec && rec.suggestedHabit ? rec : null;
     }
     var list = st.habits.length ? '<ul class="list">' + st.habits.map(function (x) {
@@ -309,7 +309,7 @@
   Y.savingsAction = function (name, el) {
     var id = el.getAttribute('data-id');
     if (name === 'rec-accept') {
-      var snap = Y.guideRecommendations(Y.guideHealth(Y.shiftMonth(Y.monthPrefix(), 1))).filter(function (r) { return r.key === id; })[0];
+      var snap = Y.guideSnapshot().recs.filter(function (r) { return r.key === id; })[0];
       if (snap && snap.suggestedHabit) { return Y.go('#/insights/habits?new=' + encodeURIComponent(id)); }
       Y.guideSetStatus(id, 'in_progress');
       return Y.route();
@@ -327,7 +327,7 @@
   // A small helper for the dashboard: one line about this month's savings, using real figures only.
   Y.insightsDashboardHtml = function () {
     if (!Y.can('dash_household') && !Y.can('fin_household')) return '';
-    var h = Y.guideHealth(Y.shiftMonth(Y.monthPrefix(), 1));
+    var h = Y.guideHealth(Y.guideReportMonth());
     var line = h.surplusKnown ? (h.unallocated > 0 ? 'About ' + money(h.unallocated) + ' of last month’s surplus has not been set aside yet.' : 'Last month’s surplus is already set aside or was used.') :
       'Record income to see how much you can save.';
     return '<section class="card decl-dash" aria-labelledby="ins-dash-title"><div class="row-wrap jc-between"><div><p class="eyebrow">Savings &amp; insights</p><h2 class="h-card-title" id="ins-dash-title">What you can save</h2></div><a class="small" href="#/insights">Open</a></div>' +
