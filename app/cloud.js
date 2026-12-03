@@ -90,7 +90,7 @@
 
   /* The address Supabase sends people back to after they open an email link. */
   function callbackUrl() {
-    return window.location.origin + '/app/cloud-callback.html';
+    return window.location.origin + '/app/cloud-callback';
   }
 
   function signUp(email, password, displayName) {
