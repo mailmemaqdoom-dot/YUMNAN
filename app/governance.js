@@ -20,9 +20,10 @@
     { key: 'manageBudgets', label: 'Manage budgets', perm: 'manage_budgets', explain: 'Create and change household budgets.' },
     { key: 'managePlans', label: 'Manage Spending Plans', perm: null, explain: 'Create, change, pause and complete plans for members.' },
     { key: 'reviewApprovals', label: 'Review spending requests', perm: null, explain: 'Approve or decline requests to spend under a plan.' },
+    { key: 'disburseRequests', label: 'Record money handed out', perm: null, explain: 'Record disbursements of approved money requests, and confirm money returned.' },
     { key: 'moderate', label: 'Moderate Circle and Moments', perm: null, explain: 'Hide or remove posts, and review reports.' }
   ];
-  Y.GOV_DEFAULT_ADMIN = { invite: false, manageMembers: false, editSettings: false, manageBudgets: true, managePlans: false, reviewApprovals: false, moderate: false };
+  Y.GOV_DEFAULT_ADMIN = { invite: false, manageMembers: false, editSettings: false, manageBudgets: true, managePlans: false, reviewApprovals: false, disburseRequests: false, moderate: false };
   Y.GOV_COOLING_OFF_DEFAULT = 7; // demonstration default, configurable by the Owner in privacy settings
   Y.GOV_PRIVACY_DEFAULT = { memberTransactions: 'own', planVisibility: 'own', savingsVisibility: 'owner-admins', membersSeeActivity: true };
 

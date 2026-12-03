@@ -14,7 +14,7 @@
     var items = Y.navItems(true).filter(function (i) { return !i.primary; }).map(function (i) {
       return '<a class="list-item" href="' + i.href + '">' + Y.ICON[i.icon] + '<div class="list-main"><div class="list-title">' + E(i.label) + '</div><div class="list-sub">' + E(i.hint) + '</div></div></a>';
     }).join('');
-    return '<div class="screen-head"><h1 class="display">More</h1><p>Everything else in YUMNAN.</p></div><div class="list">' + items + (Y.state.data.plans.length ? '<a class="list-item" href="#/my-plan">' + Y.ICON.money + '<div class="list-main"><div class="list-title">My spending plan</div><div class="list-sub">What is available to you, and what is waiting for approval</div></div></a>' : '') + '</div>';
+    return '<div class="screen-head"><h1 class="display">More</h1><p>Everything else in YUMNAN.</p></div><div class="list">' + items + ('<a class="list-item" href="#/requests">' + Y.ICON.money + '<div class="list-main"><div class="list-title">Money requests</div><div class="list-sub">Ask for money, track approvals, and settle what you spent</div></div></a>') + (Y.state.data.plans.length ? '<a class="list-item" href="#/my-plan">' + Y.ICON.money + '<div class="list-main"><div class="list-title">My spending plan</div><div class="list-sub">What is available to you, and what is waiting for approval</div></div></a>' : '') + '</div>';
   };
 
   /* ---------- settings ---------- */
