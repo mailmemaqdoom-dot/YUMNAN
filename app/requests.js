@@ -46,13 +46,18 @@
   function seedRequests(d) {
     if (!(Y.find(d.accounts, 'acc-current') && Y.find(d.members, 'm2') && Y.find(d.members, 'm3'))) return [];
     var today = todayISO(), ago = function (n) { return Y.shiftDays(today, -n); };
-    return [
+    var list = [
       req({ id: 'rq-demo-new', memberId: 'm3', type: 'household', title: 'Vegetables for the week', purpose: 'Weekly vegetables and fruit', categoryId: 'grp-food', amountMinor: 120000, currency: 'INR', requestedOn: ago(1), requiredBy: ago(-2), payMethod: 'Cash', status: 'submitted' }),
       req({ id: 'rq-demo-clarify', memberId: 'm3', type: 'emergency', title: 'Medical requirement', purpose: 'Doctor visit and tests', categoryId: 'cat-medical', amountMinor: 350000, currency: 'INR', requestedOn: ago(3), requiredBy: ago(-1), payMethod: 'Bank transfer', status: 'clarify',
         clarifications: [{ id: 'cl1', at: ago(2), by: 'm1', text: 'Please share the doctor’s estimate.', response: null }] }),
       req({ id: 'rq-demo-rejected', memberId: 'm3', type: 'personal', title: 'Cash for a personal purchase', purpose: 'Small personal item', categoryId: 'grp-personal', amountMinor: 100000, currency: 'INR', requestedOn: ago(9), requiredBy: null, payMethod: 'Cash', status: 'rejected',
         decision: { by: 'm1', at: ago(8), note: 'Please use the household cash for this.', conditions: '', override: null } })
     ];
+    // The history is what the app itself would have written, so the demonstration reads the same as a live household.
+    list.forEach(function (r) { r.history.push({ at: r.requestedOn, by: r.memberId, byName: '', action: 'submitted', note: 'Request submitted.' }); });
+    list[1].history.push({ at: ago(2), by: 'm1', byName: '', action: 'clarify', note: 'Please share the doctor’s estimate.' });
+    list[2].history.push({ at: ago(8), by: 'm1', byName: '', action: 'rejected', note: 'Please use the household cash for this.' });
+    return list;
   }
   function req(o) {
     return Object.assign({ parentId: null, approvedMinor: 0, decision: null, disbursements: [], floatAccountId: null, entries: [], returns: [],
