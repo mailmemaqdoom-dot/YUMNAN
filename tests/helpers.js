@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const APP = path.join(__dirname, '..', 'app');
-const FILES = ['core.js', 'finance.js', 'moments.js', 'brand.js', 'daily.js', 'reference.js', 'format.js', 'households.js', 'plans.js', 'screens-money.js', 'screens-exchange.js', 'ledger.js', 'screens-ledger.js', 'governance.js', 'data-control.js', 'screens-circle.js', 'engagement.js', 'categories.js', 'declaration.js', 'statutory.js', 'income.js', 'income-screens.js', 'guidance-engine.js', 'savings-screens.js', 'requests.js', 'screens-requests.js', 'screens-engage.js', 'cloud.js', 'screens-cloud.js', 'vehicles.js', 'fuel.js', 'screens-vehicles.js', 'screens-fuel.js', 'gas.js', 'screens-gas.js'];
+const FILES = ['core.js', 'finance.js', 'moments.js', 'brand.js', 'daily.js', 'reference.js', 'format.js', 'households.js', 'plans.js', 'screens-money.js', 'screens-exchange.js', 'ledger.js', 'screens-ledger.js', 'governance.js', 'data-control.js', 'screens-circle.js', 'engagement.js', 'categories.js', 'declaration.js', 'statutory.js', 'income.js', 'income-screens.js', 'guidance-engine.js', 'savings-screens.js', 'requests.js', 'screens-requests.js', 'screens-engage.js', 'cloud.js', 'screens-cloud.js', 'vehicles.js', 'fuel.js', 'screens-vehicles.js', 'screens-fuel.js', 'gas.js', 'screens-gas.js', 'dashboard-cloud.js', 'screens-dashboard-cloud.js'];
 
 function load() {
   const store = new Map();

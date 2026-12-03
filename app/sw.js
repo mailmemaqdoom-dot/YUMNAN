@@ -3,7 +3,7 @@
    Never caches: household or financial data, authentication responses, any cross-origin request,
    or any request carrying an Authorization header. Financial data is not available offline. */
 
-const BUILD = 'v32';
+const BUILD = 'v33';
 const SHELL_CACHE = 'yumnan-shell-' + BUILD;
 
 const SHELL_URLS = [
@@ -67,6 +67,8 @@ const SHELL_URLS = [
   '/app/screens-fuel.js',
   '/app/gas.js',
   '/app/screens-gas.js',
+  '/app/dashboard-cloud.js',
+  '/app/screens-dashboard-cloud.js',
   '/app/vehicles.css',
   '/app/cloud-callback.html',
   '/app/cloud-callback.js',
@@ -137,7 +139,7 @@ self.addEventListener('fetch', (event) => {
   var isCode = path === "/app/" || path === "/app/index.html" || path === "/app/app.js" ||
                path === "/app/tokens.css" || path === "/app/theme-init.js" ||
                path === "/app/core.js" || path === "/app/screens-money.js" || path === "/app/screens-account.js" || path === "/app/screens-household.js" || path === "/app/screens-exchange.js" || path === "/app/finance.js" || path === "/app/screens-finance.js" || path === "/app/screens-dashboard.js" || path === "/app/forms-finance.js" ||
-               path === "/app/app.css" || path === "/app/household.css" || path === "/app/finance.css" || path === "/app/engage.css" || path === "/app/responsive.css" || path === "/app/moments.js" || path === "/app/brand.js" || path === "/app/daily.js" || path === "/app/reference.js" || path === "/app/format.js" || path === "/app/households.js" || path === "/app/households.css" || path === "/app/plans.js" || path === "/app/plans.css" || path === "/app/screens-plans.js" || path === "/app/ledger.js" || path === "/app/screens-ledger.js" || path === "/app/governance.js" || path === "/app/screens-governance.js" || path === "/app/data-control.js" || path === "/app/screens-privacy.js" || path === "/app/engagement.js" || path === "/app/screens-engage.js" || path === "/app/screens-households.js" || path === "/app/screens-moments.js" || path === "/app/screens-circle.js" || path === "/app/screens-daily.js" || path === "/app/screens-onboarding.js" || path === "/app/forms-moments.js" || path === "/app/cloud.js" || path === "/app/screens-cloud.js" || path === "/app/vehicles.js" || path === "/app/fuel.js" || path === "/app/screens-vehicles.js" || path === "/app/screens-fuel.js" || path === "/app/gas.js" || path === "/app/screens-gas.js" || path === "/app/vehicles.css" || path === "/app/cloud-callback.html" || path === "/app/cloud-callback.js" || path === "/app/offline.html" || path === "/app/manifest.webmanifest";
+               path === "/app/app.css" || path === "/app/household.css" || path === "/app/finance.css" || path === "/app/engage.css" || path === "/app/responsive.css" || path === "/app/moments.js" || path === "/app/brand.js" || path === "/app/daily.js" || path === "/app/reference.js" || path === "/app/format.js" || path === "/app/households.js" || path === "/app/households.css" || path === "/app/plans.js" || path === "/app/plans.css" || path === "/app/screens-plans.js" || path === "/app/ledger.js" || path === "/app/screens-ledger.js" || path === "/app/governance.js" || path === "/app/screens-governance.js" || path === "/app/data-control.js" || path === "/app/screens-privacy.js" || path === "/app/engagement.js" || path === "/app/screens-engage.js" || path === "/app/screens-households.js" || path === "/app/screens-moments.js" || path === "/app/screens-circle.js" || path === "/app/screens-daily.js" || path === "/app/screens-onboarding.js" || path === "/app/forms-moments.js" || path === "/app/cloud.js" || path === "/app/screens-cloud.js" || path === "/app/vehicles.js" || path === "/app/fuel.js" || path === "/app/screens-vehicles.js" || path === "/app/screens-fuel.js" || path === "/app/gas.js" || path === "/app/screens-gas.js" || path === "/app/dashboard-cloud.js" || path === "/app/screens-dashboard-cloud.js" || path === "/app/vehicles.css" || path === "/app/cloud-callback.html" || path === "/app/cloud-callback.js" || path === "/app/offline.html" || path === "/app/manifest.webmanifest";
   if (isCode) {
     event.respondWith(
       fetch(request).then(function (response) {

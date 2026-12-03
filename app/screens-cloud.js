@@ -452,6 +452,7 @@
       '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Add account</button></form></section>' +
       '<p class="mt12"><a href="#/cloud/household/' + hid + '/vehicles">Vehicles and maintenance</a></p>' +
       '<p class="mt12"><a href="#/cloud/household/' + hid + '/fuel">Fuel and mileage</a></p>' +
+      '<p class="mt12"><a href="#/cloud/household/' + hid + '/dashboard">Household dashboard</a></p>' +
       '<p class="mt12"><a href="#/cloud/household/' + hid + '/gas">Household gas</a></p>' +
       '<section class="card mt12"><h2 class="h-card-title">Record a transaction</h2>' +
       (accounts.length ? txFormHtml(d, hid, accounts) : '<p class="muted">Add an account first.</p>') + '</section>' +
@@ -476,7 +477,8 @@
     'cloud-vehicle-new': function (c) { return S.cloudVehicleNew(c); },
     'cloud-vehicle': function (c) { return S.cloudVehicle(c); },
     'cloud-fuel': function (c) { return S.cloudFuel(c); },
-    'cloud-gas': function (c) { return S.cloudGas(c); }
+    'cloud-gas': function (c) { return S.cloudGas(c); },
+    'cloud-dashboard': function (c) { return S.cloudDashboard(c); }
   };
   Y.cloudScreenFor = function (name, ctx) { return SCREENS[name] ? SCREENS[name](ctx) : ''; };
   Y.cloudScreenNames = Object.keys(SCREENS);
