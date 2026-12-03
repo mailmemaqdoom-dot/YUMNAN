@@ -85,7 +85,7 @@ test('sign-up without a session reports that confirmation is needed and stores n
   const res = await c.Y.cloud.signUp('b@example.test', 'correct-horse-battery', 'Member B');
   assert.strictEqual(res.needsConfirmation, true);
   assert.strictEqual(c.Y.cloud.isSignedIn(), false);
-  assert.match(c.calls[0].url, /\/auth\/v1\/signup\?redirect_to=https%3A%2F%2Fyumnan\.pages\.dev%2Fapp%2Fcloud-callback\.html$/);
+  assert.match(c.calls[0].url, /\/auth\/v1\/signup\?redirect_to=https%3A%2F%2Fyumnan\.pages\.dev%2Fapp%2Fcloud-callback$/);
   assert.deepStrictEqual(c.calls[0].body.data, { display_name: 'Member B' });
 });
 
