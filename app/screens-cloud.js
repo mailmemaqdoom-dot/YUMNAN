@@ -132,23 +132,24 @@
   var MONEY = /^\d{1,12}(\.\d{1,2})?$/;
 
   function loadDetail(id) {
-    var d = { id: id, loading: true, ready: false, error: '', accounts: [], categories: [], transactions: [], income: [], assets: [], liabilities: [], goals: [], declarations: [], requests: [] };
+    var d = { id: id, loading: true, ready: false, error: '', accounts: [], categories: [], transactions: [], income: [], assets: [], liabilities: [], goals: [], declarations: [], requests: [], totals: [] };
     Y.cloudState.detail = d;
     var q = 'household_id=eq.' + encodeURIComponent(id);
     Promise.all([
       Y.cloud.select('accounts?select=id,name,kind,currency,opening_balance,archived&' + q + '&order=created_at.asc'),
-      Y.cloud.select('categories?select=id,name,kind&' + q + '&archived=eq.false&order=name.asc'),
-      Y.cloud.select('transactions?select=id,kind,amount,currency,occurred_on,memo,account_id,category_id&' + q + '&order=occurred_on.desc,created_at.desc&limit=50'),
+      Y.cloud.select('categories?select=id,parent_id,name,kind,is_system,archived&or=(is_system.eq.true,household_id.eq.' + encodeURIComponent(id) + ')&order=sort_order.asc,name.asc'),
+      Y.cloud.select('transactions?select=id,kind,amount,currency,occurred_on,memo,account_id,category_id,payment_method,merchant,description,recurring,details&' + q + '&order=occurred_on.desc,created_at.desc&limit=50'),
       Y.cloud.select('income_sources?select=id,name,kind,currency,monthly_amount&' + q + '&order=created_at.asc'),
       Y.cloud.select('assets?select=id,name,kind,currency,value&' + q + '&order=created_at.asc'),
       Y.cloud.select('liabilities?select=id,name,kind,currency,balance&' + q + '&order=created_at.asc'),
       Y.cloud.select('savings_goals?select=id,name,currency,target_amount,saved_amount&' + q + '&order=created_at.asc'),
       Y.cloud.select('declarations?select=id,period,currency,monthly_income,total_assets,total_liabilities,net_worth&' + q + '&order=period.desc'),
-      Y.cloud.select('money_requests?select=id,amount,currency,purpose,status,requested_by,decision_note,created_at&' + q + '&order=created_at.desc&limit=30')
+      Y.cloud.select('money_requests?select=id,amount,currency,purpose,status,requested_by,decision_note,created_at&' + q + '&order=created_at.desc&limit=30'),
+      Y.cloud.rpc('category_totals', { p_household: id, p_from: monthStart(), p_to: today() }).catch(function () { return []; })
     ]).then(function (r) {
       d.accounts = r[0] || []; d.categories = r[1] || []; d.transactions = r[2] || [];
       d.income = r[3] || []; d.assets = r[4] || []; d.liabilities = r[5] || []; d.goals = r[6] || [];
-      d.declarations = r[7] || []; d.requests = r[8] || [];
+      d.declarations = r[7] || []; d.requests = r[8] || []; d.totals = r[9] || [];
     }, function (err) {
       d.error = (err && err.message) || 'Could not load this household.';
     }).then(function () { d.loading = false; d.ready = true; Y.route(); });
@@ -179,6 +180,171 @@
   }
 
   function listOf(rows, render) { return rows.length ? rows.map(render).join('') : '<li class="muted">None yet.</li>'; }
+
+  /* ---------- expense taxonomy: main → subcategory → optional detail ---------- */
+  function monthStart() { return today().slice(0, 8) + '01'; }
+  function newKey() {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    var b = new Uint8Array(16); window.crypto.getRandomValues(b);
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  var FUEL_SUBS = ['Petrol', 'Diesel', 'CNG', 'EV Charging'];
+  var FUEL_TYPES = { petrol: 'Petrol', diesel: 'Diesel', cng: 'CNG', ev: 'Electric' };
+  var PAYMENTS = { cash: 'Cash', upi: 'UPI', debit_card: 'Debit card', credit_card: 'Credit card', bank_transfer: 'Bank transfer', other: 'Other' };
+
+  function catById(d, id) { return d.categories.filter(function (c) { return c.id === id; })[0] || null; }
+  function catLabel(d, c) {
+    if (!c) return 'Uncategorised';
+    if (!c.parent_id) return c.name;
+    var p = catById(d, c.parent_id);
+    return (p ? p.name + ' › ' : '') + c.name;
+  }
+  /* Only active subcategories take a transaction; mains are groups. Archived ones stay visible in history. */
+  function pickerOptions(d, q, kind, selectedId) {
+    var needle = (q || '').trim().toLowerCase();
+    return d.categories.filter(function (m) { return !m.parent_id && !m.archived; }).map(function (m) {
+      var subs = d.categories.filter(function (s) {
+        if (s.parent_id !== m.id || s.archived || s.kind !== kind) return false;
+        return !needle || s.name.toLowerCase().indexOf(needle) >= 0 || m.name.toLowerCase().indexOf(needle) >= 0;
+      });
+      if (!subs.length) return '';
+      return '<optgroup label="' + E(m.name) + '">' + subs.map(function (s) {
+        return '<option value="' + E(s.id) + '"' + (s.id === selectedId ? ' selected' : '') + '>' + E(s.name) + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
+  }
+  /* Which contextual block a category needs: fuel, LPG cylinder, or none. */
+  function contextFor(d, c) {
+    if (!c || !c.parent_id) return '';
+    var p = catById(d, c.parent_id);
+    if (p && p.name === 'Transport' && FUEL_SUBS.indexOf(c.name) >= 0) return 'fuel';
+    if (c.name === 'LPG Cylinder') return 'lpg';
+    return '';
+  }
+  /* Recent and frequent: most used first, ties broken by most recent use. Transactions arrive newest first. */
+  function quickPicks(d) {
+    var count = {}, last = {};
+    d.transactions.forEach(function (t, i) {
+      if (!t.category_id) return;
+      count[t.category_id] = (count[t.category_id] || 0) + 1;
+      if (last[t.category_id] === undefined) last[t.category_id] = i;
+    });
+    return Object.keys(count).filter(function (id) {
+      var c = catById(d, id); return c && c.parent_id && !c.archived;
+    }).sort(function (x, y) { return (count[y] - count[x]) || (last[x] - last[y]); }).slice(0, 6);
+  }
+  function txKey() { return Y.cloudState.txKey || (Y.cloudState.txKey = newKey()); }
+
+  function fuelFieldsHtml() {
+    return '<div class="field"><label for="cloud-tx-odo">Odometer (km)</label><input class="input" id="cloud-tx-odo" name="odometer" inputmode="numeric" maxlength="8"></div>' +
+      '<div class="field"><label for="cloud-tx-fueltype">Fuel type</label><select class="input" id="cloud-tx-fueltype" name="fueltype"><option value="">Not recorded</option>' + Object.keys(FUEL_TYPES).map(function (k) { return '<option value="' + k + '">' + FUEL_TYPES[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="cloud-tx-qty">Quantity (litres, kg or kWh)</label><input class="input" id="cloud-tx-qty" name="quantity" inputmode="decimal"></div>' +
+      '<div class="field"><label for="cloud-tx-unit">Price per unit</label><input class="input" id="cloud-tx-unit" name="unitprice" inputmode="decimal"></div>' +
+      '<div class="field"><label for="cloud-tx-station">Station</label><input class="input" id="cloud-tx-station" name="station" maxlength="80"></div>' +
+      '<div class="field"><label for="cloud-tx-refill">Fill-up</label><select class="input" id="cloud-tx-refill" name="refill"><option value="full">Full tank</option><option value="partial">Partial</option></select></div>';
+  }
+  function lpgFieldsHtml() {
+    return '<div class="field"><label for="cloud-tx-gas">Gas connection</label><input class="input" id="cloud-tx-gas" name="gasconnection" maxlength="80"></div>' +
+      '<div class="field"><label for="cloud-tx-kg">Cylinder size (kg)</label><input class="input" id="cloud-tx-kg" name="cylinderkg" inputmode="decimal"></div>' +
+      '<div class="field"><label for="cloud-tx-refilldate">Refill date</label><input class="input" id="cloud-tx-refilldate" name="refilldate" type="date"></div>' +
+      '<div class="field"><label for="cloud-tx-refillprice">Cylinder price</label><input class="input" id="cloud-tx-refillprice" name="refillprice" inputmode="decimal"></div>' +
+      '<div class="field"><label for="cloud-tx-delivery">Delivery charge</label><input class="input" id="cloud-tx-delivery" name="delivery" inputmode="decimal"></div>';
+  }
+  function txFormHtml(d, hid, accounts) {
+    var accOptions = accounts.map(function (a) { return '<option value="' + E(a.id) + '">' + E(a.name) + ' · ' + E(a.currency) + '</option>'; }).join('');
+    var quick = quickPicks(d).map(function (id) {
+      var c = catById(d, id);
+      return '<button class="btn btn-secondary btn-small" type="button" data-action="cloud-cat-pick" data-id="' + E(id) + '">' + E(c.name) + '</button>';
+    }).join('');
+    return '<form id="form-cloud-tx" data-household="' + hid + '" novalidate>' +
+      '<div class="field"><label for="cloud-tx-kind">Type</label><select class="input" id="cloud-tx-kind" name="kind"><option value="expense">Expense</option><option value="income">Income</option></select></div>' +
+      '<div class="field"><label for="cloud-tx-account">Account</label><select class="input" id="cloud-tx-account" name="account">' + accOptions + '</select></div>' +
+      '<div class="field"><label for="cloud-tx-cat-search">Find a category</label><input class="input" id="cloud-tx-cat-search" type="search" data-cloud-cat-search autocomplete="off" placeholder="For example petrol or groceries"></div>' +
+      (quick ? '<div class="row-wrap mt8" role="group" aria-label="Recent and frequent categories">' + quick + '</div>' : '') +
+      '<div class="field"><label for="cloud-tx-category">Category</label><select class="input" id="cloud-tx-category" name="category"><option value="">No category</option>' + pickerOptions(d, '', 'expense', '') + '</select></div>' +
+      '<div class="field"><label for="cloud-tx-amount">Total amount</label><input class="input" id="cloud-tx-amount" name="amount" inputmode="decimal" required><p class="small muted">In the account’s currency. At least 1.</p></div>' +
+      '<div class="field"><label for="cloud-tx-date">Date</label><input class="input" id="cloud-tx-date" name="occurred" type="date" value="' + today() + '" required></div>' +
+      '<div class="field"><label for="cloud-tx-payment">Payment method</label><select class="input" id="cloud-tx-payment" name="payment"><option value="">Not recorded</option>' + Object.keys(PAYMENTS).map(function (k) { return '<option value="' + k + '">' + PAYMENTS[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="cloud-tx-merchant">Merchant (optional)</label><input class="input" id="cloud-tx-merchant" name="merchant" maxlength="80"></div>' +
+      '<div class="field"><label for="cloud-tx-desc">Description (optional)</label><input class="input" id="cloud-tx-desc" name="description" maxlength="120"></div>' +
+      '<div class="field"><label for="cloud-tx-memo">Note (optional)</label><input class="input" id="cloud-tx-memo" name="memo" maxlength="200"></div>' +
+      '<div class="field"><label><input type="checkbox" id="cloud-tx-recurring" name="recurring"> This repeats regularly</label></div>' +
+      '<fieldset class="fieldset" id="cloud-tx-fuel" hidden><legend>Fuel details</legend>' + fuelFieldsHtml() + '</fieldset>' +
+      '<fieldset class="fieldset" id="cloud-tx-lpg" hidden><legend>Gas cylinder details</legend>' + lpgFieldsHtml() + '</fieldset>' +
+      '<input type="hidden" name="clientKey" value="' + E(txKey()) + '">' +
+      '<div id="form-message" aria-live="polite"></div><button class="btn btn-primary btn-small" type="submit">Record transaction</button></form>';
+  }
+  /* Rebuilds the category list for the chosen type and search text, and shows the matching details block. */
+  function refreshTx(form, keepId) {
+    var d = Y.cloudState.detail;
+    if (!d || !form) return;
+    var sel = fld(form, 'category'), keep = keepId !== undefined ? keepId : sel.value;
+    var q = form.querySelector('#cloud-tx-cat-search');
+    sel.innerHTML = '<option value="">No category</option>' + pickerOptions(d, q ? q.value : '', fld(form, 'kind').value, keep);
+    var ctx = contextFor(d, catById(d, sel.value));
+    form.querySelector('#cloud-tx-fuel').hidden = ctx !== 'fuel';
+    form.querySelector('#cloud-tx-lpg').hidden = ctx !== 'lpg';
+  }
+  Y.cloudTxChanged = function (form) { refreshTx(form); };
+  Y.cloudCategorySearch = function (input) { if (input.form) refreshTx(input.form); };
+  Y.cloudPickCategory = function (id) {
+    var form = document.getElementById('form-cloud-tx'), d = Y.cloudState.detail, c = d && catById(d, id);
+    if (!form || !c) return;
+    fld(form, 'kind').value = c.kind;
+    var q = form.querySelector('#cloud-tx-cat-search'); if (q) q.value = '';
+    refreshTx(form, id);
+  };
+
+  Y.cloudCategoryArchive = function (id, archive) {
+    return Y.cloud.rpc('set_custom_category_archived', { p_category: id, p_archived: archive }).then(function () {
+      Y.cloudState.detail = null; Y.route();
+    }, function (err) {
+      Y.cloudState.catNotice = (err && err.message) || 'That change could not be saved.';
+      Y.cloudState.detail = null; Y.route();
+    });
+  };
+
+  function customCatHtml(d, hid) {
+    var notice = Y.cloudState.catNotice; Y.cloudState.catNotice = '';
+    var mine = d.categories.filter(function (c) { return !c.is_system; });
+    var list = mine.length ? '<ul class="list-plain">' + mine.map(function (c) {
+      var act = c.archived
+        ? '<button class="btn btn-secondary btn-small" type="button" data-action="cloud-cat-archive" data-id="' + E(c.id) + '" data-archive="false">Restore</button>'
+        : '<button class="btn btn-secondary btn-small" type="button" data-action="cloud-cat-archive" data-id="' + E(c.id) + '" data-archive="true">Archive</button>';
+      return '<li>' + E(catLabel(d, c)) + ' · ' + E(c.kind) + (c.archived ? ' · archived' : '') + ' ' + act + '</li>';
+    }).join('') + '</ul>' : '<p class="muted">No custom categories yet.</p>';
+    var mains = d.categories.filter(function (c) { return !c.parent_id && !c.archived; });
+    var parentOpts = '<option value="">New main category</option>' + mains.map(function (m) { return '<option value="' + E(m.id) + '">' + E(m.name) + ' (' + E(m.kind) + ')</option>'; }).join('');
+    var renameOpts = mine.filter(function (c) { return !c.archived; }).map(function (c) { return '<option value="' + E(c.id) + '">' + E(catLabel(d, c)) + '</option>'; }).join('');
+    return '<section class="card mt12"><h2 class="h-card-title">Categories</h2>' +
+      (notice ? '<div class="notice is-warning" role="alert"><p>' + E(notice) + '</p></div>' : '') +
+      '<p class="small muted">Standard categories are shared and cannot be changed. Your own sit beside them. Archiving keeps past transactions.</p>' +
+      list +
+      '<form id="form-cloud-cat-new" data-household="' + hid + '" novalidate>' +
+      '<div class="field"><label for="cloud-cat-name">New category name</label><input class="input" id="cloud-cat-name" name="name" maxlength="60" required></div>' +
+      '<div class="field"><label for="cloud-cat-parent">Place it under</label><select class="input" id="cloud-cat-parent" name="parent">' + parentOpts + '</select></div>' +
+      '<div class="field"><label for="cloud-cat-kind">Type (for a new main category)</label><select class="input" id="cloud-cat-kind" name="kind"><option value="expense">Expense</option><option value="income">Income</option></select></div>' +
+      '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Add category</button></form>' +
+      (renameOpts ? '<form id="form-cloud-cat-rename" data-household="' + hid + '" novalidate class="mt12">' +
+        '<div class="field"><label for="cloud-cat-rename-pick">Rename a category</label><select class="input" id="cloud-cat-rename-pick" name="category">' + renameOpts + '</select></div>' +
+        '<div class="field"><label for="cloud-cat-rename-name">New name</label><input class="input" id="cloud-cat-rename-name" name="name" maxlength="60" required></div>' +
+        '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Rename</button></form>' : '') +
+      '</section>';
+  }
+  function totalsHtml(d) {
+    var rows = d.totals || [];
+    if (!rows.length) return '<p class="muted">Nothing recorded this month yet.</p>';
+    function block(list, title) {
+      if (!list.length) return '';
+      return '<h3 class="small">' + E(title) + '</h3><ul class="list-plain">' + list.map(function (r) {
+        return '<li>' + E(r.main_name) + ' › ' + E(r.sub_name) + ' · ' + money(r.total, r.currency) + '</li>';
+      }).join('') + '</ul>';
+    }
+    return block(rows.filter(function (r) { return r.is_consumption; }), 'Spending') +
+      block(rows.filter(function (r) { return !r.is_consumption; }), 'Savings and investments (not counted as spending)');
+  }
 
   function modulesHtml(d, hid) {
     var me = Y.cloud.user();
@@ -266,11 +432,13 @@
     var accountList = accounts.length ? accounts.map(function (a) {
       return '<li><strong>' + E(a.name) + '</strong> · ' + E(KINDS[a.kind] || a.kind) + ' · ' + E(a.currency) + ' · opening ' + money(a.opening_balance, a.currency) + '</li>';
     }).join('') : '<li class="muted">No accounts yet.</li>';
-    var catOptions = d.categories.map(function (c) { return '<option value="' + E(c.id) + '">' + E(c.name) + ' (' + E(c.kind) + ')</option>'; }).join('');
-    var accOptions = accounts.map(function (a) { return '<option value="' + E(a.id) + '">' + E(a.name) + ' · ' + E(a.currency) + '</option>'; }).join('');
     var txList = d.transactions.length ? '<ul class="list-plain">' + d.transactions.map(function (t) {
       var acc = d.accounts.filter(function (a) { return a.id === t.account_id; })[0];
-      return '<li>' + E(t.occurred_on) + ' · ' + (t.kind === 'income' ? 'In' : 'Out') + ' ' + money(t.amount, t.currency) + (acc ? ' · ' + E(acc.name) : '') + (t.memo ? ' · ' + E(t.memo) : '') + '</li>';
+      var extras = [];
+      if (t.payment_method) extras.push(PAYMENTS[t.payment_method] || t.payment_method);
+      if (t.merchant) extras.push(t.merchant);
+      if (t.recurring) extras.push('repeats');
+      return '<li>' + E(t.occurred_on) + ' · ' + (t.kind === 'income' ? 'In' : 'Out') + ' ' + money(t.amount, t.currency) + ' · ' + E(catLabel(d, catById(d, t.category_id))) + (acc ? ' · ' + E(acc.name) : '') + (extras.length ? ' · ' + E(extras.join(' · ')) : '') + (t.memo ? ' · ' + E(t.memo) : '') + '</li>';
     }).join('') + '</ul>' : '<p class="muted">No transactions recorded yet.</p>';
 
     return '<h1 class="display">Household money</h1>' +
@@ -283,16 +451,10 @@
       '<div class="field"><label for="cloud-acc-opening">Opening balance</label><input class="input" id="cloud-acc-opening" name="opening" inputmode="decimal" value="0"></div>' +
       '<div id="form-message" aria-live="polite"></div><button class="btn btn-secondary btn-small" type="submit">Add account</button></form></section>' +
       '<section class="card mt12"><h2 class="h-card-title">Record a transaction</h2>' +
-      (accounts.length ? '<form id="form-cloud-tx" data-household="' + hid + '" novalidate>' +
-        '<div class="field"><label for="cloud-tx-kind">Type</label><select class="input" id="cloud-tx-kind" name="kind"><option value="expense">Expense</option><option value="income">Income</option></select></div>' +
-        '<div class="field"><label for="cloud-tx-account">Account</label><select class="input" id="cloud-tx-account" name="account">' + accOptions + '</select></div>' +
-        '<div class="field"><label for="cloud-tx-category">Category (optional)</label><select class="input" id="cloud-tx-category" name="category"><option value="">No category</option>' + catOptions + '</select></div>' +
-        '<div class="field"><label for="cloud-tx-amount">Amount</label><input class="input" id="cloud-tx-amount" name="amount" inputmode="decimal" required><p class="small muted">In the account’s currency.</p></div>' +
-        '<div class="field"><label for="cloud-tx-date">Date</label><input class="input" id="cloud-tx-date" name="occurred" type="date" value="' + today() + '" required></div>' +
-        '<div class="field"><label for="cloud-tx-memo">Note (optional)</label><input class="input" id="cloud-tx-memo" name="memo" maxlength="200"></div>' +
-        '<div id="form-message" aria-live="polite"></div><button class="btn btn-primary btn-small" type="submit">Record transaction</button></form>'
-        : '<p class="muted">Add an account first.</p>') + '</section>' +
+      (accounts.length ? txFormHtml(d, hid, accounts) : '<p class="muted">Add an account first.</p>') + '</section>' +
+      '<section class="card mt12"><h2 class="h-card-title">This month by category</h2>' + totalsHtml(d) + '</section>' +
       '<section class="card mt12"><h2 class="h-card-title">Recent transactions</h2>' + txList + '</section>' +
+      customCatHtml(d, hid) +
       modulesHtml(d, hid) +
       '<p class="mt18"><a href="#/cloud/home">Back to your households</a></p>';
   };
@@ -401,19 +563,62 @@
       }, function (err) { busy(form, false); message(form, 'error', err.message); });
     }
     if (id === 'form-cloud-tx') {
-      var th = form.getAttribute('data-household');
-      var tk = form.kind.value, ta = form.amount.value.trim(), tdt = form.occurred.value, tacc = form.account.value, tcat = form.category.value || null, tm = form.memo.value.trim();
-      if (!MONEY.test(ta) || Number(ta) <= 0) { setError(form, 'cloud-tx-amount', 'Enter an amount greater than zero, such as 250 or 250.50.'); return; }
+      var th = form.getAttribute('data-household'), dd = Y.cloudState.detail || { categories: [] };
+      var tk = fld(form, 'kind').value, ta = fld(form, 'amount').value.trim(), tdt = fld(form, 'occurred').value, tacc = fld(form, 'account').value;
+      var tcat = fld(form, 'category').value || null, tm = fld(form, 'memo').value.trim();
+      var tpay = fld(form, 'payment').value || null, tmer = fld(form, 'merchant').value.trim(), tdesc = fld(form, 'description').value.trim();
+      if (!MONEY.test(ta) || Number(ta) < 1) { setError(form, 'cloud-tx-amount', 'Enter an amount of at least 1, such as 250 or 250.50.'); return; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(tdt)) { setError(form, 'cloud-tx-date', 'Choose a date.'); return; }
       if (!tacc) { setError(form, 'cloud-tx-account', 'Choose an account.'); return; }
+      if (tpay && !PAYMENTS[tpay]) { setError(form, 'cloud-tx-payment', 'Choose a payment method from the list.'); return; }
+      var det = {}, ctx = contextFor(dd, catById(dd, tcat)), bad = null;
+      if (ctx === 'fuel') bad = fuelDetails(form, det);
+      if (ctx === 'lpg') bad = lpgDetails(form, det);
+      if (bad) { setError(form, bad.field, bad.text); return; }
+
+      var args = { p_household: th, p_account: tacc, p_category: tcat, p_kind: tk, p_amount: ta, p_occurred: tdt, p_memo: tm || null,
+        p_payment_method: tpay, p_merchant: tmer || null, p_description: tdesc || null, p_recurring: fld(form, 'recurring').checked, p_details: det };
+      /* One key per distinct submission: a retry of the same entry is safe, while an edited entry gets a fresh key. */
+      var fp = JSON.stringify(args);
+      if (Y.cloudState.txFp !== fp) { Y.cloudState.txKey = null; Y.cloudState.txFp = fp; }
+      args.p_client_key = txKey();
       busy(form, true);
-      return Y.cloud.rpc('record_transaction', { p_household: th, p_account: tacc, p_category: tcat, p_kind: tk, p_amount: ta, p_occurred: tdt, p_memo: tm || null }).then(function () {
-        Y.cloudState.detail = null; Y.route();
+      return Y.cloud.rpc('record_transaction', args).then(function () {
+        Y.cloudState.txKey = null; Y.cloudState.txFp = ''; Y.cloudState.detail = null; Y.route();
       }, function (err) { busy(form, false); message(form, 'error', err.message); });
     }
     if (id.indexOf('form-cloud-') === 0 && MODULE_FORMS[id]) return MODULE_FORMS[id](form, message, setError);
     return null;
   };
+
+  /* Contextual details: fill `det` and return null, or return { field, text } for the first problem. Empty optional fields are left out. */
+  function fuelDetails(form, det) {
+    var v = fld(form, 'odometer').value.trim();
+    if (v) { if (!/^\d{1,7}$/.test(v)) return { field: 'cloud-tx-odo', text: 'Enter the odometer reading in whole kilometres.' }; det.odometer_km = Number(v); }
+    v = fld(form, 'fueltype').value;
+    if (v) { if (!FUEL_TYPES[v]) return { field: 'cloud-tx-fueltype', text: 'Choose a fuel type from the list.' }; det.fuel_type = v; }
+    v = fld(form, 'quantity').value.trim();
+    if (v) { if (!moneyOk(v)) return { field: 'cloud-tx-qty', text: 'Enter a quantity greater than zero.' }; det.quantity_litres = Number(v); }
+    v = fld(form, 'unitprice').value.trim();
+    if (v) { if (!moneyOrZero(v)) return { field: 'cloud-tx-unit', text: 'Enter a price such as 104.50.' }; det.unit_price = Number(v); }
+    v = fld(form, 'station').value.trim();
+    if (v) { if (v.length > 80) return { field: 'cloud-tx-station', text: 'Use 80 characters or fewer.' }; det.fuel_station = v; }
+    det.refill_type = fld(form, 'refill').value === 'partial' ? 'partial' : 'full';
+    return null;
+  }
+  function lpgDetails(form, det) {
+    var v = fld(form, 'gasconnection').value.trim();
+    if (v) { if (v.length > 80) return { field: 'cloud-tx-gas', text: 'Use 80 characters or fewer.' }; det.gas_connection = v; }
+    v = fld(form, 'cylinderkg').value.trim();
+    if (v) { if (!moneyOk(v)) return { field: 'cloud-tx-kg', text: 'Enter a cylinder size such as 14.2.' }; det.cylinder_kg = Number(v); }
+    v = fld(form, 'refilldate').value;
+    if (v) { if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return { field: 'cloud-tx-refilldate', text: 'Choose a date.' }; det.refill_date = v; }
+    v = fld(form, 'refillprice').value.trim();
+    if (v) { if (!moneyOk(v)) return { field: 'cloud-tx-refillprice', text: 'Enter a price such as 1100.' }; det.refill_price = Number(v); }
+    v = fld(form, 'delivery').value.trim();
+    if (v) { if (!moneyOrZero(v)) return { field: 'cloud-tx-delivery', text: 'Enter a charge such as 50, or 0.' }; det.delivery_charge = Number(v); }
+    return null;
+  }
 
   /* Each module form validates first, then calls one database function. Success reloads the household. */
   function callFn(form, message, fn, args) {
@@ -428,6 +633,21 @@
   function name80(v) { return v.length >= 1 && v.length <= 80; }
 
   var MODULE_FORMS = {
+    'form-cloud-cat-new': function (form, message, setError) {
+      var hid = form.getAttribute('data-household'), n = fld(form, 'name').value.trim(), par = fld(form, 'parent').value || null, k = fld(form, 'kind').value;
+      if (!name80(n) || n.length > 60) return reject(setError, form, 'cloud-cat-name', 'Use 1 to 60 characters.');
+      /* A subcategory takes its main category's type, so the database never sees a mismatch from this form. */
+      var main = par && Y.cloudState.detail ? catById(Y.cloudState.detail, par) : null;
+      if (main) k = main.kind;
+      if (!main && ['expense', 'income'].indexOf(k) < 0) return reject(setError, form, 'cloud-cat-kind', 'Choose a type.');
+      return callFn(form, message, 'create_custom_category', { p_household: hid, p_parent: par, p_name: n, p_kind: k });
+    },
+    'form-cloud-cat-rename': function (form, message, setError) {
+      var cid = fld(form, 'category').value, rn = fld(form, 'name').value.trim();
+      if (!cid) return reject(setError, form, 'cloud-cat-rename-pick', 'Choose a category.');
+      if (!name80(rn) || rn.length > 60) return reject(setError, form, 'cloud-cat-rename-name', 'Use 1 to 60 characters.');
+      return callFn(form, message, 'rename_custom_category', { p_category: cid, p_name: rn });
+    },
     'form-cloud-income': function (form, message, setError) {
       var hid = form.getAttribute('data-household'), n = fld(form, 'name').value.trim(), k = form.kind.value, c = form.currency.value, m = form.monthly.value.trim();
       if (!name80(n)) return reject(setError, form, 'cloud-inc-name', 'Use 1 to 80 characters.');

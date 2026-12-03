@@ -209,10 +209,60 @@ test('the account form rejects a malformed opening balance before calling the da
 
 test('the transaction form rejects a zero amount and a missing date', () => {
   const { Y } = load();
-  const form = { id: 'form-cloud-tx', getAttribute: () => 'h-1', kind: { value: 'expense' }, amount: { value: '0' }, occurred: { value: '2026-12-01' }, account: { value: 'a1' }, category: { value: '' }, memo: { value: '' }, querySelector: () => null };
+  const form = { id: 'form-cloud-tx', getAttribute: () => 'h-1', kind: { value: 'expense' }, amount: { value: '0' }, occurred: { value: '2026-12-01' }, account: { value: 'a1' }, category: { value: '' }, memo: { value: '' }, payment: { value: '' }, merchant: { value: '' }, description: { value: '' }, recurring: { checked: false }, querySelector: () => null };
   const errors = [];
   Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
   assert.strictEqual(errors[0][0], 'cloud-tx-amount');
+});
+
+test('the transaction form rejects an amount below ₹1', () => {
+  const { Y } = load();
+  const form = { id: 'form-cloud-tx', getAttribute: () => 'h-1', kind: { value: 'expense' }, amount: { value: '0.50' }, occurred: { value: '2026-12-01' }, account: { value: 'a1' }, category: { value: '' }, memo: { value: '' }, payment: { value: '' }, merchant: { value: '' }, description: { value: '' }, recurring: { checked: false }, querySelector: () => null };
+  const errors = [];
+  Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
+  assert.strictEqual(errors[0][0], 'cloud-tx-amount');
+});
+
+test('a fuel entry sends its details and a client key; a retry reuses the key and a changed entry gets a new one', async () => {
+  const { Y } = load();
+  Y.route = () => {};
+  Y.cloudState = Y.cloudState || {};
+  Y.cloudState.detail = { id: 'h-1', accounts: [], transactions: [], categories: [
+    { id: 'tr', parent_id: null, name: 'Transport', kind: 'expense', is_system: true, archived: false },
+    { id: 'pet', parent_id: 'tr', name: 'Petrol', kind: 'expense', is_system: true, archived: false }] };
+  const calls = [];
+  Y.cloud.rpc = (name, args) => { calls.push({ name, args }); return Promise.reject(new Error('network')); };
+  const values = { kind: 'expense', amount: '1500', occurred: '2026-12-01', account: 'a1', category: 'pet', memo: '', payment: 'upi', merchant: 'HP', description: '', odometer: '48210', fueltype: 'petrol', quantity: '30', unitprice: '104.5', station: 'HP', refill: 'full', gasconnection: '', cylinderkg: '', refilldate: '', refillprice: '', delivery: '' };
+  const makeForm = (over) => {
+    const v = Object.assign({}, values, over || {});
+    const f = { id: 'form-cloud-tx', getAttribute: () => 'h-1', recurring: { checked: false }, querySelector: () => null };
+    Object.keys(v).forEach((k) => { f[k] = { value: v[k] }; });
+    return f;
+  };
+  const noop = () => {};
+  await Y.submitCloud(makeForm(), noop, noop);
+  await Y.submitCloud(makeForm(), noop, noop);
+  await Y.submitCloud(makeForm({ amount: '1600' }), noop, noop);
+  assert.strictEqual(calls[0].name, 'record_transaction');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(calls[0].args.p_details)), { odometer_km: 48210, fuel_type: 'petrol', quantity_litres: 30, unit_price: 104.5, fuel_station: 'HP', refill_type: 'full' });
+  assert.strictEqual(calls[0].args.p_payment_method, 'upi');
+  assert.match(calls[0].args.p_client_key, /^[0-9a-f-]{36}$/);
+  assert.strictEqual(calls[1].args.p_client_key, calls[0].args.p_client_key);
+  assert.notStrictEqual(calls[2].args.p_client_key, calls[0].args.p_client_key);
+});
+
+test('an invalid odometer reading is refused before the database is called', () => {
+  const { Y } = load();
+  Y.cloudState = Y.cloudState || {};
+  Y.cloudState.detail = { id: 'h-1', accounts: [], transactions: [], categories: [
+    { id: 'tr', parent_id: null, name: 'Transport', kind: 'expense', is_system: true, archived: false },
+    { id: 'pet', parent_id: 'tr', name: 'Petrol', kind: 'expense', is_system: true, archived: false }] };
+  const v = { kind: 'expense', amount: '1500', occurred: '2026-12-01', account: 'a1', category: 'pet', memo: '', payment: '', merchant: '', description: '', odometer: '48.2k', fueltype: '', quantity: '', unitprice: '', station: '', refill: 'full' };
+  const form = { id: 'form-cloud-tx', getAttribute: () => 'h-1', recurring: { checked: false }, querySelector: () => null };
+  Object.keys(v).forEach((k) => { form[k] = { value: v[k] }; });
+  const errors = [];
+  Y.submitCloud(form, () => {}, (f, id, text) => errors.push([id, text]));
+  assert.strictEqual(errors[0][0], 'cloud-tx-odo');
 });
 
 test('income form rejects a malformed monthly amount before calling the database', () => {

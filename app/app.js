@@ -663,6 +663,8 @@
     switch (name) {
       case 'dismiss': setBanner(null); return;
       case 'cloud-decide': { Y.cloudDecide(id, el.getAttribute('data-decision')); return; }
+      case 'cloud-cat-pick': { Y.cloudPickCategory(id); return; }
+      case 'cloud-cat-archive': { Y.cloudCategoryArchive(id, el.getAttribute('data-archive') === 'true'); return; }
       case 'cloud-sign-out': {
         Y.cloud.signOut().then(function () { Y.cloudState.households = null; Y.cloudState.pendingEmail = ''; go('#/cloud/sign-in'); });
         return;
@@ -1152,11 +1154,13 @@
   function onInput(e) {
     if (e.target.hasAttribute && e.target.hasAttribute('data-combo')) comboFilter(e.target);
     if (e.target.hasAttribute && e.target.hasAttribute('data-cat-search')) Y.categorySearch(e.target);
+    if (e.target.hasAttribute && e.target.hasAttribute('data-cloud-cat-search')) Y.cloudCategorySearch(e.target);
     liveRefresh(e.target);
   }
   function onChange(e) {
     var el = e.target;
     if (el.hasAttribute && el.hasAttribute('data-backup-input')) { Y.readBackupFile(el.files && el.files[0]); return; }
+    if (el.form && el.form.id === 'form-cloud-tx') { Y.cloudTxChanged(el.form); return; }
     liveRefresh(el);
     if (el.hasAttribute && el.hasAttribute('data-media-input')) {
       var rec = Y.readMediaFile(el.files && el.files[0]), mm = document.getElementById('media-msg');
