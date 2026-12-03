@@ -12,7 +12,13 @@
   var STORE = 'yumnan.demo.v1';
 
   Y.ACCOUNT_TYPES = ['Bank', 'Savings', 'Cash', 'Mobile money', 'Wallet', 'Other'];
-  Y.PAYMENT_METHODS = ['Bank transfer', 'Cash', 'Card', 'Mobile money', 'Other'];
+  // Payment methods for entries. Older entries keep whatever they recorded; Y.paymentOptions shows it when it isn’t in this list.
+  Y.PAYMENT_METHODS = ['Cash', 'UPI', 'Debit card', 'Credit card', 'Bank transfer', 'Other'];
+  Y.paymentOptions = function (current) {
+    var list = Y.PAYMENT_METHODS.slice();
+    if (current && list.indexOf(current) < 0) list.push(current);
+    return list.map(function (p) { return '<option' + (p === current ? ' selected' : '') + '>' + Y.esc(p) + '</option>'; }).join('');
+  };
   Y.GOAL_ICONS = [['general', '◎', 'General'], ['emergency', '✚', 'Emergency'], ['holiday', '✈', 'Holiday'], ['home', '⌂', 'Home'], ['education', '✎', 'Education'], ['vehicle', '➜', 'Vehicle'], ['personal', '★', 'Personal']];
   Y.goalIcon = function (key) { var g = Y.GOAL_ICONS.filter(function (x) { return x[0] === key; })[0]; return g ? g[1] : '◎'; };
 

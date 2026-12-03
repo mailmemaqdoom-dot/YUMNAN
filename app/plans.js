@@ -61,8 +61,9 @@
 
   /* ---------- usage: calculated from transactions, once, every time ---------- */
   function covered(categoryId, terms) {
-    if (terms.categoryMode === 'permitted') return terms.categories.indexOf(categoryId) >= 0;
-    if (terms.categoryMode === 'restricted') return terms.categories.indexOf(categoryId) < 0;
+    // A group in the terms covers every subcategory beneath it.
+    if (terms.categoryMode === 'permitted') return Y.categoryCovers(categoryId, terms.categories);
+    if (terms.categoryMode === 'restricted') return !Y.categoryCovers(categoryId, terms.categories);
     return true;
   }
   Y.planCovers = covered;

@@ -45,6 +45,13 @@
     if (!acc || acc.status === 'archived') { setError(form, 'new-account', 'Choose an active account.'); bad = true; }
     var amount = acc ? Y.parseAmountIn(form.amount.value, acc.currency) : null;
     if (amount === null) { setError(form, 'new-amount', 'Enter an amount greater than zero, in ' + (acc ? acc.currency : 'the account’s currency') + '.'); bad = true; }
+    // The category must be an active category of the right kind: expenses and refunds take expense categories, income takes income.
+    var chosen = type === 'adjust' || !form.category ? null : Y.find(d.categories, form.category.value);
+    if (type !== 'adjust' && (!chosen || !Y.categorySelectable(chosen) || chosen.kind !== (type === 'in' ? 'in' : 'out'))) { setError(form, 'cat-search', 'Choose a category from the list.'); bad = true; }
+    var merchant = form.merchant ? form.merchant.value.trim().slice(0, 80) : '';
+    var recurring = !!(form.recurring && form.recurring.checked);
+    var memberId = Y.me().id;
+    if (form.member && Y.can('fin_household') && Y.find(d.members, form.member.value)) memberId = form.member.value;
     if (bad) return message(form, 'error', Y.COPY.invalid);
     // A repeat of an entry already recorded is stopped until the person confirms it is a separate entry.
     var dupe = Y.findPossibleDuplicate({ accountId: acc.id, date: date, amount: amount, kind: KIND[type], description: desc });
@@ -65,7 +72,7 @@
     }
     d.transactions.push({
       id: Y.uid('t'), date: date, time: time, accountId: acc.id, currency: acc.currency, direction: dir, amount: amount,
-      categoryId: categoryId, note: desc, description: desc, notes: notes, memberId: Y.me().id, kind: KIND[type], planId: gate.planId || null,
+      categoryId: categoryId, note: desc, description: desc, notes: notes, merchant: merchant || null, recurring: recurring, memberId: memberId, kind: KIND[type], planId: gate.planId || null,
       payment: form.payment ? form.payment.value : 'Bank transfer', attachment: !!(form.attach && form.attach.checked),
       fx: Y.fxSnapshot(amount, acc.currency, Y.cur(), date), status: 'posted', history: [], reversedBy: null, reverses: null,
       rec: { source: acc.currency === Y.cur() ? 'Master currency, no conversion' : Y.RATE_PROVIDER, manual: false }

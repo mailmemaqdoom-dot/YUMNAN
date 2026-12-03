@@ -80,3 +80,21 @@
 }
 @media (max-width: 380px) { .period-btn { font-size: 0.82rem; padding: 0 4px; } .goal-card { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .bar-spent { transition: none; } .kpi-link:hover { transform: none; } }
+
+/* ----- expense categories (Phase 1): picker, browse list and management. Tokens only. ----- */
+.cat-picker { position: relative; }
+.cat-quick { margin-top: var(--s-2); }
+.cat-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); }
+.cat-results { margin-top: var(--s-2); }
+.cat-hits { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-raised); max-height: 260px; overflow-y: auto; }
+.cat-hits li + li { border-top: 1px solid var(--line); }
+.cat-hit { display: block; width: 100%; min-height: var(--touch); padding: var(--s-2) var(--s-3); text-align: left; background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; }
+.cat-hit:hover, .cat-hit:focus-visible { background: var(--strip); }
+.cat-browse { margin-top: var(--s-2); }
+.cat-browse summary { min-height: var(--touch); display: flex; align-items: center; cursor: pointer; color: var(--text-muted); }
+.cat-group { margin-top: var(--s-3); }
+.cat-group-name { margin: 0 0 var(--s-1); font-weight: 600; color: var(--text); }
+.chip-btn { min-height: 40px; padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--text); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.chip-btn:hover, .chip-btn:focus-visible { background: var(--strip); }
+.cat-row-actions { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) { .cat-hit, .chip-btn { transition: none; } }

@@ -20,7 +20,7 @@
       if (f.type !== 'all' && f.type !== 'transfer' && t.kind !== f.type) return false;
       if (f.type === 'transfer') return false;
       if (f.acc && t.accountId !== f.acc) return false;
-      if (f.cat && t.categoryId !== f.cat) return false;
+      if (f.cat && !Y.categoryCovers(t.categoryId, [f.cat])) return false;
       if (f.from && t.date < f.from) return false;
       if (f.to && t.date > f.to) return false;
       if (f.q) {
@@ -57,7 +57,7 @@
     var r = Y.periodRange();
     var flows = Y.flows(Y.visibleTx(), r);
     var accOpts = optionsList(Y.state.data.accounts.filter(function (a) { return a.status !== 'archived' || f.archived || f.acc === a.id; }), f.acc, function (a) { return a.name + ' · ' + a.currency; });
-    var catOpts = optionsList(Y.state.data.categories, f.cat, function (c) { return c.name; });
+    var catOpts = Y.categoryOptgroups(null, f.cat, true);
     var types = [['all', 'All'], ['income', 'Income'], ['expense', 'Expenses'], ['refund', 'Refunds'], ['adjustment', 'Adjustments'], ['transfer', 'Transfers']].map(function (t) {
       return '<a class="btn btn-small ' + (f.type === t[0] ? 'btn-primary' : 'btn-secondary') + '" href="#/money?' + qs(f, { type: t[0] }) + '"' + (f.type === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
     }).join('');
@@ -74,7 +74,7 @@
     var list = rows.map(function (row) { return row.kind === 'tx' ? Y.txRow(row.t) : transferRow(row.x); }).join('');
     var summary = fin || Y.can('view_tx') ? '<p class="small muted">' + rows.length + ' result' + (rows.length === 1 ? '' : 's') + ' · in ' + E(Y.cur()) + ' for ' + E(r.label) + ': income ' + E(Y.money(flows.income)) + ', spending ' + E(Y.money(flows.expense)) + '</p>' : '';
     return '<div class="screen-head row"><div><h1 class="display">Money</h1><p>Accounts, entries and what moved between them.</p></div></div>' +
-      '<div class="row-wrap">' + Y.masterChip() + (Y.can('add_income') || Y.can('add_expense') ? '<a class="btn btn-primary btn-small" href="#/money/new?type=out">Add entry</a>' : '') +
+      '<div class="row-wrap">' + Y.masterChip() + (Y.can('add_income') || Y.can('add_expense') ? '<a class="btn btn-primary btn-small" href="#/money/new?type=out">Add entry</a>' : '') + '<a class="btn btn-secondary btn-small" href="#/categories">Categories</a>' +
       (Y.can('manage_accounts') ? '<a class="btn btn-secondary btn-small" href="#/accounts/new">New account</a>' : '') + '</div>' +
       accounts +
       '<details class="filters"' + (rows.length !== Y.visibleTx().length || f.q || f.acc || f.cat || f.from || f.to ? ' open' : '') + '><summary>Search and filters</summary>' + form + '</details>' +
@@ -115,18 +115,25 @@
         '<div class="field mt8"><label for="new-agentrate">Agent rate</label><input class="input" id="new-agentrate" name="agentrate" type="text" inputmode="decimal" placeholder="0.0000" disabled></div>' +
         '<div class="field"><label for="new-agent">Bank or agent (optional)</label><input class="input" id="new-agent" name="agent" type="text" maxlength="60"></div></fieldset>';
     } else {
-      var cats = Y.state.data.categories.filter(function (c) { return type === 'in' ? c.kind === 'in' : c.kind === 'out'; });
-      body = '<div class="field"><label for="new-account">Account</label><select class="input" id="new-account" name="account" required>' + optionsList(accs, accs[0] && accs[0].id, function (a) { return a.name + ' · ' + a.currency; }) + '</select><span class="hint">Recorded in this account’s currency.</span></div>' +
+      body ='<div class="field"><label for="new-account">Account</label><select class="input" id="new-account" name="account" required>' + optionsList(accs, accs[0] && accs[0].id, function (a) { return a.name + ' · ' + a.currency; }) + '</select><span class="hint">Recorded in this account’s currency.</span></div>' +
         (type === 'adjust' ? '<div class="field"><label for="new-direction">Adjustment</label><select class="input" id="new-direction" name="direction"><option value="in">Increase the balance</option><option value="out">Decrease the balance</option></select><span class="hint">For corrections, such as a cash count. Not income or spending.</span></div>' :
-          '<div class="field"><label for="new-category">Category</label><select class="input" id="new-category" name="category" required>' + optionsList(cats, cats[0] && cats[0].id, function (c) { return c.name; }) + '</select></div>') +
+          Y.categoryPickerHtml(type === 'in' ? 'in' : 'out')) +
         '<div class="field"><label for="new-amount">Amount</label><input class="input" id="new-amount" name="amount" type="text" inputmode="decimal" required placeholder="0.00"><span class="hint">In the account’s currency.</span></div>' +
         (type === 'refund' ? '<div class="field"><label for="new-payment">Refund to</label><select class="input" id="new-payment" name="payment">' + Y.PAYMENT_METHODS.map(function (p) { return '<option>' + E(p) + '</option>'; }).join('') + '</select><span class="hint">Refunds reduce spending in the period they arrive. They are not income.</span></div>' :
           '<div class="field"><label for="new-payment">Payment method</label><select class="input" id="new-payment" name="payment">' + Y.PAYMENT_METHODS.map(function (p) { return '<option>' + E(p) + '</option>'; }).join('') + '</select></div>');
     }
+    // Small payments should be as quick as large ones: merchant, member and recurring are optional and come after the amount.
+    var extra = '';
+    if (type === 'out' || type === 'in' || type === 'refund') {
+      extra = '<div class="field"><label for="new-merchant">Merchant or shop (optional)</label><input class="input" id="new-merchant" name="merchant" type="text" maxlength="80" autocomplete="off" placeholder="For example: Ration shop, Salon"></div>' +
+        (Y.can('fin_household') ? '<div class="field"><label for="new-member">Recorded for</label><select class="input" id="new-member" name="member">' +
+          Y.activeMembers().map(function (m) { return '<option value="' + E(m.id) + '"' + (m.id === Y.me().id ? ' selected' : '') + '>' + E(m.name) + '</option>'; }).join('') + '</select></div>' : '') +
+        '<div class="checkbox"><input id="new-recurring" name="recurring" type="checkbox"><div><label for="new-recurring">Recurring</label><div class="small muted">Repeats each month, such as a subscription or a regular bill.</div></div></div>';
+    }
     var titles = { in: 'Add income', out: 'Add expense', refund: 'Record a refund', adjust: 'Make an adjustment', transfer: 'Move money' };
     return '<div class="screen-head"><p class="eyebrow"><a href="#/money">Money</a> / New entry</p><h1 class="display">' + titles[type] + '</h1></div>' +
       '<div class="chip-scroll" role="group" aria-label="Entry type">' + tabs + '</div>' +
-      '<div class="sheet mt14"><form id="form-entry" data-type="' + type + '" novalidate>' + body + date + common +
+      '<div class="sheet mt14"><form id="form-entry" data-type="' + type + '" novalidate>' + body + extra + date + common +
       '<div class="live-panel" id="live-panel" aria-live="polite"></div><div id="form-message" aria-live="polite"></div>' +
       '<div class="row-wrap mt12"><button class="btn btn-primary" type="submit">Save in demo</button><a class="btn btn-secondary" href="#/money">Cancel</a></div></form></div>' +
       '<p class="small muted note-center mt14">Saved on this device for the demonstration. Nothing is saved to a real account.</p>';
@@ -242,7 +249,7 @@
     var b = id ? Y.find(Y.state.data.budgets, id) : null;
     if (id && !b) return Y.unavailable('Not found', 'That budget isn’t in the demo.');
     var used = Y.state.data.budgets.map(function (x) { return x.categoryId; });
-    var cats = Y.state.data.categories.filter(function (c) { return c.kind === 'out' && (!b ? used.indexOf(c.id) < 0 || true : true); }).map(function (c) { return '<option value="' + E(c.id) + '"' + (b && b.categoryId === c.id ? ' selected' : '') + '>' + E(c.name) + '</option>'; }).join('');
+    var cats = Y.categoryOptgroups('out', b ? b.categoryId : null, false);
     var members = '<option value="">Whole household</option>' + Y.state.data.members.map(function (m) { return '<option value="' + E(m.id) + '"' + (b && b.memberId === m.id ? ' selected' : '') + '>' + E(m.name) + '</option>'; }).join('');
     return '<div class="screen-head"><p class="eyebrow"><a href="#/budgets">Budgets</a> / ' + (b ? 'Edit' : 'New') + '</p><h1 class="display">' + (b ? E(Y.categoryName(b.categoryId)) : 'New monthly plan') + '</h1><p>Amounts are in ' + E(Y.cur()) + '.</p></div>' +
       '<div class="sheet"><form id="form-budget" data-id="' + E(id || '') + '" novalidate>' +

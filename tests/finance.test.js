@@ -76,7 +76,7 @@ test('a correction keeps what changed in the history, and never changes the amou
   assert.equal(h[0].changes.categoryId.to, 'cat-groceries');
   assert.equal(h[0].reason, 'Wrong category');
   assert.equal(Y.find(Y.state.data.transactions, t.id).amount, 1200, 'amount is not correctable');
-  assert.ok(Y.historyLines(h[0]).some((l) => /Category: Eating out → Groceries/.test(l)), 'the change reads in plain words');
+  assert.ok(Y.historyLines(h[0]).some((l) => /Category: Food Outside › Eating out → Food & Groceries › Groceries/.test(l)), 'the change reads in plain words');
 });
 
 test('a correction that changes nothing records no history, and a reversed entry’s category and date can’t move', () => {

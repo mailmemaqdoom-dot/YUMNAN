@@ -77,7 +77,8 @@
     r = r || Y.monthRange(Y.monthPrefix());
     var s = 0;
     Y.state.data.transactions.forEach(function (t) {
-      if (t.categoryId !== categoryId || !Y.isPosted(t) || !Y.inRange(t, r)) return;
+      // A group's budget counts every subcategory beneath it.
+      if (!t.categoryId || !Y.categoryCovers(t.categoryId, [categoryId]) || !Y.isPosted(t) || !Y.inRange(t, r)) return;
       if (memberId && t.memberId !== memberId) return;
       var e = Y.txEffect(t);
       if (e && e.group === 'expense') s += e.value;
@@ -185,7 +186,7 @@
   };
 
   /* ---------- corrections: changed details are kept in the history, never silently lost ---------- */
-  Y.CORRECTABLE = { description: 'Description', categoryId: 'Category', payment: 'Payment method', date: 'Date', time: 'Time', notes: 'Notes' };
+  Y.CORRECTABLE = { description: 'Description', categoryId: 'Category', payment: 'Payment method', date: 'Date', time: 'Time', notes: 'Notes', merchant: 'Merchant or shop', recurring: 'Recurring' };
   Y.correctTransaction = function (id, next, reason) {
     var t = Y.find(Y.state.data.transactions, id);
     if (!t) return { error: 'That entry isn’t in this household.' };
@@ -199,7 +200,8 @@
     var changes = {};
     var norm = function (v) { return v === null || v === undefined ? '' : v; };
     Object.keys(Y.CORRECTABLE).forEach(function (k) {
-      if (next[k] === undefined || norm(next[k]) === norm(t[k])) return;
+      if (k === 'recurring') { if (next[k] === undefined || !!next[k] === !!t[k]) return; }
+      else if (next[k] === undefined || norm(next[k]) === norm(t[k])) return;
       changes[k] = { from: t[k] === undefined ? null : t[k], to: next[k] };
     });
     if (!Object.keys(changes).length) return { ok: true, changed: false, original: t };
@@ -222,7 +224,8 @@
   };
   Y.historyValue = function (field, v) {
     if (v === null || v === undefined || v === '') return '—';
-    if (field === 'categoryId') return Y.categoryName(v);
+    if (field === 'categoryId') return Y.categoryPath(v);
+    if (field === 'recurring') return v ? 'Yes' : 'No';
     if (field === 'date') return Y.dateLabel(v);
     return String(v);
   };

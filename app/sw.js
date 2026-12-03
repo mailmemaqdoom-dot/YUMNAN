@@ -3,7 +3,7 @@
    Never caches: household or financial data, authentication responses, any cross-origin request,
    or any request carrying an Authorization header. Financial data is not available offline. */
 
-const BUILD = 'v19';
+const BUILD = 'v20';
 const SHELL_CACHE = 'yumnan-shell-' + BUILD;
 
 const SHELL_URLS = [
@@ -37,6 +37,7 @@ const SHELL_URLS = [
   '/app/data-control.js',
   '/app/screens-privacy.js',
   '/app/engagement.js',
+  '/app/categories.js',
   '/app/screens-engage.js',
   '/app/screens-moments.js',
   '/app/screens-circle.js',

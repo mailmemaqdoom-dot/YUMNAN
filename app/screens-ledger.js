@@ -64,7 +64,7 @@
     var showAmt = Y.can('fin_household') || t.memberId === Y.me().id;
     var locked = Y.isReversal(t) || Y.isReversed(t);
     var canEdit = Y.canEditTx(t) && !locked;
-    var cats = Y.state.data.categories.map(function (c) { return '<option value="' + E(c.id) + '"' + (c.id === t.categoryId ? ' selected' : '') + '>' + E(c.name) + '</option>'; }).join('');
+    var cats = Y.categoryOptgroups(t.direction === 'in' ? 'in' : 'out', t.categoryId, true);
     var edit = '';
     if (canEdit) {
       edit = '<section class="card"><h2 class="h-card-title">Correct details</h2>' +
@@ -72,7 +72,9 @@
         '<form id="form-tx-edit" data-id="' + E(t.id) + '" novalidate>' +
         '<div class="field"><label for="tx-desc">Description</label><input class="input" id="tx-desc" name="description" type="text" maxlength="120" value="' + E(t.description || t.note || '') + '"></div>' +
         '<div class="field"><label for="tx-cat">Category</label><select class="input" id="tx-cat" name="category">' + cats + '</select></div>' +
-        '<div class="field"><label for="tx-pay">Payment method</label><select class="input" id="tx-pay" name="payment">' + Y.PAYMENT_METHODS.map(function (p) { return '<option' + (p === t.payment ? ' selected' : '') + '>' + E(p) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="tx-merchant">Merchant or payee (optional)</label><input class="input" id="tx-merchant" name="merchant" type="text" maxlength="80" value="' + E(t.merchant || '') + '"></div>' +
+        '<div class="checkbox"><input id="tx-recurring" name="recurring" type="checkbox"' + (t.recurring ? ' checked' : '') + '><div><label for="tx-recurring">Repeats regularly</label></div></div>' +
+        '<div class="field"><label for="tx-pay">Payment method</label><select class="input" id="tx-pay" name="payment">' + Y.paymentOptions(t.payment) + '</select></div>' +
         '<div class="filter-grid"><div class="field"><label for="tx-date">Date</label><input class="input" id="tx-date" name="date" type="date" value="' + E(t.date) + '" max="' + E(Y.isoToday()) + '"></div>' +
         '<div class="field"><label for="tx-time">Time</label><input class="input" id="tx-time" name="time" type="time" value="' + E(t.time || '') + '"></div></div>' +
         '<div class="field"><label for="tx-notes">Notes</label><textarea class="input textarea" id="tx-notes" name="notes" rows="2" maxlength="300">' + E(t.notes || '') + '</textarea></div>' +
@@ -129,6 +131,8 @@
     var res = Y.correctTransaction(id, {
       description: form.querySelector('#tx-desc').value.trim().slice(0, 120),
       categoryId: form.querySelector('#tx-cat').value,
+      merchant: form.querySelector('#tx-merchant').value.trim().slice(0, 80),
+      recurring: form.querySelector('#tx-recurring').checked,
       payment: form.querySelector('#tx-pay').value,
       date: date,
       time: form.querySelector('#tx-time').value || undefined,

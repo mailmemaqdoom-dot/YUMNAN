@@ -6,8 +6,8 @@
   var Y = window.YUMNAN, E = Y.esc, S = Y.screens, state = Y.state;
   var LOGO = '/Asset/YUMNAN-logo-2.0.png';
   var PUBLIC = ['login', 'start', 'start-household', 'start-owner', 'start-ready', 'forgot', 'forgot-sent', 'reset', 'privacy', 'terms'];
-  var PROTECTED = ['home', 'money', 'money-new', 'transaction', 'budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings', 'daily-editor', 'notifications', 'household-new','household-governance', 'household-roles', 'household-privacy', 'household-transfer', 'household-depart', 'household-leave', 'household-close', 'privacy-data', 'privacy-export', 'privacy-backup', 'privacy-delete', 'privacy-retention', 'household-plans', 'household-plan-new', 'household-plan', 'household-plan-edit', 'my-plan'];
-  var NAV_OF = { 'household-member-edit': 'household', moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'daily-editor': 'circle', notifications: 'settings', 'household-new': 'household', 'household-governance': 'household', 'household-roles': 'household', 'household-privacy': 'household', 'household-transfer': 'household', 'household-depart': 'household', 'household-leave': 'household', 'household-close': 'household', 'privacy-data': 'settings', 'privacy-export': 'settings', 'privacy-backup': 'settings', 'privacy-delete': 'settings', 'privacy-retention': 'settings', 'household-plans': 'household', 'household-plan-new': 'household', 'household-plan': 'household', 'household-plan-edit': 'household', 'my-plan': 'more', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
+  var PROTECTED = ['home', 'money', 'money-new', 'categories', 'transaction','budgets', 'budget', 'savings', 'goal', 'goal-new', 'moments', 'circle-feed', 'circle-connections', 'circle-privacy', 'circle-new', 'circle-member', 'household', 'household-permissions', 'household-finance', 'household-members', 'household-member', 'household-invites', 'household-invite-new', 'household-invite', 'household-invite-preview', 'household-invite-join', 'household-activity', 'household-settings', 'household-setup', 'household-member-edit', 'settings', 'more', 'exchange', 'exchange-convert', 'exchange-actual', 'exchange-compare', 'exchange-history', 'exchange-transfer', 'account', 'account-new', 'account-edit', 'budget-new', 'budget-edit', 'goal-edit', 'moment', 'badges', 'badge', 'points', 'recognition', 'recognition-new', 'circle-post', 'circle-edit', 'circle-profile', 'circle-daily', 'circle-daily-archive', 'circle-daily-saved', 'circle-daily-settings', 'daily-editor', 'notifications', 'household-new','household-governance', 'household-roles', 'household-privacy', 'household-transfer', 'household-depart', 'household-leave', 'household-close', 'privacy-data', 'privacy-export', 'privacy-backup', 'privacy-delete', 'privacy-retention', 'household-plans', 'household-plan-new', 'household-plan', 'household-plan-edit', 'my-plan'];
+  var NAV_OF = { categories: 'money', 'household-member-edit': 'household',moment: 'moments', badges: 'moments', badge: 'moments', points: 'moments', recognition: 'moments', 'recognition-new': 'moments', 'circle-daily': 'circle', 'circle-daily-archive': 'circle', 'circle-daily-saved': 'circle', 'circle-daily-settings': 'circle', 'daily-editor': 'circle', notifications: 'settings', 'household-new': 'household', 'household-governance': 'household', 'household-roles': 'household', 'household-privacy': 'household', 'household-transfer': 'household', 'household-depart': 'household', 'household-leave': 'household', 'household-close': 'household', 'privacy-data': 'settings', 'privacy-export': 'settings', 'privacy-backup': 'settings', 'privacy-delete': 'settings', 'privacy-retention': 'settings', 'household-plans': 'household', 'household-plan-new': 'household', 'household-plan': 'household', 'household-plan-edit': 'household', 'my-plan': 'more', 'circle-post': 'circle', 'circle-edit': 'circle','circle-profile': 'circle', 'account-edit': 'money', 'budget-new': 'budgets', 'budget-edit': 'budgets', 'goal-edit': 'savings', 'household-members': 'household', 'household-member': 'household', 'household-invites': 'household', 'household-invite-new': 'household', 'household-invite': 'household', 'household-invite-preview': 'household', 'household-invite-join': 'household', 'household-activity': 'household', 'household-settings': 'household', 'household-setup': 'household', exchange: 'exchange', 'exchange-convert': 'exchange', 'exchange-actual': 'exchange', 'exchange-compare': 'exchange', 'exchange-history': 'exchange', 'exchange-transfer': 'exchange', account: 'money', 'account-new': 'money', 'household-finance': 'household', home: 'home', money: 'money', 'money-new': 'money', transaction: 'money', budgets: 'budgets', budget: 'budgets', savings: 'savings', goal: 'savings', 'goal-new': 'savings', moments: 'moments', 'circle-feed': 'circle', 'circle-connections': 'circle', 'circle-privacy': 'circle', 'circle-new': 'circle', 'circle-member': 'circle', household: 'household', 'household-permissions': 'household', settings: 'settings', more: 'more' };
   var TITLE = { home: 'Home', money: 'Money', budgets: 'Budgets', savings: 'Savings', moments: 'Moments', circle: 'Circle', household: 'Household', settings: 'You', more: 'More' };
 
   Y.ICON = {
@@ -223,6 +223,7 @@
     if (a === 'demo' || a === 'demo-start') return { name: 'demo-start', params: params };
     if (a === 'start' || a === 'register') return { name: b === 'household' ? 'start-household' : b === 'owner' ? 'start-owner' : b === 'ready' ? 'start-ready' : 'start', params: params };
     if (a === 'money' && b === 'new') return { name: 'money-new', params: params };
+    if (a === 'categories') return { name: 'categories', params: params };
     if (a === 'moments' && b === 'badges') return { name: 'badges', params: params };
     if (a === 'moments' && b === 'badge' && c) return { name: 'badge', id: c, params: params };
     if (a === 'moments' && b === 'points') return { name: 'points', params: params };
@@ -412,6 +413,7 @@
       case 'home': return S.home();
       case 'money': return S.money(r.params);
       case 'money-new': return S.moneyNew(r.params);
+      case 'categories': return S.categories();
       case 'transaction': return S.transaction(r.id);
       case 'budgets': return S.budgets(r.params);
       case 'budget-new': return S.budgetForm();
@@ -767,6 +769,8 @@
       case 'set-theme': Y.setTheme(el.getAttribute('data-value')); return route();
       case 'soon': return showToast('This arrives in a later phase. Nothing is created yet.');
       case 'ask-delete': state.confirm = 'tx:' + id; return route();
+      case 'cat-archive': return Y.categoryArchiveAction(id, true);
+      case 'cat-restore': return Y.categoryArchiveAction(id, false);
       case 'reverse-open': { state.sheet = { kind: 'reverse', id: id }; return route(); }
       case 'reverse-do': {
         var rvDate = document.getElementById('rev-date'), rvReason = document.getElementById('rev-reason');
@@ -954,6 +958,8 @@
       return Y.submitEntry(form, type, message, setError);
     }
     if (id === 'form-tx-edit') return Y.submitTxEdit(form, message);
+    if (id === 'form-cat-new') return Y.submitCategoryNew(form, message, setError);
+    if (id === 'form-cat-rename') return Y.submitCategoryRename(form, message, setError);
     if (id === 'form-budget') return Y.submitBudget(form, form.getAttribute('data-id') || null, message, setError);
     if (id === 'form-goal-move') {
       if (!Y.can('manage_goals')) return message(form, 'error', 'Your role can’t move savings.');
@@ -1035,6 +1041,8 @@
       comboChoose(inputEl, combo.getAttribute('data-value'));
       return;
     }
+    var catPick = t.closest('[data-cat-pick]');
+    if (catPick) { e.preventDefault(); Y.categoryPick(catPick); return; }
     var btn = t.closest('[data-action]');
     if (btn) { e.preventDefault(); act(btn.getAttribute('data-action'), btn); }
   }
@@ -1055,6 +1063,7 @@
   }
   function onInput(e) {
     if (e.target.hasAttribute && e.target.hasAttribute('data-combo')) comboFilter(e.target);
+    if (e.target.hasAttribute && e.target.hasAttribute('data-cat-search')) Y.categorySearch(e.target);
     liveRefresh(e.target);
   }
   function onChange(e) {

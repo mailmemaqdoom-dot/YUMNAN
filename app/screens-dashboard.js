@@ -73,7 +73,8 @@
       '<div class="legend"><span><span class="swatch bar-a-sw"></span>Income</span><span><span class="swatch bar-b-sw"></span>Spending</span></div>');
     var trend = Y.card('Monthly cash flow', Y.lineSvg(cashSeries, 'net') + '<p class="small muted mt10">Net of income and spending each month. ' + E(cashLine) + '</p>');
     var catMap = {};
-    data().transactions.forEach(function (x) { if (x.kind === 'expense' && Y.inRange(x, r)) catMap[x.categoryId] = (catMap[x.categoryId] || 0) + Y.txMaster(x); });
+    // Grouped by category group, so the breakdown stays readable as subcategories grow.
+    data().transactions.forEach(function (x) { if (x.kind === 'expense' && Y.inRange(x, r)) { var g = Y.categoryRoot(x.categoryId); catMap[g] = (catMap[g] || 0) + Y.txMaster(x); } });
     var cats = Object.keys(catMap).map(function (k) { return { id: k, label: Y.categoryName(k), value: catMap[k] }; }).sort(function (a, b) { return b.value - a.value; });
     var catTotal = cats.reduce(function (s, c) { return s + c.value; }, 0);
     var catHtml = catTotal ? '<div class="donut-wrap">' + Y.donutSvg(cats, catTotal, 'Spending by category') + '<ul class="legend-list">' +
