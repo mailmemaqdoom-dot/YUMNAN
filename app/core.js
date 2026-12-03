@@ -7,7 +7,7 @@
   var Y = (window.YUMNAN = window.YUMNAN || {});
 
   Y.REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  Y.state = { demo: false, data: null, viewAs: 'm1', install: null, confirm: null, permDraft: null, permFocus: 'm2', shareDraft: null, sheet: null, banner: null, refreshedAt: null, convert: { from: 'KES', to: 'INR', amount: '100000' } };
+  Y.state = { demo: false, preview: false, data: null, viewAs: 'm1', install: null, confirm: null, permDraft: null, permFocus: 'm2', shareDraft: null, sheet: null, banner: null, refreshedAt: null, convert: { from: 'KES', to: 'INR', amount: '100000' } };
 
   /* ---------- helpers ---------- */
   Y.esc = function (v) {

@@ -32,21 +32,25 @@
     }
     return '<div class="screen-head"><p class="eyebrow">You</p><h1 class="display">Settings</h1></div>' +
       '<section class="card"><h2 class="h-card-title">Profile</h2><div class="list-item static pl0"><span class="avatar" aria-hidden="true">' + E(me.name.charAt(0)) + '</span><div class="list-main"><div class="list-title">' + E(me.name) + '</div><div class="list-sub">@' + E(me.username) + ' · ' + E(me.role) + '</div></div></div>' +
+        (Y.state.preview ? '<p class="small muted mt8">Preview account · Standard household user · Active. A demonstration sign-in, not production security.</p>' : '') +
         '<p class="small muted mt8">Your username is how your household and Circle see you. It isn’t a password.</p></section>' +
       '<section class="card mt14" aria-labelledby="h-appearance"><h2 class="h-card-title" id="h-appearance">Appearance</h2><p class="small muted mb10">Light, Dark or System. System follows your device. Your choice is remembered on this device.</p>' + Y.themeOptions(document.documentElement.getAttribute('data-theme') || 'system', 'settings') + '</section>' +
       '<section class="card mt14"><h2 class="h-card-title">Household</h2><p class="small">' + E(h.name) + ' · ' + E(h.identifier) + '</p><p class="small muted">' + E(Y.countryName(h.country)) + ' · currency ' + E(h.currency) + '. Country and currency can differ, and the currency sets how amounts show.</p></section>' +
-      '<section class="card mt14"><h2 class="h-card-title">Viewing as</h2><p class="small muted">Switching the member in the demo bar changes what this device shows. It is not a sign-in.</p></section>' +
+      (Y.state.preview ? '' : '<section class="card mt14"><h2 class="h-card-title">Viewing as</h2><p class="small muted">Switching the member in the demo bar changes what this device shows. It is not a sign-in.</p></section>') +
       '<section class="card mt14"><h2 class="h-card-title">Install YUMNAN</h2>' + install + '</section>' +
-      '<section class="card mt14"><h2 class="h-card-title">Security and data</h2><p class="small muted">Sign-in, two-step verification, password changes, export and account deletion arrive with accounts.</p>' +
+      '<section class="card mt14"><h2 class="h-card-title">Security and data</h2><p class="small muted">' + (Y.state.preview ? 'The preview sign-in is a demonstration gate on this device, not production security. Real accounts, two-step verification, password changes, export and account deletion arrive later.' : 'Sign-in, two-step verification, password changes, export and account deletion arrive with accounts.') + '</p>' +
         '<div class="row-wrap mt12"><button class="btn btn-secondary btn-small" type="button" disabled>Change password</button><button class="btn btn-secondary btn-small" type="button" disabled>Export data</button></div></section>' +
       '<section class="card mt14"><h2 class="h-card-title">Privacy and legal</h2><p class="row-wrap"><a href="#/privacy">Privacy notice</a> · <a href="#/terms">Terms</a></p></section>' +
-      '<section class="card mt14"><h2 class="h-card-title">Leave the demo</h2><p class="small muted">Leaving clears the sample household from this page.</p>' +
-        '<div class="row-wrap mt12"><button class="btn btn-secondary btn-small" type="button" data-action="reset-demo">Reset demonstration data</button><button class="btn btn-primary btn-small" type="button" data-action="exit-demo">Exit demo and go to the website</button><button class="btn btn-secondary btn-small" type="button" data-action="clear-device">Clear YUMNAN data on this device</button></div></section>';
+      (Y.state.preview
+        ? '<section class="card mt14"><h2 class="h-card-title">Preview account</h2><p class="small muted">Signing out returns you to the sign-in page. Your preview household stays on this device until you reset it.</p>' +
+          '<div class="row-wrap mt12"><button class="btn btn-primary btn-small" type="button" data-action="preview-sign-out">Sign out</button><button class="btn btn-secondary btn-small" type="button" data-action="preview-reset">Reset preview data</button><button class="btn btn-secondary btn-small" type="button" data-action="clear-device">Clear YUMNAN data on this device</button></div></section>'
+        : '<section class="card mt14"><h2 class="h-card-title">Leave the demo</h2><p class="small muted">Leaving clears the sample household from this page.</p>' +
+          '<div class="row-wrap mt12"><button class="btn btn-secondary btn-small" type="button" data-action="reset-demo">Reset demonstration data</button><button class="btn btn-primary btn-small" type="button" data-action="exit-demo">Exit demo and go to the website</button><button class="btn btn-secondary btn-small" type="button" data-action="clear-device">Clear YUMNAN data on this device</button></div></section>');
   };
 
   /* ---------- public preview screens ---------- */
   S.login = function () {
-    return '<h1 class="display">Sign in</h1><p class="lede">Accounts open in a later phase. Until then you can look around the demo.</p>' +
+    return '<h1 class="display">Sign in to the preview</h1><div class="notice is-warning" role="note"><p><strong>Preview account for product evaluation.</strong> This sign-in is a demonstration gate: the account and its household stay on this device, nothing is sent, and it is not secure production authentication.</p></div>' +
       '<form id="form-login" novalidate>' +
       '<div class="field"><label for="login-email">Email address</label><input class="input" id="login-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" required></div>' +
       '<div class="field"><label for="login-password">Password</label><div class="input-wrap"><input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required><button type="button" class="toggle-visibility" data-toggle="login-password" aria-pressed="false">Show</button></div></div>' +

@@ -132,14 +132,16 @@
       '<button class="hsw-switch" type="button" data-action="household-sheet" aria-haspopup="dialog"><span class="hsw-flag" aria-hidden="true">' + E(hflag) + '</span>' +
       '<span class="hsw-text"><span class="hsw-label">Household</span><span class="hsw-name">' + E(hs.name) + '</span></span>' +
       '<span class="hsw-meta">' + E(hs.role + ' · ' + hs.currency) + '</span><span class="hsw-caret" aria-hidden="true">▾</span><span class="sr">, switch household</span></button>' +
-      '<span class="strip-label">Viewing as</span>' +
-      '<label class="sr" for="view-as">Choose the demo member to view as</label><select class="input input-small" id="view-as">' + options + '</select></div>';
+      (state.preview
+        ? '<span class="strip-label">Signed in as</span><span class="strip-me">' + E(Y.me().name + ' · ' + Y.me().role) + '</span></div>'
+        : '<span class="strip-label">Viewing as</span>' +
+          '<label class="sr" for="view-as">Choose the demo member to view as</label><select class="input input-small" id="view-as">' + options + '</select></div>');
     var themeBtn = '<button class="btn btn-secondary btn-icon" type="button" data-action="theme-sheet" aria-label="Appearance: ' + E(themeLabel()) + '">' + icon('theme') + '</button>';
     return '<div class="app-column">' +
       '<header class="app-top"><a class="brand" href="#/home" aria-label="YUMNAN home"><img src="' + LOGO + '" alt="YUMNAN" width="1148" height="729"></a>' +
       '<nav class="topnav" id="topnav" aria-label="Main">' + top + '</nav>' +
       '<span class="app-top-title">' + E(title) + '</span>' +
-      '<span class="app-top-actions"><span class="demo-pill">Demo</span><button class="btn btn-secondary btn-icon nav-toggle" type="button" data-action="nav-toggle" aria-expanded="false" aria-controls="topnav" aria-label="Show destination names">⋯</button>' + themeBtn + '</span></header>' +
+      '<span class="app-top-actions"><span class="demo-pill">' + (state.preview ? 'Preview' : 'Demo') + '</span><button class="btn btn-secondary btn-icon nav-toggle" type="button" data-action="nav-toggle" aria-expanded="false" aria-controls="topnav" aria-label="Show destination names">⋯</button>' + themeBtn + '</span></header>' +
       strip + '<main id="main" class="app-main page-enter" tabindex="-1">' + body + '</main>' +
       fabHtml(key) +
       '<nav class="tabbar" aria-label="Main">' + tabs + '</nav>' +
@@ -306,6 +308,7 @@
   function route() {
     var r = parseRoute();
     if (r.name === 'demo-start') { enterDemo(); return; }
+    if (r.name === 'login' && state.preview) { location.hash = '#/home'; return; }
     if (PUBLIC.indexOf(r.name) < 0 && PROTECTED.indexOf(r.name) < 0) r = { name: 'home', params: {} };
     if (PROTECTED.indexOf(r.name) >= 0 && !state.demo) {
       setBanner('warning', 'Sign-in isn’t available in this preview yet. You can explore the demo instead.');
@@ -510,6 +513,7 @@
 
   /* ---------- demo lifecycle ---------- */
   function enterDemo() {
+    if (state.preview) Y.previewSignOut();
     Y.enterStore();
     state.permDraft = null; state.shareDraft = null; state.confirm = null; state.sheet = null;
     setBanner(null);
@@ -531,7 +535,7 @@
   }
   function clearDeviceData() {
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('yumnan.') === 0) localStorage.removeItem(k); }); } catch (err) { /* nothing stored */ }
-    Y.clearAllHouseholds(); state.demo = false;
+    Y.clearAllHouseholds(); state.demo = false; state.preview = false;
     setBanner('info', 'YUMNAN data on this device has been cleared.');
     go('#/login');
   }
@@ -739,6 +743,8 @@
       case 'goal-archive-do': { var gar = Y.find(d.goals, id); if (gar) gar.status = 'archived'; state.sheet = null; showToast('Goal archived.'); return route(); }
       case 'goal-restore': { var grs = Y.find(d.goals, id); if (grs) grs.status = 'active'; showToast('Goal restored.'); return route(); }
       case 'reset-demo': Y.resetAllDemo(); state.sheet = null; showToast('Demonstration data reset on this device.'); return go('#/home');
+      case 'preview-sign-out': Y.previewSignOut(); setBanner('info', 'You’re signed out of the preview account.'); return go('#/login');
+      case 'preview-reset': Y.previewResetData(); showToast('Preview data reset to the sample household.'); return go('#/home');
       case 'swap-convert': {
         var cv = state.convert, tmp = cv.from; cv.from = cv.to; cv.to = tmp;
         return route();
@@ -917,9 +923,15 @@
       var ok = true;
       if (!emailOk(form.email.value.trim())) { setError(form, 'login-email', 'Enter an email address, for example name@example.com.'); ok = false; }
       if (!form.password.value) { setError(form, 'login-password', 'Enter your password.'); ok = false; }
+      var typed = { email: form.email.value.trim().toLowerCase(), password: form.password.value };
       clearPasswords(form);
       if (!ok) return message(form, 'error', Y.COPY.invalid);
-      return message(form, 'info', 'Sign-in isn’t available in this preview. Nothing was sent. Explore the demo to see the app.');
+      return Y.previewPasswordOk(typed.password).then(function (good) {
+        if (!good || typed.email !== Y.PREVIEW.email) return message(form, 'error', 'That email and password don’t match the preview account. Check them and try again.');
+        Y.previewSignIn();
+        setBanner('info', 'Signed in to the preview account. This is a demonstration sign-in on this device.');
+        go('#/home');
+      });
     }
     if (id === 'form-start-household') return Y.submitStartHousehold(form, message, setError);
     if (id === 'form-start-owner') return Y.submitStartOwner(form, message, setError);
@@ -1174,6 +1186,7 @@
   window.addEventListener('hashchange', route);
   function boot() {
     refreshOffline();
+    if (Y.previewSignedIn()) Y.enterPreview();
     if (!location.hash) location.hash = '#/home';
     route();
   }

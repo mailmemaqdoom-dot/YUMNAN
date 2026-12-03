@@ -11,7 +11,19 @@
   'use strict';
   var Y = window.YUMNAN;
   var STORE_V2 = 'yumnan.demo.v2', STORE_V1 = 'yumnan.demo.v1';
-  Y.USER_ID = 'u-alex';                 // the demonstration user, who is a member of each household
+  var STORE_PREVIEW = 'yumnan.preview.v1', SESSION_KEY = 'yumnan.preview.session';
+  // The preview account: one standard household user, evaluated on this device. Not production authentication.
+  Y.PREVIEW = {
+    email: 'preview@yumnan.test',
+    name: 'Mohamed',
+    username: 'mohamed.preview',
+    userId: 'u-preview',
+    // SHA-256 of 'yumnan-preview-v1:' followed by the password. A fixed frontend gate, visible in this file by design.
+    passwordHash: '9215638b391d3274be0c42cd0d385fd6c9ca7b6c166cd2292ceff9e85dad4567'
+  };
+  // The signed-in user. The demonstration user is u-alex, a member of each demonstration household.
+  function setUser(id) { Y.USER_ID = id; }
+  setUser('u-alex');
   Y.state.households = Y.state.households || [];
   Y.state.activeId = Y.state.activeId || null;
 
@@ -116,10 +128,13 @@
   Y.persist = function () {
     if (!Y.state.demo || !Y.state.households.length) return;
     syncActive();
+    var payload = JSON.stringify({ v: 2, activeId: Y.state.activeId, households: Y.state.households.map(function (r) { return { id: r.id, viewAs: r.viewAs, data: r.data }; }) });
     try {
-      localStorage.setItem(STORE_V2, JSON.stringify({ v: 2, activeId: Y.state.activeId, households: Y.state.households.map(function (r) { return { id: r.id, viewAs: r.viewAs, data: r.data }; }) }));
+      // A preview session writes only its own store, so demonstration data is never changed by it.
+      if (Y.state.preview) { localStorage.setItem(STORE_PREVIEW, payload); return; }
+      localStorage.setItem(STORE_V2, payload);
       localStorage.removeItem(STORE_V1);
-    } catch (e) { /* storage unavailable: the demo still works for this visit */ }
+    } catch (e) { /* storage unavailable: works for this visit */ }
   };
 
   // Loads saved households. Older single-household saves become the Maple Court household.
@@ -149,6 +164,7 @@
 
   // Enters the demonstration: loads saved households or seeds all three demonstration households.
   Y.enterStore = function () {
+    setUser('u-alex'); Y.state.preview = false;
     var saved = Y.restore();
     if (saved) {
       Y.state.households = saved.households;
@@ -171,6 +187,92 @@
   };
   Y.clearAllHouseholds = function () {
     Y.state.households = []; Y.state.activeId = null; Y.state.data = null;
+  };
+
+  /* ---------- the preview account (frontend only, for product evaluation) ---------- */
+  function readStore(key) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function toHex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  Y.hashPreviewPassword = function (password) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('yumnan-preview-v1:' + password)).then(toHex);
+  };
+  Y.previewPasswordOk = function (password) {
+    return Y.hashPreviewPassword(password).then(function (h) { return h === Y.PREVIEW.passwordHash; });
+  };
+
+  // The preview household: a Standard household user (Member) in a household with an Owner, an Admin and a Viewer.
+  // Every figure is fictional and sits in its own store, so it never touches the demonstration households.
+  Y.seedPreview = function () {
+    var cp = Y.monthPrefix(), dd = Y.dayIn, p = Y.PREVIEW;
+    var d = blankData({ name: 'Preview household', identifier: 'PREVIEW', country: 'GB', currency: 'GBP', tz: 'Europe/London', avatar: 'av-sand' });
+    d.household.created = '2026-10-01';
+    d.members = [
+      member('p1', 'Ana', 'ana.preview', 'Owner', null, '2026-10-01', 'av-moss'),
+      member('p2', 'Ben', 'ben.preview', 'Admin', null, '2026-10-05', 'av-rust'),
+      member('p3', p.name, p.username, 'Member', p.userId, '2026-10-08', 'av-olive'),
+      member('p4', 'Lena', 'lena.preview', 'Viewer', null, '2026-10-12', 'av-clay')
+    ];
+    d.accounts = [
+      { id: 'pv-current', name: 'Current account', type: 'Bank', currency: 'GBP', opening: 320000, status: 'active', notes: '', owner: 'household' },
+      { id: 'pv-savings', name: 'Savings account', type: 'Bank', currency: 'GBP', opening: 500000, status: 'active', notes: '', owner: 'household' },
+      { id: 'pv-cash', name: 'Cash', type: 'Cash', currency: 'GBP', opening: 20000, status: 'active', notes: '', owner: 'household' }
+    ];
+    d.budgets = [
+      { id: 'pv-b-groc', categoryId: 'cat-groceries', amount: 45000, status: 'active', recurring: true, memberId: null, createdAt: '2026-10-01' },
+      { id: 'pv-b-eat', categoryId: 'cat-eating', amount: 12000, status: 'active', recurring: true, memberId: null, createdAt: '2026-10-01' },
+      { id: 'pv-b-bills', categoryId: 'cat-bills', amount: 110000, status: 'active', recurring: true, memberId: null, createdAt: '2026-10-01' }
+    ];
+    d.transactions = [
+      txn('pvt1', dd(cp, 1), 'pv-current', 'GBP', 'in', 280000, 'cat-salary', 'Monthly salary', 'p1'),
+      txn('pvt2', dd(cp, 2), 'pv-current', 'GBP', 'out', 110000, 'cat-bills', 'Council tax', 'p1'),
+      txn('pvt3', dd(cp, 3), 'pv-current', 'GBP', 'out', 9400, 'cat-bills', 'Electricity', 'p2'),
+      txn('pvt4', dd(cp, 5), 'pv-current', 'GBP', 'out', 6850, 'cat-groceries', 'Weekly shop', 'p3'),
+      txn('pvt5', dd(cp, 9), 'pv-current', 'GBP', 'out', 2450, 'cat-eating', 'Takeaway', 'p3'),
+      txn('pvt6', dd(cp, 11), 'pv-cash', 'GBP', 'out', 4000, 'cat-transport', 'Bus pass top-up', 'p3'),
+      txn('pvt7', dd(cp, 14), 'pv-current', 'GBP', 'in', 35000, 'cat-other-in', 'Freelance project', 'p2')
+    ];
+    d.goals = [{ id: 'pv-g1', name: 'Holiday fund', description: 'A week away in the spring.', icon: 'holiday', target: 150000, currency: 'GBP', status: 'active', completedAt: null, targetDate: '2027-04-30', createdAt: '2026-10-01' }];
+    d.transfers = [{ id: 'pvx1', date: dd(cp, 6), from: { type: 'account', id: 'pv-savings' }, to: { type: 'goal', id: 'pv-g1' }, sentCur: 'GBP', sentAmount: 20000, recvCur: 'GBP', recvAmount: 20000, fee: 0, rate: 1, src: 'same', note: 'Holiday fund' }];
+    d.activity = [{ when: 'This month', text: 'Ana set up the preview household' }, { when: 'This month', text: 'Mohamed joined as a Member' }];
+    return rec('hh-preview', d, 'p3');
+  };
+
+  // Enters the preview household as its Member. The view is pinned to that member: there is no other member to switch to.
+  Y.enterPreview = function () {
+    setUser(Y.PREVIEW.userId);
+    Y.state.preview = true;
+    var saved = readStore(STORE_PREVIEW);
+    var list = saved && saved.v === 2 && saved.households && saved.households.length
+      ? saved.households.map(function (h) { return rec(h.id, h.data, h.viewAs); })
+      : [Y.seedPreview()];
+    Y.state.households = list;
+    var target = Y.find(list, saved && saved.activeId) || list[0];
+    activate(target);
+    Y.state.viewAs = Y.userMemberOf(target.data).id;
+    Y.state.demo = true;
+    Y.persist();
+  };
+  Y.previewSignedIn = function () {
+    var s = readStore(SESSION_KEY);
+    return !!(s && s.v === 1 && s.email === Y.PREVIEW.email);
+  };
+  Y.previewSignIn = function () {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ v: 1, email: Y.PREVIEW.email, at: new Date().toISOString() })); } catch (e) { /* storage unavailable: signed in for this visit */ }
+    Y.enterPreview();
+  };
+  // Signing out keeps the preview household on this device; it only forgets the session.
+  Y.previewSignOut = function () {
+    if (Y.state.demo) Y.persist();
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* nothing stored */ }
+    Y.state.preview = false; Y.state.demo = false;
+    Y.clearAllHouseholds();
+  };
+  Y.previewResetData = function () {
+    try { localStorage.removeItem(STORE_PREVIEW); } catch (e) { /* nothing stored */ }
+    Y.enterPreview();
   };
 
   Y.switchHousehold = function (id) {

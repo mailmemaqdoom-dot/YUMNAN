@@ -15,7 +15,7 @@ function load() {
     setItem: (k, v) => store.set(k, String(v)),
     removeItem: (k) => store.delete(k)
   };
-  const sandbox = { console, localStorage, location: { href: 'http://localhost/app/', hash: '' }, navigator: {} };
+  const sandbox = { console, localStorage, crypto: require('crypto').webcrypto, TextEncoder, location: { href: 'http://localhost/app/', hash: '' }, navigator: {} };
   sandbox.window = sandbox;
   sandbox.YUMNAN = undefined;
   vm.createContext(sandbox);
